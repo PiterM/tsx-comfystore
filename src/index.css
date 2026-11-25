@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+@plugin 'daisyui' {
+  themes:
+    winter --default,
+    dracula;
+}
+
+/* Wariant "dark:" z mockupów działa po ustawieniu motywu dracula na <html> */
+@custom-variant dark (&:where([data-theme='dracula'], [data-theme='dracula'] *));
+
+/* Tokeny przeniesione 1:1 z konfiguracji Tailwind w mockupach */
+@theme {
+  --color-primary: #f5f0e8;
+  --color-secondary: #c9a84c;
+  --color-tertiary: #333333;
+  --color-neutral: #ffffff;
+  --color-surface: #8b8680;
+  --color-accent: #1a1a1a;
+
+  --font-display: 'Playfair Display', serif;
+  --font-sans: 'Inter', sans-serif;
+
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+/*
+  Motywy daisyUI definiują własne kolory o tych samych nazwach.
+  Reguła poza warstwami (@layer) ma wyższy priorytet, więc przywraca paletę z mockupów.
+*/
+:root,
+[data-theme] {
+  --color-primary: #f5f0e8;
+  --color-secondary: #c9a84c;
+  --color-neutral: #ffffff;
+  --color-accent: #1a1a1a;
+}

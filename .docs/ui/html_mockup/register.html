@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register · ComfyStore</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%231A1A1A%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22Georgia%2C%20serif%22%20font-size%3D%2220%22%20font-weight%3D%22700%22%20fill%3D%22%23C9A84C%22%20text-anchor%3D%22middle%22%3EC%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#F5F0E8',
+            secondary: '#C9A84C',
+            tertiary: '#333333',
+            neutral: '#FFFFFF',
+            surface: '#8B8680',
+            accent: '#1A1A1A',
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            card: '0 2px 12px rgba(0,0,0,0.06)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-entry {
+      animation: fadeInUp 420ms ease-out both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-entry { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-primary min-h-[100dvh] flex items-center justify-center p-4 font-sans">
+  <div class="w-full max-w-md bg-white dark:bg-accent rounded-lg shadow-card border border-surface/15 dark:border-surface/20 p-8">
+    <h1 class="text-3xl font-display font-bold text-tertiary dark:text-primary text-center mb-6">Register</h1>
+    <form>
+        <div class="mb-4">
+          <label class="block font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90 mb-2">Username</label>
+          <input type="text" class="w-full rounded-lg border border-surface/40 dark:border-surface/30 dark:bg-accent dark:text-primary px-3 py-2 font-sans text-sm focus:outline-none focus:ring-2 focus:ring-accent dark:focus:ring-secondary focus:ring-offset-2 dark:focus:ring-offset-accent transition-shadow" />
+        </div>
+        <div class="mb-4">
+          <label class="block font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90 mb-2">Email</label>
+          <input type="email" class="w-full rounded-lg border border-surface/40 dark:border-surface/30 dark:bg-accent dark:text-primary px-3 py-2 font-sans text-sm focus:outline-none focus:ring-2 focus:ring-accent dark:focus:ring-secondary focus:ring-offset-2 dark:focus:ring-offset-accent transition-shadow" />
+        </div>
+        <div class="mb-4">
+          <label class="block font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90 mb-2">Password</label>
+          <input type="password" class="w-full rounded-lg border border-surface/40 dark:border-surface/30 dark:bg-accent dark:text-primary px-3 py-2 font-sans text-sm focus:outline-none focus:ring-2 focus:ring-accent dark:focus:ring-secondary focus:ring-offset-2 dark:focus:ring-offset-accent transition-shadow" />
+        </div>
+    </form>
+    <button type="button" onclick="window.location.href='login.html'" class="inline-flex items-center justify-center bg-accent dark:bg-secondary text-white dark:text-accent font-sans font-semibold rounded-lg px-6 py-3 hover:brightness-110 hover:shadow-lg active:translate-y-px transition-all duration-200 w-full">Register</button>
+    <p class="text-center text-surface font-sans mt-4">Already a member? <a href="login.html" class="text-secondary hover:underline font-sans font-medium">Login</a></p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zamowienia - strona 1 · ComfyStore</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%231A1A1A%22/%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20font-family%3D%22Georgia%2C%20serif%22%20font-size%3D%2220%22%20font-weight%3D%22700%22%20fill%3D%22%23C9A84C%22%20text-anchor%3D%22middle%22%3EC%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#F5F0E8',
+            secondary: '#C9A84C',
+            tertiary: '#333333',
+            neutral: '#FFFFFF',
+            surface: '#8B8680',
+            accent: '#1A1A1A',
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            card: '0 2px 12px rgba(0,0,0,0.06)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-entry {
+      animation: fadeInUp 420ms ease-out both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-entry { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-primary dark:bg-tertiary min-h-[100dvh] transition-colors font-sans text-tertiary dark:text-primary">
+  <header>
+    <div class="bg-accent text-primary/80 text-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex justify-end items-center gap-4">
+        <span class="font-sans">Hello, demo user</span>
+        <a href="login.html" class="border border-secondary text-secondary rounded px-3 py-1 text-xs font-sans font-semibold hover:bg-secondary/10 transition-colors">Logout</a>
+      </div>
+    </div>
+    <div class="bg-primary dark:bg-accent border-b border-surface/20 dark:border-surface/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="flex items-center justify-between h-16">
+          <a href="index.html" class="bg-accent dark:bg-secondary text-primary dark:text-accent font-display font-bold rounded-lg w-10 h-10 flex items-center justify-center text-xl shrink-0">C</a>
+
+          <nav class="hidden lg:flex items-center gap-1">
+            <a href="index.html" class="px-3 py-2 text-sm font-sans transition-colors border-b-2 border-transparent font-medium text-tertiary/80 hover:text-accent dark:text-primary/70 dark:hover:text-secondary">Home</a><a href="about.html" class="px-3 py-2 text-sm font-sans transition-colors border-b-2 border-transparent font-medium text-tertiary/80 hover:text-accent dark:text-primary/70 dark:hover:text-secondary">About</a><a href="products.html" class="px-3 py-2 text-sm font-sans transition-colors border-b-2 border-transparent font-medium text-tertiary/80 hover:text-accent dark:text-primary/70 dark:hover:text-secondary">Products</a><a href="cart.html" class="px-3 py-2 text-sm font-sans transition-colors border-b-2 border-transparent font-medium text-tertiary/80 hover:text-accent dark:text-primary/70 dark:hover:text-secondary">Cart</a><a href="checkout.html" class="px-3 py-2 text-sm font-sans transition-colors border-b-2 border-transparent font-medium text-tertiary/80 hover:text-accent dark:text-primary/70 dark:hover:text-secondary">Checkout</a><a href="orders.html" class="px-3 py-2 text-sm font-sans transition-colors border-b-2 border-accent text-accent font-semibold dark:border-secondary dark:text-secondary">Orders</a>
+          </nav>
+
+          <div class="flex items-center gap-3 sm:gap-4">
+            <button onclick="toggleTheme()" aria-label="Przelacz motyw" class="text-tertiary dark:text-primary hover:text-accent dark:hover:text-secondary transition-colors">
+              <svg id="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M21.64 13a1 1 0 00-1.05-.14 8.05 8.05 0 01-3.37.73 8.15 8.15 0 01-8.14-8.1 8.59 8.59 0 01.25-2A1 1 0 008 2.36a10.14 10.14 0 1014 11.69 1 1 0 00-.36-1.05z"/></svg>
+              <svg id="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17a5 5 0 100-10 5 5 0 000 10zm0-13a1 1 0 01-1-1V2a1 1 0 012 0v1a1 1 0 01-1 1zm0 18a1 1 0 01-1-1v-1a1 1 0 012 0v1a1 1 0 01-1 1zM4.22 5.64a1 1 0 01-.7-1.71l.7-.7a1 1 0 111.42 1.41l-.71.71a1 1 0 01-.71.29zm15.56 15.56a1 1 0 01-.7-.29l-.71-.71a1 1 0 111.41-1.41l.71.7a1 1 0 01-.71 1.71zM3 13H2a1 1 0 010-2h1a1 1 0 010 2zm19 0h-1a1 1 0 010-2h1a1 1 0 010 2zM4.22 18.36a1 1 0 01-.71-1.71l.71-.7a1 1 0 011.41 1.41l-.7.71a1 1 0 01-.71.29zM18.36 5.64a1 1 0 01-.71-.29 1 1 0 010-1.41l.71-.71a1 1 0 111.41 1.41l-.7.71a1 1 0 01-.71.29z"/></svg>
+            </button>
+            <a href="cart.html" class="relative text-tertiary dark:text-primary hover:text-accent dark:hover:text-secondary transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293A1 1 0 005.414 17H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+              <span class="absolute -top-2 -right-2 bg-accent dark:bg-secondary text-primary dark:text-accent text-[10px] leading-none rounded-full h-4 w-4 flex items-center justify-center font-sans font-semibold">0</span>
+            </a>
+            <button onclick="toggleMobileMenu()" aria-label="Menu" class="lg:hidden text-tertiary dark:text-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <nav id="mobile-menu" class="hidden lg:hidden border-t border-surface/20 dark:border-surface/10 px-4 py-3 space-y-1">
+        <a href="index.html" class="block px-4 py-3 text-base font-sans border-l-4 border-transparent font-medium text-tertiary dark:text-primary/80 hover:bg-surface/10">Home</a><a href="about.html" class="block px-4 py-3 text-base font-sans border-l-4 border-transparent font-medium text-tertiary dark:text-primary/80 hover:bg-surface/10">About</a><a href="products.html" class="block px-4 py-3 text-base font-sans border-l-4 border-transparent font-medium text-tertiary dark:text-primary/80 hover:bg-surface/10">Products</a><a href="cart.html" class="block px-4 py-3 text-base font-sans border-l-4 border-transparent font-medium text-tertiary dark:text-primary/80 hover:bg-surface/10">Cart</a><a href="checkout.html" class="block px-4 py-3 text-base font-sans border-l-4 border-transparent font-medium text-tertiary dark:text-primary/80 hover:bg-surface/10">Checkout</a><a href="orders.html" class="block px-4 py-3 text-base font-sans border-l-4 border-accent dark:border-secondary bg-surface/10 text-accent dark:text-secondary font-semibold">Orders</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
+    <h1 class="text-2xl font-display font-bold text-tertiary dark:text-primary">Your Orders</h1>
+    <div class="mt-4 border-b border-surface/20"></div>
+    <p class="font-sans text-surface py-6">Total Orders: 1396</p>
+  </div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 hidden sm:block overflow-x-auto">
+    <table class="min-w-full">
+      <thead>
+        <tr class="text-left font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90 border-b border-surface/20">
+          <th class="px-4 py-3">Name</th>
+          <th class="px-4 py-3">Address</th>
+          <th class="px-4 py-3">Products</th>
+          <th class="px-4 py-3">Cost</th>
+          <th class="px-4 py-3">Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="animation-delay:0ms" class="animate-entry ">
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-medium text-tertiary dark:text-primary">Guffaw Gracie</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">Hilarious Heights, Chuckleville</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">1</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-semibold text-secondary">$131.99</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-sm text-surface">10:49 pm - Nov 22nd, 2026</td>
+        </tr>
+        <tr style="animation-delay:80ms" class="animate-entry bg-surface/5 dark:bg-surface/10">
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-medium text-tertiary dark:text-primary">Snicker Steve</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">Whimsical Way, Punsberg</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">1</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-semibold text-secondary">$50.59</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-sm text-surface">09:44 pm - Nov 22nd, 2026</td>
+        </tr>
+        <tr style="animation-delay:160ms" class="animate-entry ">
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-medium text-tertiary dark:text-primary">Amusing Amy</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">Laugh Street, Whimsytown</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">10</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-semibold text-secondary">$252.89</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-sm text-surface">09:37 pm - Nov 22nd, 2026</td>
+        </tr>
+        <tr style="animation-delay:240ms" class="animate-entry bg-surface/5 dark:bg-surface/10">
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-medium text-tertiary dark:text-primary">HaHa Hannah</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">Mirth Lane, Giggleton</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">11</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-semibold text-secondary">$556.48</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-sm text-surface">09:36 pm - Nov 22nd, 2026</td>
+        </tr>
+        <tr style="animation-delay:320ms" class="animate-entry ">
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-medium text-tertiary dark:text-primary">Snicker Steve</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">Whimsical Way, Punsberg</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">11</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-semibold text-secondary">$556.48</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-sm text-surface">09:36 pm - Nov 22nd, 2026</td>
+        </tr>
+        <tr style="animation-delay:400ms" class="animate-entry bg-surface/5 dark:bg-surface/10">
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-medium text-tertiary dark:text-primary">Giggle Gene</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">Jest Street, Snortington</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">11</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-semibold text-secondary">$556.48</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-sm text-surface">09:36 pm - Nov 22nd, 2026</td>
+        </tr>
+        <tr style="animation-delay:480ms" class="animate-entry ">
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-medium text-tertiary dark:text-primary">Wacky Wendy</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">Giggle Street, Snortsville</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">12</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-semibold text-secondary">$607.07</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-sm text-surface">11:02 pm - Nov 21st, 2026</td>
+        </tr>
+        <tr style="animation-delay:560ms" class="animate-entry bg-surface/5 dark:bg-surface/10">
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-medium text-tertiary dark:text-primary">Riddle Rita</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">Giggle Lane, Chuckleberg</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">17</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-semibold text-secondary">$860.01</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-sm text-surface">02:52 am - Nov 21st, 2026</td>
+        </tr>
+        <tr style="animation-delay:640ms" class="animate-entry ">
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-medium text-tertiary dark:text-primary">Snicker Steve</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">Whimsical Way, Punsberg</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">2</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-semibold text-secondary">$152.88</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-sm text-surface">02:09 am - Nov 21st, 2026</td>
+        </tr>
+        <tr style="animation-delay:720ms" class="animate-entry bg-surface/5 dark:bg-surface/10">
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-medium text-tertiary dark:text-primary">Chuckling Charlie</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">Teehee Terrace, Punsburg</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-surface">6</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans font-semibold text-secondary">$791.93</td>
+          <td class="px-4 py-3 whitespace-nowrap font-sans text-sm text-surface">12:19 am - Nov 21st, 2026</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 sm:hidden space-y-4">
+      <div style="animation-delay:0ms" class="animate-entry bg-white dark:bg-accent rounded-lg shadow-card border border-surface/15 dark:border-surface/20 p-4 space-y-2">
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Name</span><span class="font-sans font-medium text-tertiary dark:text-primary text-right">Guffaw Gracie</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Address</span><span class="font-sans text-surface text-right">Hilarious Heights, Chuckleville</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Products</span><span class="font-sans text-surface text-right">1</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Cost</span><span class="font-sans font-semibold text-secondary text-right">$131.99</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Date</span><span class="font-sans text-sm text-surface text-right">10:49 pm - Nov 22nd, 2026</span></div>
+      </div>
+      <div style="animation-delay:80ms" class="animate-entry bg-white dark:bg-accent rounded-lg shadow-card border border-surface/15 dark:border-surface/20 p-4 space-y-2">
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Name</span><span class="font-sans font-medium text-tertiary dark:text-primary text-right">Snicker Steve</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Address</span><span class="font-sans text-surface text-right">Whimsical Way, Punsberg</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Products</span><span class="font-sans text-surface text-right">1</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Cost</span><span class="font-sans font-semibold text-secondary text-right">$50.59</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Date</span><span class="font-sans text-sm text-surface text-right">09:44 pm - Nov 22nd, 2026</span></div>
+      </div>
+      <div style="animation-delay:160ms" class="animate-entry bg-white dark:bg-accent rounded-lg shadow-card border border-surface/15 dark:border-surface/20 p-4 space-y-2">
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Name</span><span class="font-sans font-medium text-tertiary dark:text-primary text-right">Amusing Amy</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Address</span><span class="font-sans text-surface text-right">Laugh Street, Whimsytown</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Products</span><span class="font-sans text-surface text-right">10</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Cost</span><span class="font-sans font-semibold text-secondary text-right">$252.89</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Date</span><span class="font-sans text-sm text-surface text-right">09:37 pm - Nov 22nd, 2026</span></div>
+      </div>
+      <div style="animation-delay:240ms" class="animate-entry bg-white dark:bg-accent rounded-lg shadow-card border border-surface/15 dark:border-surface/20 p-4 space-y-2">
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Name</span><span class="font-sans font-medium text-tertiary dark:text-primary text-right">HaHa Hannah</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Address</span><span class="font-sans text-surface text-right">Mirth Lane, Giggleton</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Products</span><span class="font-sans text-surface text-right">11</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Cost</span><span class="font-sans font-semibold text-secondary text-right">$556.48</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Date</span><span class="font-sans text-sm text-surface text-right">09:36 pm - Nov 22nd, 2026</span></div>
+      </div>
+      <div style="animation-delay:320ms" class="animate-entry bg-white dark:bg-accent rounded-lg shadow-card border border-surface/15 dark:border-surface/20 p-4 space-y-2">
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Name</span><span class="font-sans font-medium text-tertiary dark:text-primary text-right">Snicker Steve</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Address</span><span class="font-sans text-surface text-right">Whimsical Way, Punsberg</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Products</span><span class="font-sans text-surface text-right">11</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Cost</span><span class="font-sans font-semibold text-secondary text-right">$556.48</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Date</span><span class="font-sans text-sm text-surface text-right">09:36 pm - Nov 22nd, 2026</span></div>
+      </div>
+      <div style="animation-delay:400ms" class="animate-entry bg-white dark:bg-accent rounded-lg shadow-card border border-surface/15 dark:border-surface/20 p-4 space-y-2">
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Name</span><span class="font-sans font-medium text-tertiary dark:text-primary text-right">Giggle Gene</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Address</span><span class="font-sans text-surface text-right">Jest Street, Snortington</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Products</span><span class="font-sans text-surface text-right">11</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Cost</span><span class="font-sans font-semibold text-secondary text-right">$556.48</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Date</span><span class="font-sans text-sm text-surface text-right">09:36 pm - Nov 22nd, 2026</span></div>
+      </div>
+      <div style="animation-delay:480ms" class="animate-entry bg-white dark:bg-accent rounded-lg shadow-card border border-surface/15 dark:border-surface/20 p-4 space-y-2">
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Name</span><span class="font-sans font-medium text-tertiary dark:text-primary text-right">Wacky Wendy</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Address</span><span class="font-sans text-surface text-right">Giggle Street, Snortsville</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Products</span><span class="font-sans text-surface text-right">12</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Cost</span><span class="font-sans font-semibold text-secondary text-right">$607.07</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Date</span><span class="font-sans text-sm text-surface text-right">11:02 pm - Nov 21st, 2026</span></div>
+      </div>
+      <div style="animation-delay:560ms" class="animate-entry bg-white dark:bg-accent rounded-lg shadow-card border border-surface/15 dark:border-surface/20 p-4 space-y-2">
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Name</span><span class="font-sans font-medium text-tertiary dark:text-primary text-right">Riddle Rita</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Address</span><span class="font-sans text-surface text-right">Giggle Lane, Chuckleberg</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Products</span><span class="font-sans text-surface text-right">17</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Cost</span><span class="font-sans font-semibold text-secondary text-right">$860.01</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Date</span><span class="font-sans text-sm text-surface text-right">02:52 am - Nov 21st, 2026</span></div>
+      </div>
+      <div style="animation-delay:640ms" class="animate-entry bg-white dark:bg-accent rounded-lg shadow-card border border-surface/15 dark:border-surface/20 p-4 space-y-2">
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Name</span><span class="font-sans font-medium text-tertiary dark:text-primary text-right">Snicker Steve</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Address</span><span class="font-sans text-surface text-right">Whimsical Way, Punsberg</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Products</span><span class="font-sans text-surface text-right">2</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Cost</span><span class="font-sans font-semibold text-secondary text-right">$152.88</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Date</span><span class="font-sans text-sm text-surface text-right">02:09 am - Nov 21st, 2026</span></div>
+      </div>
+      <div style="animation-delay:720ms" class="animate-entry bg-white dark:bg-accent rounded-lg shadow-card border border-surface/15 dark:border-surface/20 p-4 space-y-2">
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Name</span><span class="font-sans font-medium text-tertiary dark:text-primary text-right">Chuckling Charlie</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Address</span><span class="font-sans text-surface text-right">Teehee Terrace, Punsburg</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Products</span><span class="font-sans text-surface text-right">6</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Cost</span><span class="font-sans font-semibold text-secondary text-right">$791.93</span></div>
+        <div class="flex justify-between gap-4"><span class="font-sans text-xs font-medium uppercase tracking-wider text-surface dark:text-surface/90">Date</span><span class="font-sans text-sm text-surface text-right">12:19 am - Nov 21st, 2026</span></div>
+      </div>
+  </div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex justify-end">
+    <div class="flex items-center gap-1 flex-wrap"><a href="orders-all-page1.html" class="px-3 py-1.5 rounded-lg text-sm font-sans text-surface hover:bg-surface/10">Prev</a><a href="orders-all-page1.html" class="px-3 py-1.5 rounded-lg text-sm font-sans font-medium bg-accent dark:bg-secondary text-white dark:text-accent">1</a><span class="px-2 text-surface/60">...</span><a href="orders-all-page3.html" class="px-3 py-1.5 rounded-lg text-sm font-sans font-medium text-tertiary dark:text-primary hover:bg-surface/10">140</a><a href="orders-all-page3.html" class="px-3 py-1.5 rounded-lg text-sm font-sans text-surface hover:bg-surface/10">Next</a></div>
+  </div>
+
+  </main>
+  <script>
+    function toggleTheme(){
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      updateThemeIcon();
+    }
+    function updateThemeIcon(){
+      const dark = document.documentElement.classList.contains('dark');
+      const moon = document.getElementById('theme-icon-moon');
+      const sun = document.getElementById('theme-icon-sun');
+      if (moon) moon.classList.toggle('hidden', dark);
+      if (sun) sun.classList.toggle('hidden', !dark);
+    }
+    function toggleMobileMenu(){
+      document.getElementById('mobile-menu')?.classList.toggle('hidden');
+    }
+    document.addEventListener('DOMContentLoaded', updateThemeIcon);
+  </script>
+</body>
+</html>

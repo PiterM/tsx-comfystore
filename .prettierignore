@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+package-lock.json
+.husky
+.docs
+STACK.md
+DESIGN.md
