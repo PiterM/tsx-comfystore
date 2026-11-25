@@ -2,7 +2,7 @@ import { Outlet } from 'react-router'
 
 // Klasy z <body> w makietach
 const MainLayout = () => (
-  <div className="bg-primary text-tertiary dark:bg-tertiary dark:text-primary min-h-[100dvh] font-sans transition-colors">
+  <div className="min-h-[100dvh] bg-primary font-sans text-tertiary transition-colors dark:bg-tertiary dark:text-primary">
     <main>
       <Outlet />
     </main>

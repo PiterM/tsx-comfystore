@@ -416,6 +416,8 @@ test environment.
 - The router context holds one object with both dependencies (`appContext`).
 - Opening `/logout` redirects home and changes nothing; logging out is only the POST action.
 - `AuthLayout` sets the text color itself, because the daisyUI theme would otherwise tint it.
+- Prettier reads `src/index.css` (`tailwindStylesheet`), so it sorts classes with the project's
+  own colors correctly.
 
 # Change log
 
