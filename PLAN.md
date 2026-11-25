@@ -26,7 +26,7 @@ the commit.
 | 0.1  | Set up visual verification                      | -                  | done   |
 | 0.2  | Correct the data loading rule in the spec       | -                  | done   |
 | 1.1  | Config, types and pure utilities                | -                  | done   |
-| 1.2  | API client and endpoints                        | 1.1                | todo   |
+| 1.2  | API client and endpoints                        | 1.1                | done   |
 | 1.3  | Redux store and slices                          | 1.1                | todo   |
 | 1.4  | Persistence in localStorage                     | 1.3                | todo   |
 | 1.5  | Query layer and test utilities                  | 0.2, 1.2, 1.3      | todo   |
@@ -388,6 +388,12 @@ test environment.
 - The tax rate is an integer percentage, so totals are computed without fractional factors.
 - `VITE_API_URL` is type-checked in `config.ts` instead of declaring `ImportMetaEnv`, which the
   lint rule `no-unused-vars` rejects.
+- One shared axios instance gets the token through `setTokenGetter`. A client factory passed to
+  every function was rejected: the spec asks for one client and tests only swap its adapter.
+- `ApiError` keeps the status (`null` without a response), message and details, but not the
+  original error, whose request holds the password or the token.
+- `createOrder` returns nothing: the documented response differs from the other endpoints and is
+  not verified.
 
 # Change log
 
@@ -416,6 +422,20 @@ was verified with it in both themes. `SPEC.md` 4.1 now names the data loading me
 `src/utils/`: `formatPrice`, `formatDate`, `cartTotals`, `pagination`, `productFilters`,
 `formatProductCount`, each with tests. Order response types follow the Postman examples and are
 not checked against the live API. Merging cart lines and the cap of 12 belong to task 1.3.
+
+## Foundations: API client and endpoints (task 1.2)
+
+`src/api/client.ts`, `products.ts`, `auth.ts`, `orders.ts` with tests on the fake adapter in
+`src/test/fakeAdapter.ts`. Order types from task 1.1 were corrected against the Postman examples.
+`SPEC.md` 6.3 records three more observed API behaviours.
+
+Left for later tasks:
+
+- 2.1: connect `setTokenGetter` to the store.
+- 6.1: reject a non-numeric product id before the request, because the API answers 500.
+- 8.2: verify that `/orders` pages with `page`; neither the docs nor a public request show it.
+
+Auth and order requests were not run against the live API.
 
 ## TypeScript 6
 

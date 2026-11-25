@@ -67,13 +67,10 @@ export type OrderPayload = {
 // Kształt zamówień znany tylko z przykładów Postmana, niesprawdzony na żywym API
 export type Order = {
   id: number
-  attributes: OrderPayload & {
+  // Odpowiedź nie zawiera "chargeTotal"
+  attributes: Omit<OrderPayload, 'chargeTotal'> & {
     createdAt: string
   }
-}
-
-export type OrderResponse = {
-  data: Order
 }
 
 export type OrdersResponse = {
@@ -89,6 +86,6 @@ export type ApiErrorResponse = {
     status: number
     name: string
     message: string
-    details: unknown
+    details?: unknown // brak np. przy 500
   }
 }

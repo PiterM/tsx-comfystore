@@ -259,7 +259,9 @@ Checked with public GET requests while writing this spec.
 - `price` filter is in **cents**: the $1,000 slider maximum is `price=100000`.
 - Sort values are `a-z`, `z-a`, `low`, `high`. The mockup option value `hight` is a typo and
   does not sort by descending price. Use `high`.
-- An unknown product id returns 404.
+- An unknown product id returns 404. A non-numeric one (`/products/abc`) returns 500.
+- `shipping` filters with any value, `off` included, so it is sent only when selected.
+- `GET /orders` without a token returns 403.
 - CORS allows `http://localhost:5173`.
 - Not checked (needs an account): login, register, order creation, order list order.
 
