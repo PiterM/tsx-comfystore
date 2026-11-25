@@ -1,4 +1,4 @@
-# CLAUDE.md — React + Vite + TypeScript + RTK + React Router
+# STACK.md — React + Vite + TypeScript + RTK + React Router
 
 # + TDD Boilerplate Specification
 
