@@ -1,12 +1,88 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
+import { createMemoryRouter } from 'react-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { createGetContext } from './router/context'
+import { routes } from './router/router'
+import { setupStore } from './store/store'
+import { createTestQueryClient } from './test/renderWithProviders'
 
-// Pierwszy test TDD - weryfikuje, że komponent wyświetla komunikat powitalny
-describe('App', () => {
-  it('renders the "Hello world!" message', () => {
-    render(<App />)
+const renderApp = (path: string) => {
+  const dependencies = { store: setupStore(), queryClient: createTestQueryClient() }
+  const router = createMemoryRouter(routes, {
+    initialEntries: [path],
+    getContext: createGetContext(dependencies),
+  })
+  render(<App {...dependencies} router={router} />)
+  return router
+}
 
-    expect(screen.getByText('Hello world!')).toBeInTheDocument()
+const heading = (name: string) => screen.findByRole('heading', { level: 1, name })
+
+const setScrollY = (value: number) =>
+  Object.defineProperty(window, 'scrollY', { value, configurable: true })
+
+beforeEach(() => {
+  // jsdom nie implementuje przewijania
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  setScrollY(0)
+  sessionStorage.clear()
+})
+
+describe('App routes', () => {
+  it.each([
+    ['/', 'Home'],
+    ['/about', 'About'],
+    ['/products', 'Products'],
+    ['/products/7', 'Product detail'],
+    ['/cart', 'Cart'],
+    ['/checkout', 'Checkout'],
+    ['/orders', 'Orders'],
+    ['/login', 'Login'],
+    ['/register', 'Register'],
+  ])('renders %s inside a main landmark', async (path, name) => {
+    renderApp(path)
+
+    expect(screen.getByRole('main')).toContainElement(await heading(name))
+  })
+
+  it('has no page for logout and goes home instead', async () => {
+    const router = renderApp('/logout')
+
+    await heading('Home')
+    expect(router.state.location.pathname).toBe('/')
+  })
+
+  it('throws a 404 for an unknown address', async () => {
+    // Widoki błędów powstaną w zadaniu 2.3; do tego czasu router pokazuje własny
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    const router = renderApp('/no-such-page')
+
+    await waitFor(() =>
+      expect(Object.values(router.state.errors ?? {})).toEqual([
+        expect.objectContaining({ status: 404, statusText: 'Not Found' }),
+      ])
+    )
+  })
+})
+
+describe('scroll restoration', () => {
+  it('starts a new page at the top and restores the position on the way back', async () => {
+    const router = renderApp('/')
+    await heading('Home')
+    setScrollY(300)
+
+    await act(() => router.navigate('/about'))
+    expect(window.scrollTo).toHaveBeenLastCalledWith(0, 0)
+
+    setScrollY(0)
+    await act(() => router.navigate(-1))
+    expect(window.scrollTo).toHaveBeenLastCalledWith(0, 300)
   })
 })

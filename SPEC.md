@@ -155,6 +155,7 @@ src/
 ├── config.ts     API base URL, tax rate, shipping fee, limits, guest account
 ├── test/         setup.ts, renderWithProviders.tsx, fakeAdapter.ts, fixtures/
 ├── App.tsx       providers + RouterProvider
+├── setupApp.ts   creates and connects the store, the query client and the API token
 └── main.tsx
 ```
 

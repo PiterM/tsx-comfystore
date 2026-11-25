@@ -30,7 +30,7 @@ the commit.
 | 1.3  | Redux store and slices                          | 1.1                | done   |
 | 1.4  | Persistence in localStorage                     | 1.3                | done   |
 | 1.5  | Query layer and test utilities                  | 0.2, 1.2, 1.3      | done   |
-| 2.1  | Router, layouts and providers                   | 1.4, 1.5           | todo   |
+| 2.1  | Router, layouts and providers                   | 1.4, 1.5           | done   |
 | 2.2  | Header, navigation and theme                    | 2.1, 0.1           | todo   |
 | 2.3  | Toasts, error pages and loading states          | 2.1, 3.1           | todo   |
 | 3.1  | Basic components                                | 2.1, 0.1           | todo   |
@@ -411,6 +411,11 @@ test environment.
   they also apply to `queryClient.query()` in loaders.
 - Queries use `networkMode: 'always'`. By default an offline query waits for the network, so a
   loader would hang instead of showing "Cannot reach the server" (`SPEC.md` 10).
+- `App` receives the store, the query client and the router as props; `setupApp()` creates and
+  connects them. Tests render the real `App` with a memory router.
+- The router context holds one object with both dependencies (`appContext`).
+- Opening `/logout` redirects home and changes nothing; logging out is only the POST action.
+- `AuthLayout` sets the text color itself, because the daisyUI theme would otherwise tint it.
 
 # Change log
 
@@ -491,6 +496,21 @@ Left for later tasks:
   `renderWithProviders` when components need one.
 - 7.2: on logout call `removeQueries({ queryKey: ordersKeys.all })`.
 - 8.1: after an order invalidate `ordersKeys.user(userId)`.
+
+## App shell: router, layouts and providers (task 2.1)
+
+`src/router/router.tsx`, `context.ts`, `src/layouts/`, placeholder pages in `src/pages/`,
+`src/setupApp.ts`, providers in `App.tsx`. The "Hello world!" test is replaced by route tests.
+Checked in a headless browser: every route, scroll restoration and the layout colors in both
+themes. In development the React Query devtools button shows in the corner of screenshots.
+
+Left for later tasks:
+
+- 2.3: error boundaries, `HydrateFallback`, pending indicator and toasts. An unknown address
+  still shows the router's own error screen, and `*` has an empty placeholder component.
+- 3.1: move the card classes of `AuthLayout` into `Card`.
+- 7.2: add the logout action to the `/logout` route.
+- 7.3: add `requireAuth` and `guestOnly`; the guarded routes are open until then.
 
 ## TypeScript 6
 
