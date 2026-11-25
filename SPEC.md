@@ -153,7 +153,7 @@ src/
 ├── utils/        formatPrice.ts, formatDate.ts, pagination.ts, cartTotals.ts,
 │                 productFilters.ts, formatProductCount.ts, isRecord.ts
 ├── config.ts     API base URL, tax rate, shipping fee, limits, guest account
-├── test/         setup.ts, renderWithProviders.tsx, fixtures/
+├── test/         setup.ts, renderWithProviders.tsx, fakeAdapter.ts, fixtures/
 ├── App.tsx       providers + RouterProvider
 └── main.tsx
 ```

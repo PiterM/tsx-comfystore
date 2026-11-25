@@ -29,7 +29,7 @@ the commit.
 | 1.2  | API client and endpoints                        | 1.1                | done   |
 | 1.3  | Redux store and slices                          | 1.1                | done   |
 | 1.4  | Persistence in localStorage                     | 1.3                | done   |
-| 1.5  | Query layer and test utilities                  | 0.2, 1.2, 1.3      | todo   |
+| 1.5  | Query layer and test utilities                  | 0.2, 1.2, 1.3      | done   |
 | 2.1  | Router, layouts and providers                   | 1.4, 1.5           | todo   |
 | 2.2  | Header, navigation and theme                    | 2.1, 0.1           | todo   |
 | 2.3  | Toasts, error pages and loading states          | 2.1, 3.1           | todo   |
@@ -407,6 +407,10 @@ test environment.
 - Only the anonymous cart is ever merged on login, even if another user was still logged in.
 - Preferences inherited on first login are stored for that user at once.
 - Stored cart lines go through the cart reducer, so the same rules apply to them as to new ones.
+- The query client is created by `createQueryClient()`. Its retry rules are client defaults, so
+  they also apply to `queryClient.query()` in loaders.
+- Queries use `networkMode: 'always'`. By default an offline query waits for the network, so a
+  loader would hang instead of showing "Cannot reach the server" (`SPEC.md` 10).
 
 # Change log
 
@@ -474,6 +478,19 @@ Left for later tasks:
 - 2.2: the theme script reads `comfystore:session` for `user.id` (else `anonymous`), then
   `comfystore:preferences[owner].theme`, else `prefers-color-scheme`.
 - 7.1: decide whether the login toast says that merging the carts capped an amount at 12.
+
+## Foundations: query layer and test utilities (task 1.5)
+
+`src/queries/queryClient.ts`, `products.ts`, `orders.ts`, `src/test/renderWithProviders.tsx` and
+fixtures in `src/test/fixtures/`, with tests. This completes stage 1. The order fixture follows
+the Postman example and is not checked against the live API.
+
+Left for later tasks:
+
+- 2.1: create the app client with `createQueryClient()`; add a memory router to
+  `renderWithProviders` when components need one.
+- 7.2: on logout call `removeQueries({ queryKey: ordersKeys.all })`.
+- 8.1: after an order invalidate `ordersKeys.user(userId)`.
 
 ## TypeScript 6
 
