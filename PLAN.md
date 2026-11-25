@@ -1,22 +1,377 @@
 # Plan
 
-## Delivery steps
+## First version: stages and tasks
 
-Scope of each step: `SPEC.md` section 14. Status: `todo`, `in progress`,
-`awaiting verification`, `done`.
+Version 1 means: all acceptance criteria in `SPEC.md` section 15 are met. Stages 1-9 match
+`SPEC.md` section 14; stage 0 prepares the ground.
 
-| #   | Step                                                         | Status                               |
-| --- | ------------------------------------------------------------ | ------------------------------------ |
-| 0   | Boilerplate                                                  | awaiting verification (visual check) |
-| 1   | Foundations: types, utils, API client, store, persistence    | todo                                 |
-| 2   | Router skeleton, layouts, header, theme, toasts, error pages | todo                                 |
-| 3   | UI building blocks                                           | todo                                 |
-| 4   | Home and About                                               | todo                                 |
-| 5   | Products: filters, grid/list, pagination                     | todo                                 |
-| 6   | Product detail and cart                                      | todo                                 |
-| 7   | Register, login, guest, logout, guards                       | todo                                 |
-| 8   | Checkout and orders                                          | todo                                 |
-| 9   | Fidelity, responsiveness and accessibility pass              | todo                                 |
+| Milestone | Stages | The user can                         |
+| --------- | ------ | ------------------------------------ |
+| M1        | 0-3    | open the app shell, switch the theme |
+| M2        | 4-5    | browse and filter products           |
+| M3        | 6      | build a cart                         |
+| M4        | 7-9    | sign in, order, see order history    |
+
+Status: `todo`, `in progress`, `awaiting verification`, `done`.
+
+**Base definition of done**, for every task in addition to its own criteria: the test was written
+first, all checks in `AGENTS.md` section 6 pass, this plan is updated, and the user has approved
+the commit.
+
+### Overview
+
+| Task | Name                                            | Depends on         | Status                      |
+| ---- | ----------------------------------------------- | ------------------ | --------------------------- |
+| -    | Boilerplate                                     | -                  | awaiting verification (0.1) |
+| 0.1  | Set up visual verification                      | -                  | todo                        |
+| 0.2  | Correct the data loading rule in the spec       | -                  | todo                        |
+| 1.1  | Config, types and pure utilities                | -                  | todo                        |
+| 1.2  | API client and endpoints                        | 1.1                | todo                        |
+| 1.3  | Redux store and slices                          | 1.1                | todo                        |
+| 1.4  | Persistence in localStorage                     | 1.3                | todo                        |
+| 1.5  | Query layer and test utilities                  | 0.2, 1.2, 1.3      | todo                        |
+| 2.1  | Router, layouts and providers                   | 1.4, 1.5           | todo                        |
+| 2.2  | Header, navigation and theme                    | 2.1, 0.1           | todo                        |
+| 2.3  | Toasts, error pages and loading states          | 2.1, 3.1           | todo                        |
+| 3.1  | Basic components                                | 2.1, 0.1           | todo                        |
+| 3.2  | Form controls                                   | 3.1                | todo                        |
+| 4.1  | Product cards and grid                          | 3.1                | todo                        |
+| 4.2  | Home page with carousel                         | 4.1, 2.3           | todo                        |
+| 4.3  | About page                                      | 3.1                | todo                        |
+| 5.1  | Filters and product loader                      | 3.2, 4.1           | todo                        |
+| 5.2  | Grid and list layouts, pagination, empty result | 5.1                | todo                        |
+| 6.1  | Product detail and add to cart                  | 3.2, 2.3           | todo                        |
+| 6.2  | Cart page                                       | 6.1                | todo                        |
+| 7.1  | Registration and login                          | 2.3, 3.2, 1.4      | todo                        |
+| 7.2  | Guest user and logout                           | 7.1                | todo                        |
+| 7.3  | Route guards and session expiry                 | 7.1, 6.2, 2.2      | todo                        |
+| 8.1  | Checkout                                        | 7.3, 6.2           | todo                        |
+| 8.2  | Order history                                   | 8.1                | todo                        |
+| 9.1  | Visual and responsive pass                      | 4.2, 4.3, 5.2, 8.2 | todo                        |
+| 9.2  | Accessibility pass                              | 9.1                | todo                        |
+| 9.3  | Acceptance of version 1                         | 9.2                | todo                        |
+
+### Stage 0: Preparation
+
+#### 0.1 Set up visual verification
+
+- **Description:** Find a way to compare the running app with the mockups. The container cannot
+  start a headless browser (missing system libraries). Either the user installs them, or the user
+  checks screens manually.
+- **Result:** An agreed, repeatable comparison procedure.
+- **Done when:** The procedure is written in `SPEC.md` 3.5 and the boilerplate (stage 0) is verified
+  with it.
+- **Verification:** One mockup and the app are viewed in light and dark at 390, 768 and 1280 px.
+- **Depends on:** -
+- **Risks:** Needs the user. Blocks closing every UI task. The mockups need internet (Tailwind CDN,
+  fonts, placeholder images).
+
+#### 0.2 Correct the data loading rule in the spec
+
+- **Description:** Replace `ensureQueryData` in `SPEC.md` 4.1 with `queryClient.query(options)`.
+  `ensureQueryData` is deprecated and returns cached data even after invalidation (confirmed with a
+  temporary test).
+- **Result:** Spec and code will use one loading method that respects `staleTime` and invalidation.
+- **Done when:** The user has approved the change and `SPEC.md` is updated.
+- **Verification:** `prettier --check`; review of the diff.
+- **Depends on:** -
+- **Risks:** Needs approval. Must be settled before 1.5.
+
+### Stage 1: Foundations
+
+#### 1.1 Config, types and pure utilities
+
+- **Description:** `config.ts`, API and domain types, price and date formatting, cart totals,
+  pagination model, parsing of product filter URL parameters.
+- **Result:** `src/config.ts`, `src/api/types.ts`, `src/utils/*`.
+- **Done when:** Rules of `SPEC.md` 7.2, 9.4 and 9.10 are covered, including invalid input. Money is
+  integer cents.
+- **Verification:** Unit tests, for example subtotal 74979 gives tax 7498 and total 82477.
+- **Depends on:** -
+- **Risks:** Rounding errors; the `MMM Do` format needs the dayjs `advancedFormat` plugin. The guest
+  account is added later (7.2).
+
+#### 1.2 API client and endpoints
+
+- **Description:** Shared axios instance (base URL, 60 s timeout), `ApiError` normalisation, token
+  added only for `/orders`, functions for products, auth and orders.
+- **Result:** `src/api/client.ts`, `products.ts`, `auth.ts`, `orders.ts`.
+- **Done when:** The token is obtained through an injected getter, so the client does not import the
+  store. Components have no direct axios use.
+- **Verification:** Tests with a fake axios adapter: URL, parameters, header, 4xx, 5xx, network
+  error.
+- **Depends on:** 1.1
+- **Risks:** Auth and order responses are known only from the Postman examples, not checked live.
+
+#### 1.3 Redux store and slices
+
+- **Description:** `userSlice` (user, token, theme, layout) and `cartSlice` (items), typed hooks and
+  selectors.
+- **Result:** `src/store/store.ts`, `hooks.ts`, `userSlice.ts`, `cartSlice.ts`.
+- **Done when:** All actions of `SPEC.md` 7.1-7.2, same product and color merged, amount capped at
+  12, totals derived.
+- **Verification:** Reducer and selector tests.
+- **Depends on:** 1.1
+- **Risks:** The `cartID` must include the color, otherwise lines merge wrongly.
+
+#### 1.4 Persistence in localStorage
+
+- **Description:** Save and restore session, per-owner preferences and carts; merge the anonymous
+  cart on login.
+- **Result:** `src/store/persistence.ts` and a store listener.
+- **Done when:** Behaviour of `SPEC.md` 7.3; broken or foreign data falls back to defaults; no
+  password is stored.
+- **Verification:** Tests for two users, logout and login again, cart merge, corrupted JSON.
+- **Depends on:** 1.3
+- **Risks:** The most error-prone logic: one user must never receive another user's cart.
+
+#### 1.5 Query layer and test utilities
+
+- **Description:** Query client with retry rules, query options for products and orders,
+  `renderWithProviders`, API fixtures.
+- **Result:** `src/queries/*`, `src/test/renderWithProviders.tsx`, `src/test/fixtures/`.
+- **Done when:** Keys and `staleTime` as in `SPEC.md` 6.4; 4xx not retried. Each test gets a fresh
+  store and query client.
+- **Verification:** Tests: a second read makes no request; a read after invalidation does.
+- **Depends on:** 0.2, 1.2, 1.3
+- **Risks:** Fixtures may drift from the live API.
+
+### Stage 2: App shell
+
+#### 2.1 Router, layouts and providers
+
+- **Description:** All routes with placeholder pages, router context (store, query client),
+  `RootLayout`, `MainLayout`, `AuthLayout`, providers in `App.tsx`.
+- **Result:** `src/router/*`, `src/layouts/*`, `src/pages/*`, new app test.
+- **Done when:** Every route of `SPEC.md` 5.1 renders; scroll restoration works; the placeholder
+  test is replaced.
+- **Verification:** Memory router tests; manual navigation.
+- **Depends on:** 1.4, 1.5
+- **Risks:** Router and context shape affect every later task.
+
+#### 2.2 Header, navigation and theme
+
+- **Description:** Top bar, desktop and mobile menu, cart badge, theme toggle, theme applied before
+  first paint.
+- **Result:** `src/components/layout/*`, `src/components/icons/*`, script in `index.html`, styles in
+  `index.css`.
+- **Done when:** Matches the mockup header; Checkout and Orders hidden when logged out; theme
+  survives reload without a flash.
+- **Verification:** Component tests and visual comparison.
+- **Depends on:** 2.1, 0.1
+- **Risks:** daisyUI base styles and `color-scheme` can change the look (`SPEC.md` 3.3). The
+  logged-out top bar has no mockup. The theme script duplicates the storage format of 1.4.
+
+#### 2.3 Toasts, error pages and loading states
+
+- **Description:** `ToastContainer`, error boundaries, 404, server and network error views,
+  skeletons.
+- **Result:** `src/components/errors/*`, `Skeleton`, boundaries in the router.
+- **Done when:** Every case in `SPEC.md` 10 has its view; the header stays visible; no technical
+  details on screen.
+- **Verification:** Tests with failing loaders and an unknown URL; visual check in both themes.
+- **Depends on:** 2.1, 3.1
+- **Risks:** No mockups; the user should accept the design.
+
+### Stage 3: UI building blocks
+
+#### 3.1 Basic components
+
+- **Description:** `Button`, `ButtonLink`, `Card`, `PageContainer`, `SectionTitle`, `EmptyState`.
+- **Result:** `src/components/ui/*`.
+- **Done when:** Class strings equal the mockups; all variants of `SPEC.md` 8.
+- **Verification:** Component tests and visual comparison.
+- **Depends on:** 2.1, 0.1
+- **Risks:** Tailwind v3/v4 differences are best fixed here, once.
+
+#### 3.2 Form controls
+
+- **Description:** `FormInput`, `FormSelect`, `FormRange`, `FormCheckbox`.
+- **Result:** `src/components/ui/Form*.tsx`.
+- **Done when:** Labels bound to inputs, error text, focus ring as in the mockups.
+- **Verification:** Component tests; keyboard check; visual comparison.
+- **Depends on:** 3.1
+- **Risks:** Native select, range and checkbox differ between browsers.
+
+### Stage 4: Home and About
+
+#### 4.1 Product cards and grid
+
+- **Description:** `ProductCard`, `ProductGrid` with the entry animation.
+- **Result:** `src/components/products/*`.
+- **Done when:** API image, title and price; links to the detail page; reduced motion respected.
+- **Verification:** Component tests and visual comparison.
+- **Depends on:** 3.1
+- **Risks:** Long titles and differently shaped images.
+
+#### 4.2 Home page with carousel
+
+- **Description:** Loader for featured products, hero section, `HeroCarousel`, featured grid.
+- **Result:** `src/pages/Home.tsx`, `HeroCarousel`, loader.
+- **Done when:** `SPEC.md` 9.2, including auto-advance, pause and wrap-around.
+- **Verification:** Tests with fake timers and loader tests; visual comparison.
+- **Depends on:** 4.1, 2.3
+- **Risks:** Timers leaking after unmount; slow first API response.
+
+#### 4.3 About page
+
+- **Description:** Static page.
+- **Result:** `src/pages/About.tsx`.
+- **Done when:** Matches `about.html`.
+- **Verification:** Render test and visual comparison.
+- **Depends on:** 3.1
+- **Risks:** Q6 (lorem ipsum) must be confirmed first.
+
+### Stage 5: Products
+
+#### 5.1 Filters and product loader
+
+- **Description:** Filter form kept in the URL, loader with parameters, Search and Reset, count
+  line.
+- **Result:** `ProductFilters`, products loader and page.
+- **Done when:** `SPEC.md` 9.4; options from `meta`; sort value `high`; price sent in cents.
+- **Verification:** Parameter and loader tests; form restored after reload and back/forward.
+- **Depends on:** 3.2, 4.1
+- **Risks:** Uncontrolled fields may keep old values after navigation.
+
+#### 5.2 Grid and list layouts, pagination, empty result
+
+- **Description:** `ProductListItem`, `ProductList`, `LayoutToggle`, `Pagination`, "No products
+  found".
+- **Result:** Components in `src/components/products/` and `ui/Pagination`.
+- **Done when:** Layout is stored per user; pagination keeps filters; rules of `SPEC.md` 9.10.
+- **Verification:** Component and integration tests; compare all `products-*.html`.
+- **Depends on:** 5.1
+- **Risks:** A new search must return to page 1.
+
+### Stage 6: Product detail and cart
+
+#### 6.1 Product detail and add to cart
+
+- **Description:** Loader, breadcrumb, `ColorPicker`, amount, add-to-cart action, toast.
+- **Result:** `src/pages/ProductDetail.tsx`, action, `ColorPicker`.
+- **Done when:** `SPEC.md` 9.5; unknown id shows 404; badge updates.
+- **Verification:** Loader and action tests; visual comparison.
+- **Depends on:** 3.2, 2.3
+- **Risks:** Q3 must be confirmed first. Color swatches need keyboard support.
+
+#### 6.2 Cart page
+
+- **Description:** `CartItemRow`, `OrderSummary`, amount and remove actions, empty state.
+- **Result:** `src/pages/Cart.tsx`, `src/components/cart/*`.
+- **Done when:** `SPEC.md` 9.6; totals correct; changes survive reload.
+- **Verification:** Integration test: add, change, remove; compare both cart mockups.
+- **Depends on:** 6.1
+- **Risks:** The `py-2` / `py-1.5` class conflict on the select. The checkout guard arrives in 7.3.
+
+### Stage 7: Accounts and access
+
+#### 7.1 Registration and login
+
+- **Description:** Both pages, actions, validation, field errors and API error toasts.
+- **Result:** `src/pages/Login.tsx`, `Register.tsx`, actions.
+- **Done when:** `SPEC.md` 9.9 and Q5; buttons disabled while submitting; Enter submits.
+- **Verification:** Action tests with a mocked API; visual comparison; one live run after consent.
+- **Depends on:** 2.3, 3.2, 1.4
+- **Risks:** A live run creates an account in the public API (ask first). Real error messages are
+  unverified.
+
+#### 7.2 Guest user and logout
+
+- **Description:** Guest login, logout action, header state, clearing order cache.
+- **Result:** Guest account in `src/config.ts`, logout route.
+- **Done when:** Guest can log in; logout restores anonymous cart and preferences and removes cached
+  orders.
+- **Verification:** Action tests; one live guest login after consent.
+- **Depends on:** 7.1
+- **Risks:** Q2 must be confirmed first. The demo account may not exist; it is shared with
+  strangers.
+
+#### 7.3 Route guards and session expiry
+
+- **Description:** `requireAuth`, `guestOnly`, safe `redirectTo`, handling of 401 and 403.
+- **Result:** `src/router/middleware/*`.
+- **Done when:** `SPEC.md` 5.2 and 6.1; external redirect targets are rejected.
+- **Verification:** Router tests: guarded URL, redirect back, expired token.
+- **Depends on:** 7.1, 6.2, 2.2
+- **Risks:** Open redirect; redirect loops.
+
+### Stage 8: Checkout and orders
+
+#### 8.1 Checkout
+
+- **Description:** Form, order summary, place-order action, empty state.
+- **Result:** `src/pages/Checkout.tsx`, action.
+- **Done when:** `SPEC.md` 9.7: payload, cart cleared only on success, orders cache invalidated, no
+  double submit.
+- **Verification:** Action tests for success and failure; compare both checkout mockups; one live
+  order after consent.
+- **Depends on:** 7.3, 6.2
+- **Risks:** A live order writes data to the public API (ask first). The payload is known only from
+  the Postman example.
+
+#### 8.2 Order history
+
+- **Description:** Loader, `OrdersTable`, `OrderCards`, pagination, empty list.
+- **Result:** `src/pages/Orders.tsx`, `src/components/orders/*`.
+- **Done when:** `SPEC.md` 9.8; a new order appears first; page kept in the URL.
+- **Verification:** Loader and component tests; compare `orders*.html`; one live check after
+  consent.
+- **Depends on:** 8.1
+- **Risks:** The default sort order of the API is unknown. The guest account has many pages.
+
+### Stage 9: Quality and release
+
+#### 9.1 Visual and responsive pass
+
+- **Description:** Compare every mockup state again and fix differences.
+- **Result:** Corrected styles and a list of accepted differences.
+- **Done when:** All states of `SPEC.md` 3.2 checked in both themes at three widths.
+- **Verification:** Procedure from 0.1.
+- **Depends on:** 4.2, 4.3, 5.2, 8.2
+- **Risks:** Late differences in shared components can touch many pages; check each page when it is
+  built.
+
+#### 9.2 Accessibility pass
+
+- **Description:** Keyboard navigation, labels, focus, alt texts, document titles.
+- **Result:** Corrections in components.
+- **Done when:** All items of `SPEC.md` 12.
+- **Verification:** Keyboard-only walkthrough and tests for roles and labels.
+- **Depends on:** 9.1
+- **Risks:** Some mockup colors have low contrast; changing them needs approval.
+
+#### 9.3 Acceptance of version 1
+
+- **Description:** Walk through every acceptance criterion in the production build.
+- **Result:** A checklist with the result of each criterion; version `1.0.0`.
+- **Done when:** All criteria of `SPEC.md` 15 pass or the user accepts the exception.
+- **Verification:** `npm run build`, `npm run preview`, full manual run (register to order history).
+- **Depends on:** 9.2
+- **Risks:** Depends on the public API being available; live writes need consent.
+
+### Risks for the whole project
+
+| Risk                                             | Response                                                                |
+| ------------------------------------------------ | ----------------------------------------------------------------------- |
+| The public API is slow, down or its data changes | long timeout, error views, tests on fixtures only                       |
+| No visual check in the container                 | task 0.1 before UI work                                                 |
+| Node is an alpha version (27)                    | use an LTS release, for example 24, if odd errors appear                |
+| Lint does not check React hook rules             | review hooks by hand; adding `eslint-plugin-react-hooks` needs approval |
+
+Checked with temporary tests: `localStorage`, router actions and router middleware work in the
+test environment.
+
+### Decisions needed from the user
+
+| Decision                           | Before task             |
+| ---------------------------------- | ----------------------- |
+| How to verify the look (0.1)       | 2.2, 3.1                |
+| Change of the loading method (0.2) | 1.5                     |
+| Q6: lorem ipsum                    | 4.3                     |
+| Q3: behaviour after "Add to bag"   | 6.1                     |
+| Q2: guest account                  | 7.2                     |
+| Consent for live write requests    | 7.1, 7.2, 8.1, 8.2, 9.3 |
 
 ## Decisions
 
