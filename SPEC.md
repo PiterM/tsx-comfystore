@@ -87,9 +87,34 @@ The visual result must match the v3 CDN rendering. Check at least:
 
 ### 3.5 Verification
 
-Every page is compared with its mockup by screenshot, in light and dark, at about 390 px,
-768 px and 1280 px. The current development container cannot run a headless browser (missing
-system libraries), so this needs either those libraries or a manual check by the user.
+Every page is compared with its mockup by screenshot, in light and dark, at 390, 768 and
+1280 px, using `scripts/screenshots.mjs`. Playwright is used only for screenshots, is installed
+outside the project and is not a dependency or a test tool.
+
+One-time setup. The system packages are for Ubuntu 24.04 and disappear when the container is
+rebuilt:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends libnspr4 libnss3 libatk1.0-0t64 \
+  libatk-bridge2.0-0t64 libatspi2.0-0t64 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
+  libgbm1 libxkbcommon0 libasound2t64 fonts-liberation
+npm install --prefix ~/.cache/comfystore-screenshots playwright@1.65.1
+~/.cache/comfystore-screenshots/node_modules/.bin/playwright install chromium-headless-shell
+```
+
+Each comparison, with `npm run dev` running:
+
+```bash
+node scripts/screenshots.mjs index.html=/ cart.html=/cart
+```
+
+- Each argument is `<mockup file>=<app route>`; the default is `index.html=/`.
+- Images go to `comfystore-screenshots/` in the system temporary directory (`OUT_DIR`).
+  `BASE_URL` and `PLAYWRIGHT_DIR` override the app address and the Playwright location.
+- Compare layout, spacing, typography and colors. Mockup photos and data are placeholders.
+- Mockups need internet access (Tailwind CDN, fonts, images).
+- States that need a session or cart items are prepared and checked by hand.
 
 ## 4. Architecture
 
@@ -105,10 +130,12 @@ system libraries), so this needs either those libraries or a manual check by the
 | Notifications                               | `react-toastify`                        |
 | Dates                                       | `dayjs`                                 |
 
-**Data flow.** Route loaders read data through `queryClient.ensureQueryData`; actions perform
-mutations. Products and orders live in the React Query cache and reach components through
-loader data and queries. They are **not** copied into Redux. Redux holds what the user owns:
-session, preferences and cart. This was confirmed by the user (Q1).
+**Data flow.** Route loaders read data with `queryClient.query(options)`, which returns cached
+data while it is fresh and fetches again after `staleTime` or invalidation; actions perform
+mutations. Do not use the deprecated `ensureQueryData`: it returns invalidated data. Products
+and orders live in the React Query cache and reach components through loader data and queries.
+They are **not** copied into Redux. Redux holds what the user owns: session, preferences and
+cart. This was confirmed by the user (Q1).
 
 Components never call `axios` directly.
 

@@ -20,44 +20,43 @@ the commit.
 
 ### Overview
 
-| Task | Name                                            | Depends on         | Status                      |
-| ---- | ----------------------------------------------- | ------------------ | --------------------------- |
-| -    | Boilerplate                                     | -                  | awaiting verification (0.1) |
-| 0.1  | Set up visual verification                      | -                  | todo                        |
-| 0.2  | Correct the data loading rule in the spec       | -                  | todo                        |
-| 1.1  | Config, types and pure utilities                | -                  | todo                        |
-| 1.2  | API client and endpoints                        | 1.1                | todo                        |
-| 1.3  | Redux store and slices                          | 1.1                | todo                        |
-| 1.4  | Persistence in localStorage                     | 1.3                | todo                        |
-| 1.5  | Query layer and test utilities                  | 0.2, 1.2, 1.3      | todo                        |
-| 2.1  | Router, layouts and providers                   | 1.4, 1.5           | todo                        |
-| 2.2  | Header, navigation and theme                    | 2.1, 0.1           | todo                        |
-| 2.3  | Toasts, error pages and loading states          | 2.1, 3.1           | todo                        |
-| 3.1  | Basic components                                | 2.1, 0.1           | todo                        |
-| 3.2  | Form controls                                   | 3.1                | todo                        |
-| 4.1  | Product cards and grid                          | 3.1                | todo                        |
-| 4.2  | Home page with carousel                         | 4.1, 2.3           | todo                        |
-| 4.3  | About page                                      | 3.1                | todo                        |
-| 5.1  | Filters and product loader                      | 3.2, 4.1           | todo                        |
-| 5.2  | Grid and list layouts, pagination, empty result | 5.1                | todo                        |
-| 6.1  | Product detail and add to cart                  | 3.2, 2.3           | todo                        |
-| 6.2  | Cart page                                       | 6.1                | todo                        |
-| 7.1  | Registration and login                          | 2.3, 3.2, 1.4      | todo                        |
-| 7.2  | Guest user and logout                           | 7.1                | todo                        |
-| 7.3  | Route guards and session expiry                 | 7.1, 6.2, 2.2      | todo                        |
-| 8.1  | Checkout                                        | 7.3, 6.2           | todo                        |
-| 8.2  | Order history                                   | 8.1                | todo                        |
-| 9.1  | Visual and responsive pass                      | 4.2, 4.3, 5.2, 8.2 | todo                        |
-| 9.2  | Accessibility pass                              | 9.1                | todo                        |
-| 9.3  | Acceptance of version 1                         | 9.2                | todo                        |
+| Task | Name                                            | Depends on         | Status |
+| ---- | ----------------------------------------------- | ------------------ | ------ |
+| -    | Boilerplate                                     | -                  | done   |
+| 0.1  | Set up visual verification                      | -                  | done   |
+| 0.2  | Correct the data loading rule in the spec       | -                  | done   |
+| 1.1  | Config, types and pure utilities                | -                  | todo   |
+| 1.2  | API client and endpoints                        | 1.1                | todo   |
+| 1.3  | Redux store and slices                          | 1.1                | todo   |
+| 1.4  | Persistence in localStorage                     | 1.3                | todo   |
+| 1.5  | Query layer and test utilities                  | 0.2, 1.2, 1.3      | todo   |
+| 2.1  | Router, layouts and providers                   | 1.4, 1.5           | todo   |
+| 2.2  | Header, navigation and theme                    | 2.1, 0.1           | todo   |
+| 2.3  | Toasts, error pages and loading states          | 2.1, 3.1           | todo   |
+| 3.1  | Basic components                                | 2.1, 0.1           | todo   |
+| 3.2  | Form controls                                   | 3.1                | todo   |
+| 4.1  | Product cards and grid                          | 3.1                | todo   |
+| 4.2  | Home page with carousel                         | 4.1, 2.3           | todo   |
+| 4.3  | About page                                      | 3.1                | todo   |
+| 5.1  | Filters and product loader                      | 3.2, 4.1           | todo   |
+| 5.2  | Grid and list layouts, pagination, empty result | 5.1                | todo   |
+| 6.1  | Product detail and add to cart                  | 3.2, 2.3           | todo   |
+| 6.2  | Cart page                                       | 6.1                | todo   |
+| 7.1  | Registration and login                          | 2.3, 3.2, 1.4      | todo   |
+| 7.2  | Guest user and logout                           | 7.1                | todo   |
+| 7.3  | Route guards and session expiry                 | 7.1, 6.2, 2.2      | todo   |
+| 8.1  | Checkout                                        | 7.3, 6.2           | todo   |
+| 8.2  | Order history                                   | 8.1                | todo   |
+| 9.1  | Visual and responsive pass                      | 4.2, 4.3, 5.2, 8.2 | todo   |
+| 9.2  | Accessibility pass                              | 9.1                | todo   |
+| 9.3  | Acceptance of version 1                         | 9.2                | todo   |
 
 ### Stage 0: Preparation
 
 #### 0.1 Set up visual verification
 
-- **Description:** Find a way to compare the running app with the mockups. The container cannot
-  start a headless browser (missing system libraries). Either the user installs them, or the user
-  checks screens manually.
+- **Description:** Find a way to compare the running app with the mockups. At the start the
+  container could not run a headless browser (missing system libraries).
 - **Result:** An agreed, repeatable comparison procedure.
 - **Done when:** The procedure is written in `SPEC.md` 3.5 and the boilerplate (stage 0) is verified
   with it.
@@ -352,26 +351,24 @@ the commit.
 
 ### Risks for the whole project
 
-| Risk                                             | Response                                                                |
-| ------------------------------------------------ | ----------------------------------------------------------------------- |
-| The public API is slow, down or its data changes | long timeout, error views, tests on fixtures only                       |
-| No visual check in the container                 | task 0.1 before UI work                                                 |
-| Node is an alpha version (27)                    | use an LTS release, for example 24, if odd errors appear                |
-| Lint does not check React hook rules             | review hooks by hand; adding `eslint-plugin-react-hooks` needs approval |
+| Risk                                                 | Response                                                                |
+| ---------------------------------------------------- | ----------------------------------------------------------------------- |
+| The public API is slow, down or its data changes     | long timeout, error views, tests on fixtures only                       |
+| System packages vanish when the container is rebuilt | repeat the setup in `SPEC.md` 3.5                                       |
+| Node is an alpha version (27)                        | use an LTS release, for example 24, if odd errors appear                |
+| Lint does not check React hook rules                 | review hooks by hand; adding `eslint-plugin-react-hooks` needs approval |
 
 Checked with temporary tests: `localStorage`, router actions and router middleware work in the
 test environment.
 
 ### Decisions needed from the user
 
-| Decision                           | Before task             |
-| ---------------------------------- | ----------------------- |
-| How to verify the look (0.1)       | 2.2, 3.1                |
-| Change of the loading method (0.2) | 1.5                     |
-| Q6: lorem ipsum                    | 4.3                     |
-| Q3: behaviour after "Add to bag"   | 6.1                     |
-| Q2: guest account                  | 7.2                     |
-| Consent for live write requests    | 7.1, 7.2, 8.1, 8.2, 9.3 |
+| Decision                         | Before task             |
+| -------------------------------- | ----------------------- |
+| Q6: lorem ipsum                  | 4.3                     |
+| Q3: behaviour after "Add to bag" | 6.1                     |
+| Q2: guest account                | 7.2                     |
+| Consent for live write requests  | 7.1, 7.2, 8.1, 8.2, 9.3 |
 
 ## Decisions
 
@@ -382,6 +379,10 @@ test environment.
 - Products and orders live only in React Query; Redux holds user and cart (`SPEC.md` Q1).
 - Switching theme or products layout shows no toast (Q4).
 - Login and register have a dark page background in dark mode, unlike the mockups (Q5).
+- Visual checks use `scripts/screenshots.mjs`. Playwright is installed outside the project and
+  is used only for screenshots, not for end-to-end tests, which `STACK.md` excludes.
+- Loaders read through `queryClient.query()`, not the deprecated `ensureQueryData`, which
+  returns invalidated data.
 
 # Change log
 
@@ -398,6 +399,11 @@ Additions on top of `STACK.md`:
 - `.prettierignore`: `.docs`, `STACK.md`, `DESIGN.md` are not reformatted.
 
 Libraries (router, store, query client, axios instance, toasts) are installed but not wired.
+
+## Visual verification (tasks 0.1, 0.2)
+
+`scripts/screenshots.mjs` and `SPEC.md` 3.5 describe the comparison procedure. The boilerplate
+was verified with it in both themes. `SPEC.md` 4.1 now names the data loading method.
 
 ## TypeScript 6
 
