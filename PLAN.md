@@ -24,6 +24,9 @@ Scope of each step: `SPEC.md` section 14. Status: `todo`, `in progress`,
 - `AGENTS.md` holds the working rules; `CLAUDE.md` imports it and keeps mockup porting notes.
 - `AGENTS.md` is in English, as `STACK.md` requires for documentation.
 - `PLAN.md` holds step status, change log and decisions.
+- Products and orders live only in React Query; Redux holds user and cart (`SPEC.md` Q1).
+- Switching theme or products layout shows no toast (Q4).
+- Login and register have a dark page background in dark mode, unlike the mockups (Q5).
 
 # Change log
 

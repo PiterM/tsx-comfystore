@@ -81,8 +81,9 @@ The visual result must match the v3 CDN rendering. Check at least:
 - The header button toggles the theme and shows the moon icon in light mode, sun in dark mode.
 - Without a stored preference, follow `prefers-color-scheme`.
 - A small inline script in `index.html` applies the theme before first paint.
-- `/login` and `/register` have no theme button. As in the mockups, their page background stays
-  `bg-primary` in dark mode while the card turns dark (see open question Q5).
+- `/login` and `/register` have no theme button. In dark mode their page background is dark
+  (`dark:bg-tertiary`), as on other pages. This is an agreed departure from the mockups, which
+  keep `bg-primary` there (Q5).
 
 ### 3.5 Verification
 
@@ -107,8 +108,7 @@ system libraries), so this needs either those libraries or a manual check by the
 **Data flow.** Route loaders read data through `queryClient.ensureQueryData`; actions perform
 mutations. Products and orders live in the React Query cache and reach components through
 loader data and queries. They are **not** copied into Redux. Redux holds what the user owns:
-session, preferences and cart. This is how this spec reads the requirement "API calls happen in
-loaders, data goes to Redux Toolkit with two slices" (see Q1).
+session, preferences and cart. This was confirmed by the user (Q1).
 
 Components never call `axios` directly.
 
@@ -452,12 +452,12 @@ heading, text, button) and support both themes.
 | Add to cart                     | success (or info when capped) |
 | Amount changed, item removed    | success                       |
 | Order placed                    | success                       |
-| Theme or layout changed         | short info (see Q4)           |
 | Redirect from a protected route | info                          |
 | Failed action, session expired  | error                         |
 
-Top-right, 3 s, follows the app theme, z-index 500. Searching, resetting filters and paging
-are navigation and show no toast.
+Top-right, 3 s, follows the app theme, z-index 500. Searching, resetting filters and paging are
+navigation and show no toast. Switching the theme or the products layout shows no toast either,
+because the change is visible at once (Q4).
 
 ## 12. Accessibility
 
@@ -497,7 +497,8 @@ The status of each step is tracked in `PLAN.md`. Verification, plan updates and 
 
 ## 15. Acceptance criteria
 
-- Every mockup state in section 3.2 can be reproduced and matches visually.
+- Every mockup state in section 3.2 can be reproduced and matches visually, apart from the departure in
+  section 3.4 (Q5).
 - A new user can register, log in, add products, place an order and see it in Orders.
 - Guest login works.
 - Checkout and Orders are unreachable and hidden when logged out.
@@ -512,9 +513,9 @@ Each has a proposed default, to be confirmed before the first step that depends 
 
 | #   | Question                                                                         | Default                                                                                                                     |
 | --- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Q1  | Should product and order data also be copied into Redux?                         | No. React Query holds server data; Redux holds user and cart.                                                               |
+| Q1  | Should product and order data also be copied into Redux?                         | **Decided:** no. They live only in React Query; Redux holds user and cart.                                                  |
 | Q2  | Which account does **Guest User** use?                                           | `test@test.com` / `secret`, a common demo account for this API. **Not verified**; the mockups show its name as "demo user". |
 | Q3  | After **Add to bag**, stay or go to the cart (the mockup link goes to the cart)? | Stay and show a toast.                                                                                                      |
-| Q4  | Should theme and layout switches show a toast?                                   | No literally.                                                                                                               |
-| Q5  | Keep the light background behind the login/register card in dark mode?           | No mockup.                                                                                                                  |
+| Q4  | Should theme and layout switches show a toast?                                   | **Decided:** no.                                                                                                            |
+| Q5  | Keep the light background behind the login/register card in dark mode?           | **Decided:** no. The background is dark, unlike the mockup.                                                                 |
 | Q6  | Keep the lorem ipsum on Home and About?                                          | Yes, follow the mockup.                                                                                                     |
