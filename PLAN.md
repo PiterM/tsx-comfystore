@@ -25,7 +25,7 @@ the commit.
 | -    | Boilerplate                                     | -                  | done   |
 | 0.1  | Set up visual verification                      | -                  | done   |
 | 0.2  | Correct the data loading rule in the spec       | -                  | done   |
-| 1.1  | Config, types and pure utilities                | -                  | todo   |
+| 1.1  | Config, types and pure utilities                | -                  | done   |
 | 1.2  | API client and endpoints                        | 1.1                | todo   |
 | 1.3  | Redux store and slices                          | 1.1                | todo   |
 | 1.4  | Persistence in localStorage                     | 1.3                | todo   |
@@ -383,6 +383,11 @@ test environment.
   is used only for screenshots, not for end-to-end tests, which `STACK.md` excludes.
 - Loaders read through `queryClient.query()`, not the deprecated `ensureQueryData`, which
   returns invalidated data.
+- Invalid money input never becomes a made-up value: `formatPrice` and `formatDate` return an
+  empty string, and cart totals skip a line with a bad price or amount.
+- The tax rate is an integer percentage, so totals are computed without fractional factors.
+- `VITE_API_URL` is type-checked in `config.ts` instead of declaring `ImportMetaEnv`, which the
+  lint rule `no-unused-vars` rejects.
 
 # Change log
 
@@ -404,6 +409,13 @@ Libraries (router, store, query client, axios instance, toasts) are installed bu
 
 `scripts/screenshots.mjs` and `SPEC.md` 3.5 describe the comparison procedure. The boilerplate
 was verified with it in both themes. `SPEC.md` 4.1 now names the data loading method.
+
+## Foundations: config, types, utilities (task 1.1)
+
+`src/config.ts` (API address and timeout, tax, shipping, limits), `src/api/types.ts`, and in
+`src/utils/`: `formatPrice`, `formatDate`, `cartTotals`, `pagination`, `productFilters`,
+`formatProductCount`, each with tests. Order response types follow the Postman examples and are
+not checked against the live API. Merging cart lines and the cap of 12 belong to task 1.3.
 
 ## TypeScript 6
 

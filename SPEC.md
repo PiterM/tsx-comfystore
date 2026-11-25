@@ -150,7 +150,8 @@ src/
 ├── layouts/      RootLayout.tsx, MainLayout.tsx, AuthLayout.tsx
 ├── pages/        one file per route
 ├── components/   ui/, layout/, products/, cart/, orders/, errors/, icons/
-├── utils/        formatPrice.ts, formatDate.ts, pagination.ts, cartTotals.ts
+├── utils/        formatPrice.ts, formatDate.ts, pagination.ts, cartTotals.ts,
+│                 productFilters.ts, formatProductCount.ts
 ├── config.ts     API base URL, tax rate, shipping fee, limits, guest account
 ├── test/         setup.ts, renderWithProviders.tsx, fixtures/
 ├── App.tsx       providers + RouterProvider
