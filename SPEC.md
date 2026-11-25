@@ -1,0 +1,517 @@
+# ComfyStore — Project Specification
+
+Status: **draft, awaiting review**. Nothing in this document is implemented yet beyond the
+boilerplate described in `PLAN.md`.
+
+## 1. Goal and scope
+
+An online furniture store front end that runs **locally only** (`npm run dev` / `npm run preview`).
+No deployment, no own backend. Product data and product images come from the public API.
+
+In scope: home, about, product catalogue with filters, product detail, cart, registration,
+login (including a guest user), checkout, order history, light/dark theme, grid/list layout,
+error pages, toast notifications.
+
+Out of scope: payments, order editing or cancelling, profile editing, password reset, admin,
+internationalisation, SSR, SEO, end-to-end tests.
+
+## 2. Sources of truth
+
+| Priority | Source                        | Decides                                                                 |
+| -------- | ----------------------------- | ----------------------------------------------------------------------- |
+| 1        | This file                     | behaviour, architecture                                                 |
+| 2        | `.docs/ui/html_mockup/*.html` | exact look: markup, classes, spacing, icons, UI texts                   |
+| 3        | `STACK.md`                    | stack, conventions, TDD, Definition of Done                             |
+| 4        | `.docs/api.md` + the live API | data contract                                                           |
+| 5        | `DESIGN.md`                   | only what the mockups do not cover (error pages, skeletons, new states) |
+
+Where a mockup and the live API disagree about **data** (names, prices, images, options,
+counts), the API wins. Where they disagree about **appearance**, the mockup wins.
+
+The UI language is English, as in the mockups. Code comments are in Polish (`STACK.md`).
+
+## 3. Visual fidelity
+
+### 3.1 Rules
+
+- Copy the Tailwind class strings from the mockups. Do not restyle with daisyUI components.
+- Copy the inline SVG icons from the mockups into icon components. Use `react-icons` only for
+  states the mockups do not contain.
+- Replace every `picsum.photos` placeholder with `attributes.image` from the API.
+- Keep the mockup copy, including the placeholder paragraphs on Home and About.
+- Keep the `animate-entry` animation (420 ms, ease-out, 80 ms stagger) and disable it under
+  `prefers-reduced-motion`. Move it to `src/index.css`.
+- There is no footer.
+- Responsive behaviour follows the mockup breakpoints (`sm`, `lg`).
+
+### 3.2 Page to mockup map
+
+| Route                  | Mockup files                                                                             |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| `/`                    | `index.html`                                                                             |
+| `/about`               | `about.html`                                                                             |
+| `/products`            | `products.html`, `products-list.html`, `products-filtered-*.html`, `products-empty.html` |
+| `/products/:productId` | `product-detail.html`, `product-detail-2.html`                                           |
+| `/cart`                | `cart.html`, `cart-empty.html`                                                           |
+| `/checkout`            | `checkout.html`, `checkout-empty.html`                                                   |
+| `/orders`              | `orders.html`, `orders-all-page1.html`, `orders-all-page3.html`                          |
+| `/login`               | `login.html`                                                                             |
+| `/register`            | `register.html`                                                                          |
+
+### 3.3 Tailwind v3 (mockups) to v4 (project)
+
+The visual result must match the v3 CDN rendering. Check at least:
+
+- `focus:outline-none` becomes `focus:outline-hidden`.
+- Default border color and placeholder color differ.
+- Buttons need `cursor: pointer` restored.
+- `space-y-*` uses a different selector.
+- Conflicting utilities (for example `py-2` with `py-1.5` on the cart amount select) must be
+  resolved to what the mockup actually renders.
+- The daisyUI `dracula` theme sets `color-scheme: dark`, which changes native select, range and
+  checkbox rendering. The mockups do not set it, so force `color-scheme: light`.
+- daisyUI base styles (root background, text color, scrollbar) must not alter the mockup look.
+
+### 3.4 Theme
+
+- Light is `data-theme="winter"`, dark is `data-theme="dracula"` on `<html>`. `dark:` classes
+  are already bound to `dracula` in `src/index.css`.
+- The header button toggles the theme and shows the moon icon in light mode, sun in dark mode.
+- Without a stored preference, follow `prefers-color-scheme`.
+- A small inline script in `index.html` applies the theme before first paint.
+- `/login` and `/register` have no theme button. As in the mockups, their page background stays
+  `bg-primary` in dark mode while the card turns dark (see open question Q5).
+
+### 3.5 Verification
+
+Every page is compared with its mockup by screenshot, in light and dark, at about 390 px,
+768 px and 1280 px. The current development container cannot run a headless browser (missing
+system libraries), so this needs either those libraries or a manual check by the user.
+
+## 4. Architecture
+
+### 4.1 Responsibilities
+
+| Concern                                     | Tool                                    |
+| ------------------------------------------- | --------------------------------------- |
+| Routing, data loading, mutations, guards    | React Router 8, Data mode               |
+| HTTP                                        | one shared `axios` instance             |
+| Server data cache (products, orders)        | TanStack Query                          |
+| Application state (user, preferences, cart) | Redux Toolkit: `userSlice`, `cartSlice` |
+| Persistence                                 | `localStorage`                          |
+| Notifications                               | `react-toastify`                        |
+| Dates                                       | `dayjs`                                 |
+
+**Data flow.** Route loaders read data through `queryClient.ensureQueryData`; actions perform
+mutations. Products and orders live in the React Query cache and reach components through
+loader data and queries. They are **not** copied into Redux. Redux holds what the user owns:
+session, preferences and cart. This is how this spec reads the requirement "API calls happen in
+loaders, data goes to Redux Toolkit with two slices" (see Q1).
+
+Components never call `axios` directly.
+
+### 4.2 Directory structure
+
+```
+src/
+├── api/          client.ts, auth.ts, products.ts, orders.ts, types.ts
+├── queries/      queryClient.ts, products.ts, orders.ts
+├── store/        store.ts, hooks.ts, userSlice.ts, cartSlice.ts, persistence.ts
+├── router/       router.tsx, context.ts, middleware/, loaders/, actions/
+├── layouts/      RootLayout.tsx, MainLayout.tsx, AuthLayout.tsx
+├── pages/        one file per route
+├── components/   ui/, layout/, products/, cart/, orders/, errors/, icons/
+├── utils/        formatPrice.ts, formatDate.ts, pagination.ts, cartTotals.ts
+├── config.ts     API base URL, tax rate, shipping fee, limits, guest account
+├── test/         setup.ts, renderWithProviders.tsx, fixtures/
+├── App.tsx       providers + RouterProvider
+└── main.tsx
+```
+
+Tests sit next to the code they cover (`*.test.ts(x)`). The placeholder test in
+`App.test.tsx` is replaced.
+
+### 4.3 Providers
+
+`Redux Provider` > `QueryClientProvider` > `RouterProvider` (from `react-router/dom`), with
+`ToastContainer` and `ReactQueryDevtools` beside the router.
+
+## 5. Routing
+
+### 5.1 Route tree
+
+| Path                   | Layout  | Loader                   | Action                     | Middleware    |
+| ---------------------- | ------- | ------------------------ | -------------------------- | ------------- |
+| `/`                    | Main    | featured products        |                            |               |
+| `/about`               | Main    |                          |                            |               |
+| `/products`            | Main    | filtered, paged products |                            |               |
+| `/products/:productId` | Main    | one product              | add to cart                |               |
+| `/cart`                | Main    |                          | update amount, remove item |               |
+| `/checkout`            | Main    |                          | place order                | `requireAuth` |
+| `/orders`              | Main    | orders page              |                            | `requireAuth` |
+| `/login`               | Auth    |                          | login, guest login         | `guestOnly`   |
+| `/register`            | Auth    |                          | register                   | `guestOnly`   |
+| `/logout`              | (no UI) |                          | logout (POST only)         |               |
+| `*`                    | Main    | throws 404               |                            |               |
+
+- `RootLayout`: scroll restoration, global pending indicator, root `ErrorBoundary`.
+- `MainLayout`: header + `<main>` + nested `ErrorBoundary`, so errors keep the navigation.
+- `AuthLayout`: centered card without header.
+
+### 5.2 Router context and middleware
+
+The store and the query client are passed to loaders, actions and middleware through the
+router context (`createContext`, `getContext`), not imported as singletons. This keeps them
+replaceable in tests.
+
+- `requireAuth`: no token -> info toast "Please log in to continue" and redirect to
+  `/login?redirectTo=<path>`.
+- `guestOnly`: token present -> redirect to `/`.
+
+`redirectTo` is accepted only if it is a relative in-app path.
+
+### 5.3 Actions
+
+Forms use `<Form>` or `useFetcher`. Multiple operations on one route are told apart by an
+`intent` field. Actions validate input, call the API or dispatch to the store, show the toast
+and return field errors or a redirect. Submit buttons are disabled while submitting.
+
+## 6. Data layer
+
+### 6.1 HTTP client
+
+- Base URL `https://strapi-store-server.onrender.com/api`, overridable with `VITE_API_URL`.
+- Timeout 60 s. The server is hosted on a free tier and the first request may be slow.
+- The request interceptor adds `Authorization: Bearer <jwt>` only for `/orders`.
+- API errors have the shape `{ data: null, error: { status, name, message, details } }`.
+  Normalise them to one `ApiError` type.
+- A 401 from an authenticated call clears the session, shows "Session expired" and redirects
+  to `/login`. A 403 on orders is treated the same way.
+
+### 6.2 Types (essentials)
+
+```ts
+type Product = {
+  id: number
+  attributes: {
+    title: string
+    company: string
+    description: string
+    category: string
+    image: string
+    price: string // cents, e.g. "3299" = $32.99
+    shipping: boolean
+    featured: boolean
+    colors: string[] // hex
+  }
+}
+
+type CartItem = {
+  cartID: string // `${productID}${color}`
+  productID: number
+  title: string
+  company: string
+  image: string
+  price: string // cents
+  productColor: string
+  amount: number
+}
+
+type User = { id: number; username: string; email: string }
+```
+
+### 6.3 Observed API behaviour
+
+Checked with public GET requests while writing this spec.
+
+- Page size is fixed at 10; `pageSize` is ignored. 21 products, 3 pages.
+- List responses include `meta.pagination`, `meta.categories`, `meta.companies`.
+- `price` filter is in **cents**: the $1,000 slider maximum is `price=100000`.
+- Sort values are `a-z`, `z-a`, `low`, `high`. The mockup option value `hight` is a typo and
+  does not sort by descending price. Use `high`.
+- An unknown product id returns 404.
+- CORS allows `http://localhost:5173`.
+- Not checked (needs an account): login, register, order creation, order list order.
+
+### 6.4 React Query
+
+| Key                            | `staleTime` |
+| ------------------------------ | ----------- |
+| `['products', 'featured']`     | 5 min       |
+| `['products', 'list', params]` | 5 min       |
+| `['products', 'detail', id]`   | 5 min       |
+| `['orders', userId, page]`     | 1 min       |
+
+- A successful order invalidates `['orders', userId]`.
+- Logout removes all `['orders']` entries.
+- Queries retry once; 4xx responses are not retried.
+
+## 7. State and persistence
+
+### 7.1 `userSlice`
+
+State: `{ user: User | null, token: string | null, theme: 'light' | 'dark',
+productsLayout: 'grid' | 'list' }`.
+
+Actions: `loginSucceeded`, `loggedOut`, `themeToggled`, `layoutChanged`.
+
+### 7.2 `cartSlice`
+
+State: `{ items: CartItem[] }`. Totals are derived with selectors, never stored.
+
+Actions: `itemAdded`, `amountChanged`, `itemRemoved`, `cartCleared`, `cartLoaded`.
+
+- Adding the same product in the same color increases the amount.
+- Amount per line is 1–12. The product page offers 1–10, the cart 1–12, as in the mockups.
+  A merge that would exceed 12 is capped at 12 and the toast says so.
+- `numItemsInCart` = sum of amounts. It is the header badge.
+- Subtotal = sum of `price * amount`. Shipping = $0.00. Tax = 10% of subtotal, rounded to a
+  cent. Order total = subtotal + shipping + tax.
+- All arithmetic is in integer cents. Format with `en-US` USD (`$1,237.40`).
+
+### 7.3 `localStorage`
+
+| Key                      | Content                                  |
+| ------------------------ | ---------------------------------------- |
+| `comfystore:session`     | `{ user, token }`                        |
+| `comfystore:preferences` | `{ [owner]: { theme, productsLayout } }` |
+| `comfystore:carts`       | `{ [owner]: CartItem[] }`                |
+
+`owner` is the user id, or `anonymous`.
+
+- Preferences and carts survive logout and return on the next login of the same user.
+- On login, the anonymous cart is merged into the user's cart and then emptied. A user without
+  stored preferences inherits the current ones.
+- On logout, the session is removed and the app switches to the anonymous cart and preferences.
+- Writes happen in one store listener; reads are validated, and broken or missing data falls
+  back to defaults without crashing.
+- Passwords are never stored.
+
+Storing the JWT in `localStorage` is acceptable because the app runs only locally.
+
+## 8. Reusable components
+
+| Component                                   | Used by                                  | Notes                                                  |
+| ------------------------------------------- | ---------------------------------------- | ------------------------------------------------------ |
+| `Header` (`TopBar`, `NavBar`, `MobileMenu`) | all Main pages                           | one nav item list for desktop and mobile               |
+| `ThemeToggle`, `CartBadge`, `Logo`          | header                                   |                                                        |
+| `PageContainer`                             | all Main pages                           | `max-w-7xl mx-auto px-4 sm:px-6`                       |
+| `SectionTitle`                              | home, cart, checkout, orders             | heading + divider                                      |
+| `Button`, `ButtonLink`                      | everywhere                               | variants `primary`, `outline`; `link` style for Remove |
+| `FormInput`                                 | login, register, checkout, filters       | label + input + error text                             |
+| `FormSelect`                                | filters, detail, cart                    | custom chevron                                         |
+| `FormRange`, `FormCheckbox`                 | filters                                  |                                                        |
+| `Card`                                      | filters, totals, auth, orders            |                                                        |
+| `EmptyState`                                | cart, checkout, products, orders, errors | icon, title, text, action                              |
+| `ProductCard`, `ProductListItem`            | home, products                           |                                                        |
+| `ProductGrid`, `ProductList`                | home, products                           |                                                        |
+| `ProductFilters`, `LayoutToggle`            | products                                 |                                                        |
+| `HeroCarousel`                              | home                                     |                                                        |
+| `ColorPicker`                               | product detail                           |                                                        |
+| `ColorDot`                                  | cart                                     |                                                        |
+| `CartItemRow`                               | cart                                     |                                                        |
+| `OrderSummary`                              | cart, checkout                           | totals card                                            |
+| `OrdersTable`, `OrderCards`                 | orders                                   | table from `sm`, cards below                           |
+| `Pagination`                                | products, orders                         |                                                        |
+| `Skeleton`                                  | pending states                           | shimmer, no spinners                                   |
+| `ErrorView`                                 | error boundaries                         | built on `EmptyState`                                  |
+
+## 9. Pages
+
+### 9.1 Header (Main layout)
+
+- Top bar when logged in: `Hello, <username>` and **Logout**.
+- Top bar when logged out (not in the mockups): links **Login** and **Register**, styled like
+  the Logout button.
+- Navigation: Home, About, Products, Cart, Checkout, Orders. **Checkout and Orders are shown
+  only to logged-in users.** The active item has the mockup indicator.
+- Cart icon with the badge, shown also for 0.
+- Below `lg`: hamburger menu; it closes after navigation.
+
+### 9.2 Home
+
+- Hero: heading, paragraph, **Our Products** button, carousel.
+- Carousel: 5 slides from the first 5 featured products, each linking to its detail page.
+  Auto-advance every 5 s, pause on hover, previous/next buttons, dots, wraps around. Manual
+  navigation restarts the timer. No auto-advance under `prefers-reduced-motion`.
+- **Featured Products**: all featured products in a 1/2/3 column grid.
+
+### 9.3 About
+
+Static content from the mockup.
+
+### 9.4 Products
+
+- Filters: search, company, category, sort, price (0–1000, live value label, `Max: $1,000.00`),
+  free shipping, **Search**, **Reset**. Company and category options come from `meta`.
+- Filters are applied on **Search**, not on every change, and are kept in the URL:
+  `?search=&company=&category=&order=&price=&shipping=on&page=`. `price` is in cents. Defaults:
+  `all`, `all`, `a-z`, `100000`, no shipping, page 1. The form reflects the URL after reload
+  and back/forward.
+- Invalid URL values fall back to defaults.
+- **Reset** goes to `/products` with no parameters.
+- Count line: `21 products`; `product` for 0 and 1 (mockup: `0 product`).
+- Layout toggle: grid or list, stored per user, not part of the URL.
+- Pagination keeps the filters. A new search returns to page 1.
+- No results: "No products found" empty state with **Reset filters**.
+
+### 9.5 Product detail
+
+- Breadcrumb Home / Products, image, title, company, price, description.
+- Color picker from `attributes.colors`, first color selected.
+- Amount 1–10, **Add to bag**.
+- Adding stays on the page and shows a toast (see Q3).
+
+### 9.6 Cart
+
+- Lines with image, title, company, color, amount select, **Remove**, line total.
+- Totals card and **PROCEED TO CHECKOUT**. Logged-out users go through `requireAuth`.
+- Empty: "Your Cart Is Empty" with **Browse Products**.
+- The cart works without logging in.
+
+### 9.7 Checkout (protected)
+
+- Form: **First Name**, **Address**, both required (trimmed). Totals card.
+- Submit `POST /orders`:
+
+```json
+{
+  "data": {
+    "name": "...",
+    "address": "...",
+    "chargeTotal": 82477,
+    "orderTotal": "$824.77",
+    "cartItems": [],
+    "numItemsInCart": 21
+  }
+}
+```
+
+- `chargeTotal` is in cents, `orderTotal` is the formatted string.
+- Success: clear the cart, invalidate orders, toast, redirect to `/orders`.
+- Failure: keep the cart and the form values, show an error toast.
+- Empty cart: the checkout empty state from the mockup.
+
+### 9.8 Orders (protected)
+
+- "Your Orders", `Total Orders: N` (from `meta.pagination.total`).
+- Columns: Name, Address, Products (`numItemsInCart`), Cost (`orderTotal`), Date.
+- Date format `hh:mm a - MMM Do, YYYY`, local time.
+- Striped rows in the table, cards below `sm`.
+- Newest first. If the API does not return that order, request it with a `sort` parameter
+  (to be verified).
+- `?page=N` pagination.
+- No orders (not in the mockups): `EmptyState` with **Browse Products**.
+
+### 9.9 Login and register
+
+- Login: email, password, **Login**, **Guest User**, link to register.
+- Register: username, email, password, **Register**, link to login.
+- Validation: all required, valid email, username at least 3 characters, password at least 6.
+  Field errors appear under the inputs; API errors appear as a toast.
+- Pressing Enter submits the form.
+- Login success: store the session, redirect to `redirectTo` or `/`.
+- Register success: toast and redirect to `/login`, as in the mockup flow.
+- **Guest User** logs in with a shared demo account from `src/config.ts` (see Q2). The account
+  is shared, so its order history contains other people's orders.
+
+### 9.10 Pagination rules
+
+- Hidden when there is one page or none.
+- Up to 3 pages: show all (`Prev 1 2 3 Next`).
+- More: first, current and last, with `...` for gaps (`Prev 1 ... 3 ... 140 Next`).
+- **Prev** on the first page and **Next** on the last do nothing and are marked disabled for
+  assistive technology; the look is unchanged.
+
+## 10. Errors and loading
+
+The mockups have no error pages. They are built from the empty-state composition (icon circle,
+heading, text, button) and support both themes.
+
+| Case                              | View                      | Action offered  |
+| --------------------------------- | ------------------------- | --------------- |
+| Unknown URL                       | 404 "Page not found"      | Back home       |
+| Unknown or non-numeric product id | 404 "Product not found"   | Browse Products |
+| API 5xx                           | "Something went wrong"    | Try again       |
+| Network error or timeout          | "Cannot reach the server" | Try again       |
+| Unexpected render error           | generic error             | Back home       |
+
+- No stack traces or raw API payloads on screen.
+- First load: `HydrateFallback` with skeletons. Navigation: skeletons or a thin progress bar,
+  without layout jumps.
+
+## 11. Notifications
+
+| Event                           | Toast                         |
+| ------------------------------- | ----------------------------- |
+| Login, guest login              | success                       |
+| Registration                    | success                       |
+| Logout                          | success                       |
+| Add to cart                     | success (or info when capped) |
+| Amount changed, item removed    | success                       |
+| Order placed                    | success                       |
+| Theme or layout changed         | short info (see Q4)           |
+| Redirect from a protected route | info                          |
+| Failed action, session expired  | error                         |
+
+Top-right, 3 s, follows the app theme, z-index 500. Searching, resetting filters and paging
+are navigation and show no toast.
+
+## 12. Accessibility
+
+Labels bound to inputs, `aria-label` on icon-only buttons (in English), visible focus rings as
+in the mockups, color swatches as keyboard-operable buttons with a pressed state, meaningful
+image `alt` texts, a document title per page (`<Page> · ComfyStore`, product title on detail).
+
+## 13. Testing (TDD)
+
+Red, green, refactor for every behaviour. Only the libraries in `STACK.md`: Vitest and Testing
+Library, interactions through `fireEvent`, API mocked at the `src/api` or axios-adapter level.
+Tests never call the real API.
+
+| Layer                        | What is tested                                                             |
+| ---------------------------- | -------------------------------------------------------------------------- |
+| utils                        | price and date formatting, totals, pagination model, URL parameter parsing |
+| slices, persistence          | every action, per-user separation, cart merge, corrupted storage           |
+| API                          | request parameters, auth header, error normalisation                       |
+| loaders, actions, middleware | redirects, validation, cache use, error responses                          |
+| components                   | variants and interactions (carousel with fake timers)                      |
+| integration                  | memory router: login, add to cart, checkout, orders, error pages           |
+
+## 14. Delivery plan
+
+Each step ends with the Definition of Done from `STACK.md`, a `PLAN.md` entry and a commit.
+
+1. Foundations: types, utils, API client, store, persistence.
+2. Router skeleton, layouts, header, theme, toasts, error pages.
+3. UI building blocks.
+4. Home and About.
+5. Products: filters, grid/list, pagination.
+6. Product detail and cart.
+7. Register, login, guest, logout, guards.
+8. Checkout and orders.
+9. Fidelity, responsiveness and accessibility pass.
+
+## 15. Acceptance criteria
+
+- Every mockup state in section 3.2 can be reproduced and matches visually.
+- A new user can register, log in, add products, place an order and see it in Orders.
+- Guest login works.
+- Checkout and Orders are unreachable and hidden when logged out.
+- Session, theme, layout and cart survive a reload; theme and layout are per user.
+- Returning to a visited products page within 5 minutes makes no new request.
+- Every action in section 11 shows its toast.
+- `test:run`, `typecheck`, `lint`, `prettier --check` and `build` pass.
+
+## 16. Open questions
+
+Each has a default that applies unless changed.
+
+| #   | Question                                                                         | Default                                                                                                                     |
+| --- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | Should product and order data also be copied into Redux?                         | No. React Query holds server data; Redux holds user and cart.                                                               |
+| Q2  | Which account does **Guest User** use?                                           | `test@test.com` / `secret`, a common demo account for this API. **Not verified**; the mockups show its name as "demo user". |
+| Q3  | After **Add to bag**, stay or go to the cart (the mockup link goes to the cart)? | Stay and show a toast.                                                                                                      |
+| Q4  | Should theme and layout switches show a toast?                                   | No literally.                                                                                                               |
+| Q5  | Keep the light background behind the login/register card in dark mode?           | No mockup.                                                                                                                  |
+| Q6  | Keep the lorem ipsum on Home and About?                                          | Yes, follow the mockup.                                                                                                     |
