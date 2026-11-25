@@ -27,7 +27,7 @@ the commit.
 | 0.2  | Correct the data loading rule in the spec       | -                  | done   |
 | 1.1  | Config, types and pure utilities                | -                  | done   |
 | 1.2  | API client and endpoints                        | 1.1                | done   |
-| 1.3  | Redux store and slices                          | 1.1                | todo   |
+| 1.3  | Redux store and slices                          | 1.1                | done   |
 | 1.4  | Persistence in localStorage                     | 1.3                | todo   |
 | 1.5  | Query layer and test utilities                  | 0.2, 1.2, 1.3      | todo   |
 | 2.1  | Router, layouts and providers                   | 1.4, 1.5           | todo   |
@@ -394,6 +394,12 @@ test environment.
   original error, whose request holds the password or the token.
 - `createOrder` returns nothing: the documented response differs from the other endpoints and is
   not verified.
+- The store is created by `setupStore()`, not exported as an instance, so the app and every test
+  get their own.
+- `itemAdded` builds `cartID` itself, so the color cannot be left out.
+- Amounts above 12 are capped; zero, negative and fractional amounts are ignored. Removing a line
+  is only done by `itemRemoved`.
+- `loginSucceeded` keeps only `id`, `username` and `email`, not the other fields the API returns.
 
 # Change log
 
@@ -436,6 +442,17 @@ Left for later tasks:
 - 8.2: verify that `/orders` pages with `page`; neither the docs nor a public request show it.
 
 Auth and order requests were not run against the live API.
+
+## Foundations: Redux store and slices (task 1.3)
+
+`src/store/store.ts`, `hooks.ts`, `userSlice.ts`, `cartSlice.ts` with tests. Selectors live next
+to their slice; cart totals are memoized and not stored. The app does not use the store yet.
+
+Left for later tasks:
+
+- 1.4: validate stored lines before `cartLoaded`; switch cart and preferences on login and logout.
+  `SPEC.md` 7.1 has no action that loads stored preferences, so one has to be agreed and added.
+- 6.1: to say in the toast that the amount was capped, compare the line before adding to it.
 
 ## TypeScript 6
 
