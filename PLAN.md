@@ -1,4 +1,31 @@
-# Plan / implemented features
+# Plan
+
+## Delivery steps
+
+Scope of each step: `SPEC.md` section 14. Status: `todo`, `in progress`,
+`awaiting verification`, `done`.
+
+| #   | Step                                                         | Status                               |
+| --- | ------------------------------------------------------------ | ------------------------------------ |
+| 0   | Boilerplate                                                  | awaiting verification (visual check) |
+| 1   | Foundations: types, utils, API client, store, persistence    | todo                                 |
+| 2   | Router skeleton, layouts, header, theme, toasts, error pages | todo                                 |
+| 3   | UI building blocks                                           | todo                                 |
+| 4   | Home and About                                               | todo                                 |
+| 5   | Products: filters, grid/list, pagination                     | todo                                 |
+| 6   | Product detail and cart                                      | todo                                 |
+| 7   | Register, login, guest, logout, guards                       | todo                                 |
+| 8   | Checkout and orders                                          | todo                                 |
+| 9   | Fidelity, responsiveness and accessibility pass              | todo                                 |
+
+## Decisions
+
+- Commits only after the user approves; push only on request.
+- `AGENTS.md` holds the working rules; `CLAUDE.md` imports it and keeps mockup porting notes.
+- `AGENTS.md` is in English, as `STACK.md` requires for documentation.
+- `PLAN.md` holds step status, change log and decisions.
+
+# Change log
 
 ## Boilerplate
 

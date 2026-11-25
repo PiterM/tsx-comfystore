@@ -2,13 +2,9 @@
 
 Online store front end. Runs locally only. Communicate with the user in Polish.
 
-## Sources of truth
+Working rules, document precedence and commands are in `AGENTS.md`:
 
-1. `.docs/ui/html_mockup/*.html` — the exact look of every page. Wins over `DESIGN.md` on visuals.
-2. `STACK.md` — stack, conventions, TDD workflow, Definition of Done.
-3. `DESIGN.md` — design system guidance (generic template, partly about real estate).
-4. `.docs/api.md` — backend API notes.
-5. `PLAN.md` — log of implemented features and decisions.
+@AGENTS.md
 
 ## Porting the mockups
 

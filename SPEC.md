@@ -17,6 +17,8 @@ internationalisation, SSR, SEO, end-to-end tests.
 
 ## 2. Sources of truth
 
+How we work is defined in `AGENTS.md`. The order below ranks sources for what we build.
+
 | Priority | Source                        | Decides                                                                 |
 | -------- | ----------------------------- | ----------------------------------------------------------------------- |
 | 1        | This file                     | behaviour, architecture                                                 |
@@ -480,7 +482,8 @@ Tests never call the real API.
 
 ## 14. Delivery plan
 
-Each step ends with the Definition of Done from `STACK.md`, a `PLAN.md` entry and a commit.
+The status of each step is tracked in `PLAN.md`. Verification, plan updates and commits follow
+`AGENTS.md`.
 
 1. Foundations: types, utils, API client, store, persistence.
 2. Router skeleton, layouts, header, theme, toasts, error pages.
@@ -505,7 +508,7 @@ Each step ends with the Definition of Done from `STACK.md`, a `PLAN.md` entry an
 
 ## 16. Open questions
 
-Each has a default that applies unless changed.
+Each has a proposed default, to be confirmed before the first step that depends on it.
 
 | #   | Question                                                                         | Default                                                                                                                     |
 | --- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
