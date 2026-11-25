@@ -12,6 +12,8 @@ export type UserState = {
   productsLayout: ProductsLayout
 }
 
+export type Preferences = Pick<UserState, 'theme' | 'productsLayout'>
+
 export type Session = {
   user: User
   token: string
@@ -48,6 +50,10 @@ export const userSlice = createSlice({
     layoutChanged: (state, { payload }: PayloadAction<ProductsLayout>) => {
       state.productsLayout = payload
     },
+    preferencesLoaded: (state, { payload }: PayloadAction<Preferences>) => {
+      state.theme = payload.theme
+      state.productsLayout = payload.productsLayout
+    },
   },
   selectors: {
     selectUser: (state) => state.user,
@@ -57,5 +63,6 @@ export const userSlice = createSlice({
   },
 })
 
-export const { loginSucceeded, loggedOut, themeToggled, layoutChanged } = userSlice.actions
+export const { loginSucceeded, loggedOut, themeToggled, layoutChanged, preferencesLoaded } =
+  userSlice.actions
 export const { selectUser, selectToken, selectTheme, selectProductsLayout } = userSlice.selectors

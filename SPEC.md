@@ -151,7 +151,7 @@ src/
 ├── pages/        one file per route
 ├── components/   ui/, layout/, products/, cart/, orders/, errors/, icons/
 ├── utils/        formatPrice.ts, formatDate.ts, pagination.ts, cartTotals.ts,
-│                 productFilters.ts, formatProductCount.ts
+│                 productFilters.ts, formatProductCount.ts, isRecord.ts
 ├── config.ts     API base URL, tax rate, shipping fee, limits, guest account
 ├── test/         setup.ts, renderWithProviders.tsx, fixtures/
 ├── App.tsx       providers + RouterProvider
@@ -285,7 +285,8 @@ Checked with public GET requests while writing this spec.
 State: `{ user: User | null, token: string | null, theme: 'light' | 'dark',
 productsLayout: 'grid' | 'list' }`.
 
-Actions: `loginSucceeded`, `loggedOut`, `themeToggled`, `layoutChanged`.
+Actions: `loginSucceeded`, `loggedOut`, `themeToggled`, `layoutChanged`, `preferencesLoaded`
+(applies stored preferences when the owner changes).
 
 ### 7.2 `cartSlice`
 

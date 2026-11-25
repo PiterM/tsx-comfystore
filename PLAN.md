@@ -28,7 +28,7 @@ the commit.
 | 1.1  | Config, types and pure utilities                | -                  | done   |
 | 1.2  | API client and endpoints                        | 1.1                | done   |
 | 1.3  | Redux store and slices                          | 1.1                | done   |
-| 1.4  | Persistence in localStorage                     | 1.3                | todo   |
+| 1.4  | Persistence in localStorage                     | 1.3                | done   |
 | 1.5  | Query layer and test utilities                  | 0.2, 1.2, 1.3      | todo   |
 | 2.1  | Router, layouts and providers                   | 1.4, 1.5           | todo   |
 | 2.2  | Header, navigation and theme                    | 2.1, 0.1           | todo   |
@@ -400,6 +400,13 @@ test environment.
 - Amounts above 12 are capped; zero, negative and fractional amounts are ignored. Removing a line
   is only done by `itemRemoved`.
 - `loginSucceeded` keeps only `id`, `username` and `email`, not the other fields the API returns.
+- `setupStore()` stays free of side effects; `setupPersistentStore()` adds loading and the
+  listener. Slice tests therefore never touch `localStorage`.
+- Only user changes are written. `cartLoaded` and `preferencesLoaded` write nothing, so a system
+  theme is not stored just by opening the app.
+- Only the anonymous cart is ever merged on login, even if another user was still logged in.
+- Preferences inherited on first login are stored for that user at once.
+- Stored cart lines go through the cart reducer, so the same rules apply to them as to new ones.
 
 # Change log
 
@@ -453,6 +460,20 @@ Left for later tasks:
 - 1.4: validate stored lines before `cartLoaded`; switch cart and preferences on login and logout.
   `SPEC.md` 7.1 has no action that loads stored preferences, so one has to be agreed and added.
 - 6.1: to say in the toast that the amount was capped, compare the line before adding to it.
+
+## Foundations: persistence (task 1.4)
+
+`src/store/persistence.ts` with tests: `setupPersistentStore()`, validated reads and one listener
+middleware for writes. Added the `preferencesLoaded` action (agreed, `SPEC.md` 7.1). Without a
+stored preference the theme follows `prefers-color-scheme`. `isRecord` moved from the API client
+to `src/utils/isRecord.ts`. Open tabs are not synchronised with each other.
+
+Left for later tasks:
+
+- 2.1: create the app store with `setupPersistentStore()`.
+- 2.2: the theme script reads `comfystore:session` for `user.id` (else `anonymous`), then
+  `comfystore:preferences[owner].theme`, else `prefers-color-scheme`.
+- 7.1: decide whether the login toast says that merging the carts capped an amount at 12.
 
 ## TypeScript 6
 

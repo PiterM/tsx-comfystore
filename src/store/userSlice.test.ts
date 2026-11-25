@@ -4,6 +4,7 @@ import {
   layoutChanged,
   loggedOut,
   loginSucceeded,
+  preferencesLoaded,
   selectProductsLayout,
   selectTheme,
   selectToken,
@@ -63,6 +64,17 @@ describe('userSlice', () => {
 
     store.dispatch(themeToggled())
     expect(selectTheme(store.getState())).toBe('light')
+  })
+
+  it('loads stored preferences without touching the session', () => {
+    const store = setupStore()
+    store.dispatch(loginSucceeded({ user, token: 'fake-token' }))
+
+    store.dispatch(preferencesLoaded({ theme: 'dark', productsLayout: 'list' }))
+
+    expect(selectTheme(store.getState())).toBe('dark')
+    expect(selectProductsLayout(store.getState())).toBe('list')
+    expect(selectUser(store.getState())).toEqual(user)
   })
 
   it('changes the products layout', () => {

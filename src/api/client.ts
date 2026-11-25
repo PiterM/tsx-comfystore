@@ -1,6 +1,7 @@
 import axios from 'axios'
 import type { AxiosError } from 'axios'
 import { API_BASE_URL, API_TIMEOUT_MS } from '../config'
+import { isRecord } from '../utils/isRecord'
 
 type TokenGetter = () => string | null
 
@@ -23,9 +24,6 @@ export class ApiError extends Error {
     this.details = details
   }
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null
 
 const toApiError = ({ response }: AxiosError): ApiError => {
   if (!response) return new ApiError('Cannot reach the server', null)
