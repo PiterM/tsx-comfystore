@@ -31,7 +31,7 @@ the commit.
 | 1.4  | Persistence in localStorage                     | 1.3                | done   |
 | 1.5  | Query layer and test utilities                  | 0.2, 1.2, 1.3      | done   |
 | 2.1  | Router, layouts and providers                   | 1.4, 1.5           | done   |
-| 2.2  | Header, navigation and theme                    | 2.1, 0.1           | todo   |
+| 2.2  | Header, navigation and theme                    | 2.1, 0.1           | done   |
 | 2.3  | Toasts, error pages and loading states          | 2.1, 3.1           | todo   |
 | 3.1  | Basic components                                | 2.1, 0.1           | todo   |
 | 3.2  | Form controls                                   | 3.1                | todo   |
@@ -418,6 +418,13 @@ test environment.
 - `AuthLayout` sets the text color itself, because the daisyUI theme would otherwise tint it.
 - Prettier reads `src/index.css` (`tailwindStylesheet`), so it sorts classes with the project's
   own colors correctly.
+- The theme script in `index.html` repeats the storage rules of `persistence.ts`, because it must
+  run before the app. A test compares both on the same stored data. A shared module was rejected:
+  it would load too late or need a build plugin.
+- `RootLayout` sets `data-theme` on `<html>`, so it also covers the pages without a header.
+- daisyUI root styles are overridden in `index.css`: light `color-scheme`, mockup page color on
+  `<html>`, default scrollbar.
+- The mobile menu closes on every navigation, including back and forward.
 
 # Change log
 
@@ -513,6 +520,20 @@ Left for later tasks:
 - 3.1: move the card classes of `AuthLayout` into `Card`.
 - 7.2: add the logout action to the `/logout` route.
 - 7.3: add `requireAuth` and `guestOnly`; the guarded routes are open until then.
+
+## App shell: header, navigation and theme (task 2.2)
+
+`src/components/layout/` (header, top bar, navigation, mobile menu, logo, theme toggle, cart
+badge), `src/components/icons/`, theme script in `index.html`, theme on `<html>` in `RootLayout`,
+daisyUI overrides and the button cursor in `src/index.css`. `renderWithProviders` now renders
+inside a memory router. In a headless browser the header and the open mobile menu matched
+`about.html` pixel for pixel in both themes (menu at 390 and 768 px, header also at 1280 px).
+The logged-out top bar has no mockup.
+
+Left for later tasks:
+
+- 7.2: the **Logout** button already posts to `/logout`, which has no action until then, so
+  pressing it shows the router's error screen. Logging in through the UI arrives in 7.1.
 
 ## TypeScript 6
 

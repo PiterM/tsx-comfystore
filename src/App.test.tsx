@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -31,6 +31,7 @@ afterEach(() => {
   vi.restoreAllMocks()
   setScrollY(0)
   sessionStorage.clear()
+  delete document.documentElement.dataset.theme
 })
 
 describe('App routes', () => {
@@ -84,5 +85,28 @@ describe('scroll restoration', () => {
     setScrollY(0)
     await act(() => router.navigate(-1))
     expect(window.scrollTo).toHaveBeenLastCalledWith(0, 300)
+  })
+})
+
+describe('header and theme', () => {
+  it('shows the header on main pages only', async () => {
+    const router = renderApp('/')
+    await heading('Home')
+    expect(screen.getByRole('banner')).toBeInTheDocument()
+
+    await act(() => router.navigate('/login'))
+
+    await heading('Login')
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+  })
+
+  it('applies the theme to the document and follows the toggle', async () => {
+    renderApp('/')
+    await heading('Home')
+    expect(document.documentElement).toHaveAttribute('data-theme', 'winter')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }))
+
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dracula')
   })
 })

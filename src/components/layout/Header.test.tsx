@@ -1,0 +1,194 @@
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import type { ActionFunction } from 'react-router'
+import { describe, expect, it, vi } from 'vitest'
+import { setupStore } from '../../store/store'
+import { itemAdded } from '../../store/cartSlice'
+import { selectTheme } from '../../store/userSlice'
+import type { UserState } from '../../store/userSlice'
+import { user } from '../../test/fixtures/auth'
+import { renderWithProviders } from '../../test/renderWithProviders'
+import Header from './Header'
+
+const loggedIn: UserState = {
+  user,
+  token: 'fake-token',
+  theme: 'light',
+  productsLayout: 'grid',
+}
+
+const line = {
+  productID: 1,
+  title: 'Sofa',
+  company: 'Modenza',
+  image: 'sofa.jpg',
+  price: '17999',
+  productColor: '#000000',
+  amount: 2,
+}
+
+const mainNav = () => screen.getByRole('navigation', { name: 'Main' })
+const mobileNav = () => screen.queryByRole('navigation', { name: 'Mobile' })
+const menuButton = () => screen.getByRole('button', { name: 'Menu' })
+const linkNames = (container: HTMLElement) =>
+  within(container)
+    .getAllByRole('link')
+    .map((link) => link.textContent)
+
+const PUBLIC_ITEMS = ['Home', 'About', 'Products', 'Cart']
+const ALL_ITEMS = [...PUBLIC_ITEMS, 'Checkout', 'Orders']
+
+describe('Header top bar', () => {
+  it('offers login and registration to a logged-out user', () => {
+    renderWithProviders(<Header />)
+
+    expect(screen.getByRole('link', { name: 'Login' })).toHaveAttribute('href', '/login')
+    expect(screen.getByRole('link', { name: 'Register' })).toHaveAttribute('href', '/register')
+    expect(screen.queryByText(/hello/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Logout' })).not.toBeInTheDocument()
+  })
+
+  it('greets a logged-in user by name', () => {
+    renderWithProviders(<Header />, { preloadedState: { user: loggedIn } })
+
+    expect(screen.getByText('Hello, jane')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Login' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Register' })).not.toBeInTheDocument()
+  })
+
+  it('posts to /logout when Logout is pressed', async () => {
+    const action = vi.fn<ActionFunction>(() => null)
+    renderWithProviders(<Header />, {
+      preloadedState: { user: loggedIn },
+      routes: [{ path: '/logout', action, element: null }],
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Logout' }))
+
+    await waitFor(() => expect(action).toHaveBeenCalled())
+    expect(action.mock.calls[0]?.[0].request.method).toBe('POST')
+  })
+})
+
+describe('Header navigation', () => {
+  it('links the logo to the home page', () => {
+    renderWithProviders(<Header />, { path: '/about' })
+
+    expect(screen.getByRole('link', { name: 'ComfyStore home' })).toHaveAttribute('href', '/')
+  })
+
+  it('hides Checkout and Orders from a logged-out user', () => {
+    renderWithProviders(<Header />)
+
+    expect(linkNames(mainNav())).toEqual(PUBLIC_ITEMS)
+  })
+
+  it('shows all pages to a logged-in user', () => {
+    renderWithProviders(<Header />, { preloadedState: { user: loggedIn } })
+
+    expect(linkNames(mainNav())).toEqual(ALL_ITEMS)
+  })
+
+  it.each([
+    ['/', 'Home'],
+    ['/about', 'About'],
+    ['/products', 'Products'],
+    ['/products/7', 'Products'],
+    ['/cart', 'Cart'],
+  ])('marks only the current section on %s', (path, name) => {
+    renderWithProviders(<Header />, { path })
+
+    const current = within(mainNav())
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('aria-current') === 'page')
+    expect(current.map((link) => link.textContent)).toEqual([name])
+  })
+})
+
+describe('Header cart badge', () => {
+  it('shows zero for an empty cart', () => {
+    renderWithProviders(<Header />)
+
+    const cart = screen.getByRole('link', { name: 'Cart, 0 items' })
+    expect(cart).toHaveAttribute('href', '/cart')
+    expect(cart).toHaveTextContent('0')
+  })
+
+  it('shows the sum of amounts and follows the cart', () => {
+    const store = setupStore()
+    store.dispatch(itemAdded({ ...line, amount: 1 }))
+    renderWithProviders(<Header />, { store })
+    expect(screen.getByRole('link', { name: 'Cart, 1 item' })).toHaveTextContent('1')
+
+    act(() => {
+      store.dispatch(itemAdded({ ...line, productColor: '#ffffff' }))
+    })
+
+    expect(screen.getByRole('link', { name: 'Cart, 3 items' })).toHaveTextContent('3')
+  })
+})
+
+describe('Header theme toggle', () => {
+  it('switches between the light and the dark theme', () => {
+    const { store } = renderWithProviders(<Header />)
+    const toDark = screen.getByRole('button', { name: 'Switch to dark theme' })
+    expect(toDark.querySelector('[data-icon]')).toHaveAttribute('data-icon', 'moon')
+
+    fireEvent.click(toDark)
+
+    expect(selectTheme(store.getState())).toBe('dark')
+    const toLight = screen.getByRole('button', { name: 'Switch to light theme' })
+    expect(toLight.querySelector('[data-icon]')).toHaveAttribute('data-icon', 'sun')
+  })
+})
+
+describe('Header mobile menu', () => {
+  it('is closed until the menu button opens it, and closes again', () => {
+    renderWithProviders(<Header />)
+    expect(mobileNav()).not.toBeInTheDocument()
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'false')
+
+    fireEvent.click(menuButton())
+
+    expect(mobileNav()).toBeInTheDocument()
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'true')
+    expect(menuButton()).toHaveAttribute('aria-controls', mobileNav()?.id)
+
+    fireEvent.click(menuButton())
+
+    expect(mobileNav()).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['logged out', undefined, PUBLIC_ITEMS],
+    ['logged in', { user: loggedIn }, ALL_ITEMS],
+  ])('lists the same pages as the desktop menu when %s', (_state, preloadedState, items) => {
+    renderWithProviders(<Header />, { preloadedState })
+
+    fireEvent.click(menuButton())
+
+    expect(linkNames(mobileNav() as HTMLElement)).toEqual(items)
+  })
+
+  it.each([
+    ['another page', 'About', '/about'],
+    ['the current page', 'Home', '/'],
+  ])('closes after navigating to %s', async (_target, name, pathname) => {
+    const { router } = renderWithProviders(<Header />)
+    fireEvent.click(menuButton())
+
+    fireEvent.click(within(mobileNav() as HTMLElement).getByRole('link', { name }))
+
+    await waitFor(() => expect(mobileNav()).not.toBeInTheDocument())
+    expect(router.state.location.pathname).toBe(pathname)
+  })
+
+  it('does not reopen when going back to the page where it was open', async () => {
+    const { router } = renderWithProviders(<Header />)
+    fireEvent.click(menuButton())
+    await act(() => router.navigate('/about'))
+
+    await act(() => router.navigate(-1))
+
+    expect(mobileNav()).not.toBeInTheDocument()
+  })
+})

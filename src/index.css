@@ -34,3 +34,27 @@
   --color-neutral: #ffffff;
   --color-accent: #1a1a1a;
 }
+
+/* Mockupy nie ustawiają color-scheme, a motyw dracula włącza ciemny (SPEC.md, sekcja 3.3) */
+:root,
+[data-theme] {
+  color-scheme: light;
+}
+
+/* Tailwind v4 nie daje już przyciskom kursora "pointer", który widać w mockupach */
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* daisyUI nadaje <html> własne tło i kolor paska przewijania; mockupy tego nie mają.
+   Tło jest widoczne np. przy "przeciągnięciu" strony poza krawędź. */
+html {
+  background-color: var(--color-primary);
+  scrollbar-color: auto;
+}
+
+html[data-theme='dracula'] {
+  background-color: var(--color-tertiary);
+}

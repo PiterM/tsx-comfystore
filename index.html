@@ -3,6 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Motyw przed pierwszym wyświetleniem. Powiela odczyt z src/store/persistence.ts. -->
+    <script>
+      ;(() => {
+        const read = (key) => {
+          try {
+            return JSON.parse(localStorage.getItem(`comfystore:${key}`))
+          } catch {
+            return null
+          }
+        }
+
+        const { user, token } = read('session') ?? {}
+        const isLoggedIn =
+          typeof token === 'string' &&
+          token !== '' &&
+          Number.isSafeInteger(user?.id) &&
+          typeof user.username === 'string' &&
+          typeof user.email === 'string'
+
+        const owner = isLoggedIn ? user.id : 'anonymous'
+        const { theme, productsLayout } = read('preferences')?.[owner] ?? {}
+        const isStored =
+          ['light', 'dark'].includes(theme) && ['grid', 'list'].includes(productsLayout)
+        const isDark = isStored
+          ? theme === 'dark'
+          : window.matchMedia?.('(prefers-color-scheme: dark)').matches
+
+        document.documentElement.dataset.theme = isDark ? 'dracula' : 'winter'
+      })()
+    </script>
     <title>ComfyStore</title>
     <link
       rel="icon"
