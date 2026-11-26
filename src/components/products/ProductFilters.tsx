@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import { Form, useLocation } from 'react-router'
 import { MAX_PRICE_FILTER_CENTS, PRICE_FILTER_STEP_CENTS } from '../../config'
 import { formatPrice } from '../../utils/formatPrice'
@@ -11,6 +10,7 @@ import FormInput from '../ui/FormInput'
 import FormRange from '../ui/FormRange'
 import FormSelect from '../ui/FormSelect'
 import PageContainer from '../ui/PageContainer'
+import { useRestoreFieldFocus } from './useRestoreFieldFocus'
 
 const SORT_LABELS: Record<SortOrder, string> = {
   'a-z': 'a-z',
@@ -35,31 +35,7 @@ type ProductFiltersProps = {
 // Formularz GET: wysłanie zapisuje pola w adresie, a numer strony przy tym znika
 const ProductFilters = ({ filters, companies, categories }: ProductFiltersProps) => {
   const { key } = useLocation()
-  const fields = useRef<HTMLDivElement>(null)
-  // Pole, z którego wysłano formularz (np. klawiszem Enter), i adres, pod którym to było
-  const submitted = useRef<{ name: string; key: string } | null>(null)
-
-  // Nowe pola gubią fokus, więc po wysłaniu wraca do tego samego pola
-  useEffect(() => {
-    const sent = submitted.current
-    // Efekt poprzedniego rysowania może ruszyć dopiero po wysłaniu; czekamy na nowy adres
-    if (!sent || sent.key === key) return
-    submitted.current = null
-    // Jeśli użytkownik przeszedł już gdzie indziej, nie zabieramy mu fokusu
-    if (document.activeElement !== document.body) return
-
-    const field = fields.current?.querySelector<HTMLElement>(`[name="${sent.name}"]`)
-    field?.focus()
-    if (field instanceof HTMLInputElement && field.type === 'text') {
-      field.setSelectionRange(field.value.length, field.value.length)
-    }
-  }, [key])
-
-  const rememberField = () => {
-    const active = document.activeElement
-    const name = fields.current?.contains(active) ? active?.getAttribute('name') : null
-    submitted.current = name ? { name, key } : null
-  }
+  const { fields, rememberField } = useRestoreFieldFocus(key)
 
   return (
     <PageContainer className="pt-8">
