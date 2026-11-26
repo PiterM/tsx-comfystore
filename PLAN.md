@@ -40,7 +40,7 @@ the commit.
 | 4.3  | About page                                      | 3.1                | done   |
 | 5.1  | Filters and product loader                      | 3.2, 4.1           | done   |
 | 5.2  | Grid and list layouts, pagination, empty result | 5.1                | done   |
-| 6.1  | Product detail and add to cart                  | 3.2, 2.3           | todo   |
+| 6.1  | Product detail and add to cart                  | 3.2, 2.3           | done   |
 | 6.2  | Cart page                                       | 6.1                | todo   |
 | 7.1  | Registration and login                          | 2.3, 3.2, 1.4      | todo   |
 | 7.2  | Guest user and logout                           | 7.1                | todo   |
@@ -451,6 +451,9 @@ test environment.
   they always show the address. Focus returns to the field a search was sent from.
 - The products page has a visually hidden `h1` "Products"; the mockup has no heading.
 - Disabled **Prev** and **Next** stay links with `aria-disabled`, so keyboard focus is not lost.
+- **Add to bag** stays on the product page and shows a toast (Q3). It uses `useFetcher`, so it
+  adds no history entry, and the product route does not reload after the action.
+- Color swatches have a dashed focus outline, so focus does not look like a second selection.
 - Pages are loaded on demand (agreed, `SPEC.md` 5.1). `lazy` is written as a function: with the
   object form React Router 8.5.3 deletes loaded keys from the shared `routes` array, so a second
   router (in tests) got routes without components.
@@ -725,6 +728,26 @@ Left for later tasks:
 
 - 8.2: reuse `Pagination` with `meta.pagination`, and handle a page above the count there too.
 - 9.2: after changing the page the view scrolls to the top while focus stays on the link below.
+
+## Product detail and add to cart (task 6.1)
+
+`src/pages/ProductDetail.tsx`, `ColorPicker`, the loader in `src/router/loaders/productDetail.ts`,
+the action in `src/router/actions/addToCart.ts`, `src/utils/parseProductId.ts`. `App.test.tsx`
+now replies with one product for `/products/7`.
+
+- A non-numeric id is a 404 without any request, so "Product not found" is shown.
+- The action takes only color and amount from the form and checks them; title, price and image
+  come from the product data. A failed request shows an error toast and keeps the page.
+- The toast is "info" only when something was cut off at 12 of one item.
+- Added to the mockup: `wrap-break-word` on the title, a `nav` around the breadcrumb, swatch
+  buttons instead of spans.
+- In headless Chromium the page matched `product-detail.html` and `product-detail-2.html` pixel
+  for pixel at 390, 768 and 1280 px in both themes, with the mockup data. Keyboard use, the cap,
+  reload and unknown ids were checked with the live API (public reads only).
+
+Left for later tasks:
+
+- 9.2: the document title of a product page is the product title.
 
 ## TypeScript 6
 

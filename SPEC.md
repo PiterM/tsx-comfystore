@@ -400,7 +400,7 @@ Static content from the mockup.
 - Breadcrumb Home / Products, image, title, company, price, description.
 - Color picker from `attributes.colors`, first color selected.
 - Amount 1–10, **Add to bag**.
-- Adding stays on the page and shows a toast (see Q3).
+- Adding stays on the page and shows a toast (Q3).
 
 ### 9.6 Cart
 
@@ -553,7 +553,7 @@ Each has a proposed default, to be confirmed before the first step that depends 
 | --- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Q1  | Should product and order data also be copied into Redux?                         | **Decided:** no. They live only in React Query; Redux holds user and cart.                                                  |
 | Q2  | Which account does **Guest User** use?                                           | `test@test.com` / `secret`, a common demo account for this API. **Not verified**; the mockups show its name as "demo user". |
-| Q3  | After **Add to bag**, stay or go to the cart (the mockup link goes to the cart)? | Stay and show a toast.                                                                                                      |
+| Q3  | After **Add to bag**, stay or go to the cart (the mockup link goes to the cart)? | **Decided:** stay and show a toast.                                                                                         |
 | Q4  | Should theme and layout switches show a toast?                                   | **Decided:** no.                                                                                                            |
 | Q5  | Keep the light background behind the login/register card in dark mode?           | **Decided:** no. The background is dark, unlike the mockup.                                                                 |
 | Q6  | Keep the lorem ipsum on Home and About?                                          | **Decided:** yes, as in the mockup.                                                                                         |

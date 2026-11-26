@@ -7,7 +7,7 @@ import { createGetContext } from './router/context'
 import { routes } from './router/router'
 import { setupStore } from './store/store'
 import { installFakeAdapter } from './test/fakeAdapter'
-import { productsResponse } from './test/fixtures/products'
+import { productsResponse, sofa } from './test/fixtures/products'
 import { createTestQueryClient } from './test/renderWithProviders'
 
 const renderApp = (path: string) => {
@@ -50,13 +50,15 @@ describe('App routes', () => {
     ['/', HOME],
     ['/about', 'We love comfy'],
     ['/products', 'Products'],
-    ['/products/7', 'Product detail'],
+    ['/products/7', 'Reclining Sectional Sofa'],
     ['/cart', 'Cart'],
     ['/checkout', 'Checkout'],
     ['/orders', 'Orders'],
     ['/login', 'Login'],
     ['/register', 'Register'],
   ])('renders %s inside a main landmark', async (path, name) => {
+    // Strona produktu oczekuje jednego produktu, a nie listy
+    if (path === '/products/7') api.replyWith({ status: 200, data: { data: sofa } })
     renderApp(path)
 
     // Układ logowania pojawia się dopiero razem z pobranym kodem strony

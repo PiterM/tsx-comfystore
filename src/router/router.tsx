@@ -8,9 +8,11 @@ import PageSkeleton from '../components/layout/PageSkeleton'
 import AuthLayout from '../layouts/AuthLayout'
 import MainLayout from '../layouts/MainLayout'
 import RootLayout from '../layouts/RootLayout'
+import { addToCartAction } from './actions/addToCart'
 import { createGetContext } from './context'
 import type { AppDependencies } from './context'
 import { homeLoader } from './loaders/home'
+import { productDetailLoader } from './loaders/productDetail'
 import { productsLoader } from './loaders/products'
 
 // Kod strony jest pobierany dopiero przy wejściu na nią. Loadery zostają w głównym pliku,
@@ -45,6 +47,11 @@ export const routes: RouteObject[] = [
               },
               {
                 path: 'products/:productId',
+                loader: productDetailLoader,
+                action: addToCartAction,
+                // Dodanie do koszyka nie zmienia produktu, więc po akcji nie ładujemy go ponownie
+                shouldRevalidate: ({ formMethod, defaultShouldRevalidate }) =>
+                  !formMethod && defaultShouldRevalidate,
                 lazy: page(() => import('../pages/ProductDetail')),
                 ErrorBoundary: ProductError,
               },
