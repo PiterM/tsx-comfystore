@@ -38,7 +38,7 @@ const ProductDetail = () => {
           <h1 className="font-display text-4xl leading-relaxed font-bold wrap-break-word text-tertiary dark:text-primary">
             {title}
           </h1>
-          <p className="mt-1 font-sans text-surface">{company}</p>
+          <p className="mt-1 font-sans wrap-break-word text-surface">{company}</p>
           <p className="mt-4 font-sans text-2xl font-semibold text-secondary">
             {formatPrice(price)}
           </p>

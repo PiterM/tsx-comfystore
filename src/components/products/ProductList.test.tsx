@@ -44,6 +44,9 @@ describe('ProductList', () => {
     text.classes = [...(text.classes ?? []), 'min-w-0'].sort()
     const title = text.children?.[0] as Shape
     title.classes = [...(title.classes ?? []), 'wrap-break-word'].sort()
+    // To samo z nazwą firmy
+    const company = text.children?.[1] as Shape
+    company.classes = [...(company.classes ?? []), 'wrap-break-word'].sort()
 
     expect(shape(list).classes).toEqual(shape(expected).classes)
     expect(shape(list.firstElementChild as Element)).toEqual(row)

@@ -174,9 +174,10 @@ describe('Cart matches the mockup', () => {
     expect(classes(line)).toEqual(classes(expected))
     expect(classes(image as Element)).toEqual(classes(expectedImage as Element))
     const column = shape(expectedText as Element)
-    // Długie słowo w tytule ma się zawinąć, a nie rozepchnąć wiersz
+    // Długie słowo w tytule lub nazwie firmy ma się zawinąć, a nie rozepchnąć wiersz
     withClasses(column, 'min-w-0')
     withClasses(children(column)[0] as Shape, 'wrap-break-word')
+    withClasses(children(column)[1] as Shape, 'wrap-break-word')
     expect(shape(text as Element)).toEqual(column)
     expect(classes(controls as Element)).toEqual(classes(expectedControls as Element))
     expect(classes(sum as Element)).toEqual(classes(expectedSum as Element))

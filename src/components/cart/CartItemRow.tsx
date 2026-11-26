@@ -31,7 +31,7 @@ const CartItemRow = ({ item, index }: CartItemRowProps) => {
         <h3 className="font-display leading-relaxed font-semibold wrap-break-word text-tertiary dark:text-primary">
           {title}
         </h3>
-        <p className="font-sans text-sm text-surface">{company}</p>
+        <p className="font-sans text-sm wrap-break-word text-surface">{company}</p>
         <p className="mt-1 flex items-center gap-2 font-sans text-sm text-surface">
           Color: <ColorDot color={productColor} />
         </p>

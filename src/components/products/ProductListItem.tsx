@@ -26,7 +26,7 @@ const ProductListItem = ({ product: { id, attributes }, index }: ProductListItem
       <h3 className="font-display leading-relaxed font-semibold tracking-[0.125em] wrap-break-word text-tertiary dark:text-primary">
         {attributes.title}
       </h3>
-      <p className="font-sans text-sm text-surface">{attributes.company}</p>
+      <p className="font-sans text-sm wrap-break-word text-surface">{attributes.company}</p>
     </div>
     <p className="font-sans text-lg font-semibold text-secondary sm:text-right">
       {formatPrice(attributes.price)}

@@ -145,10 +145,14 @@ describe('Product detail matches the mockup', () => {
     const [expectedImage, expectedColumn] = Array.from(expected.children)
     expect(classes(image as Element)).toEqual(classes(expectedImage as Element))
     // Tytuł, firma, cena i opis stoją przed formularzem
-    const [heading = [], ...texts] = Array.from(expectedColumn?.children ?? [], classes).slice(0, 4)
-    // Bardzo długie słowo w tytule ma się zawinąć, jak na kartach produktów
+    const [heading = [], company = [], ...texts] = Array.from(
+      expectedColumn?.children ?? [],
+      classes
+    ).slice(0, 4)
+    // Bardzo długie słowo w tytule lub nazwie firmy ma się zawinąć, jak na kartach produktów
     expect(Array.from(column?.children ?? [], classes).slice(0, 4)).toEqual([
       [...heading, 'wrap-break-word'].sort(),
+      [...company, 'wrap-break-word'].sort(),
       ...texts,
     ])
   })
