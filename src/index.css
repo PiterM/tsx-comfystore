@@ -129,3 +129,27 @@ html[data-theme='dracula'] .shimmer::after {
 .Toastify__toast-container {
   --toastify-font-family: var(--font-sans);
 }
+
+/* Animacja wejścia list, przeniesiona z mockupów. "both" trzyma "transform" po zakończeniu,
+   przez co mockupy w Tailwind v3 nie unoszą kart po najechaniu. W v4 przesunięcie to osobna
+   właściwość i by zadziałało, więc elementom z tą klasą go nie nadajemy. */
+.animate-entry {
+  animation: fadeInUp 420ms ease-out both;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-entry {
+    animation: none;
+  }
+}

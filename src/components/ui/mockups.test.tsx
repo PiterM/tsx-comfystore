@@ -9,6 +9,8 @@ import login from '../../../.docs/ui/html_mockup/login.html?raw'
 import productsEmpty from '../../../.docs/ui/html_mockup/products-empty.html?raw'
 import detail from '../../../.docs/ui/html_mockup/product-detail.html?raw'
 import AuthLayout from '../../layouts/AuthLayout'
+import { classes, find, shape } from '../../test/mockup'
+import type { Shape } from '../../test/mockup'
 import { renderWithProviders } from '../../test/renderWithProviders'
 import Button from './Button'
 import ButtonLink from './ButtonLink'
@@ -22,26 +24,6 @@ import PageContainer from './PageContainer'
 import SectionTitle from './SectionTitle'
 
 // Klasy komponentów mają być takie same jak w makietach (zadania 3.1 i 3.2)
-
-const find = (html: string, selector: string, text?: string) => {
-  const page = new DOMParser().parseFromString(html, 'text/html')
-  const found = Array.from(page.querySelectorAll(selector)).find(
-    (element) => text === undefined || element.textContent?.trim() === text
-  )
-  // Bez tego błędny selektor dałby test, który niczego nie sprawdza
-  if (!found) throw new Error(`No ${selector} "${text ?? ''}" in the mockup`)
-  return found
-}
-
-const classes = (element: Element) => Array.from(element.classList).sort()
-
-// Znaczniki i klasy całego drzewa; zawartość ikon nie jest porównywana
-type Shape = { tag: string; classes?: string[]; children?: Shape[] }
-const shape = (element: Element): Shape => {
-  const tag = element.tagName.toLowerCase()
-  if (tag === 'svg') return { tag }
-  return { tag, classes: classes(element), children: Array.from(element.children).map(shape) }
-}
 
 const rendered = (ui: ReactElement) => {
   const { container } = renderWithProviders(ui)

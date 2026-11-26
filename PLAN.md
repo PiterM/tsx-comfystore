@@ -35,7 +35,7 @@ the commit.
 | 2.3  | Toasts, error pages and loading states          | 2.1, 3.1           | done   |
 | 3.1  | Basic components                                | 2.1, 0.1           | done   |
 | 3.2  | Form controls                                   | 3.1                | done   |
-| 4.1  | Product cards and grid                          | 3.1                | todo   |
+| 4.1  | Product cards and grid                          | 3.1                | done   |
 | 4.2  | Home page with carousel                         | 4.1, 2.3           | todo   |
 | 4.3  | About page                                      | 3.1                | todo   |
 | 5.1  | Filters and product loader                      | 3.2, 4.1           | todo   |
@@ -442,6 +442,8 @@ test environment.
   native input or select. `FormRange` keeps state only for its value label.
 - Error text under inputs is `red-700`, and `red-300` in dark mode (`red-400` was below 4.5:1 on
   the page background). Only `FormInput` shows errors.
+- Product cards do not lift on hover, although the mockup class says so: in the v3 rendering the
+  entry animation overrides the lift, so only the shadow changes.
 
 # Change log
 
@@ -599,6 +601,24 @@ Left for later tasks:
   navigation. The slider rounds its value to `step`, so the price from the URL has to match it.
 - 6.2: use `compact` on the cart amount select.
 - 7.1: move focus to the first invalid field after a failed submit, so its error is read.
+
+## Home and About: product cards and grid (task 4.1)
+
+`ProductCard` and `ProductGrid` in `src/components/products/`, `entryDelay` in
+`src/components/ui/`, `animate-entry` in `src/index.css`. The mockup test helpers moved to
+`src/test/mockup.ts`. No page uses the grid yet.
+
+- Added to the mockup classes: `wrap-break-word` on the title, so a very long word wraps instead
+  of being cut off. Left out: `hover:-translate-y-0.5` (see Decisions).
+- Images use `loading="lazy"`; the `alt` text is the product title, as in the mockup.
+- In headless Chromium the grid matched `index.html` pixel for pixel at 390, 768 and 1280 px,
+  normal and hovered, in both themes, with the mockup data. The animation is off under reduced
+  motion. Long titles, a tall image and a broken image kept the layout.
+
+Left for later tasks:
+
+- 4.2: `<ProductGrid className="mt-8" />` under the "Featured Products" title.
+- 5.2, 6.2, 8.2: reuse `entryDelay` for list rows.
 
 ## TypeScript 6
 
