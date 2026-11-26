@@ -182,6 +182,19 @@ describe('Header mobile menu', () => {
     expect(router.state.location.pathname).toBe(pathname)
   })
 
+  it('closes as soon as a link is tapped, before a slow page has loaded', () => {
+    const { router } = renderWithProviders(<Header />, {
+      // Loader, który nie kończy się w trakcie testu
+      routes: [{ path: '/about', loader: () => new Promise(() => {}), element: null }],
+    })
+    fireEvent.click(menuButton())
+
+    fireEvent.click(within(mobileNav() as HTMLElement).getByRole('link', { name: 'About' }))
+
+    expect(mobileNav()).not.toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/')
+  })
+
   it('does not reopen when going back to the page where it was open', async () => {
     const { router } = renderWithProviders(<Header />)
     fireEvent.click(menuButton())

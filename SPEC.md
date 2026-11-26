@@ -360,7 +360,8 @@ Storing the JWT in `localStorage` is acceptable because the app runs only locall
 - Navigation: Home, About, Products, Cart, Checkout, Orders. **Checkout and Orders are shown
   only to logged-in users.** The active item has the mockup indicator.
 - Cart icon with the badge, shown also for 0.
-- Below `lg`: hamburger menu; it closes after navigation.
+- Below `lg`: hamburger menu. It closes as soon as one of its links is tapped, without waiting
+  for the next page to load, and after any other navigation.
 
 ### 9.2 Home
 

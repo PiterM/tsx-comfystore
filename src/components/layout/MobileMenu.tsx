@@ -7,7 +7,13 @@ const IDLE_CLASSES =
 const ACTIVE_CLASSES =
   'border-accent dark:border-secondary bg-surface/10 text-accent dark:text-secondary font-semibold'
 
-const MobileMenu = ({ id }: { id: string }) => {
+type MobileMenuProps = {
+  id: string
+  // Dotknięcie linku zamyka menu od razu, nie czekając na loader następnej strony
+  onNavigate: () => void
+}
+
+const MobileMenu = ({ id, onNavigate }: MobileMenuProps) => {
   const items = useNavItems()
 
   return (
@@ -20,6 +26,7 @@ const MobileMenu = ({ id }: { id: string }) => {
         <NavLink
           key={to}
           to={to}
+          onClick={onNavigate}
           className={({ isActive }) =>
             `${LINK_CLASSES} ${isActive ? ACTIVE_CLASSES : IDLE_CLASSES}`
           }

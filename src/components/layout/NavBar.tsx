@@ -20,11 +20,11 @@ const NavBar = () => {
   const { key } = useLocation()
   const [menu, setMenu] = useState({ isOpen: false, locationKey: key })
 
-  // Każda nawigacja zamyka menu. Stan poprawiamy podczas renderowania, bez efektu; porównanie
+  // Menu zamyka też każda inna nawigacja (logo, koszyk, "wstecz"). Stan poprawiamy podczas renderowania, bez efektu; porównanie
   // samego klucza przy otwarciu nie wystarczy, bo "wstecz" przywraca stary klucz.
   if (menu.locationKey !== key) setMenu({ isOpen: false, locationKey: key })
 
-  const toggleMenu = () => setMenu({ isOpen: !menu.isOpen, locationKey: key })
+  const setOpen = (isOpen: boolean) => setMenu({ isOpen, locationKey: key })
 
   return (
     <div className="border-b border-surface/20 bg-primary dark:border-surface/10 dark:bg-accent">
@@ -54,7 +54,7 @@ const NavBar = () => {
               aria-label="Menu"
               aria-expanded={menu.isOpen}
               aria-controls={menu.isOpen ? MOBILE_MENU_ID : undefined}
-              onClick={toggleMenu}
+              onClick={() => setOpen(!menu.isOpen)}
               className="text-tertiary lg:hidden dark:text-primary"
             >
               <MenuIcon className="h-6 w-6" />
@@ -62,7 +62,7 @@ const NavBar = () => {
           </div>
         </div>
       </div>
-      {menu.isOpen && <MobileMenu id={MOBILE_MENU_ID} />}
+      {menu.isOpen && <MobileMenu id={MOBILE_MENU_ID} onNavigate={() => setOpen(false)} />}
     </div>
   )
 }

@@ -424,7 +424,8 @@ test environment.
 - `RootLayout` sets `data-theme` on `<html>`, so it also covers the pages without a header.
 - daisyUI root styles are overridden in `index.css`: light `color-scheme`, mockup page color on
   `<html>`, default scrollbar.
-- The mobile menu closes on every navigation, including back and forward.
+- The mobile menu closes on tapping one of its links, before the next page loads (agreed,
+  `SPEC.md` 9.1), and on every other navigation, including back and forward.
 - A pathless route under `MainLayout` holds the error boundary and the first-load skeleton, so
   both appear inside `<main>` and the header stays.
 - Error views show fixed texts, never the error message. API errors other than 404, 5xx and no
@@ -556,8 +557,6 @@ yet, so errors and delays were injected into the served modules. With the texts 
 Left for later tasks:
 
 - 3.1: add `Card`, `PageContainer`, `SectionTitle` and the `outline` and `link` button variants.
-- 4.2: the mobile menu stays open until the next page has loaded; decide whether to close it
-  on tap.
 - 6.1: throw a 404 for a non-numeric product id; `ProductError` then shows "Product not found".
 - 7.3: until then an expired session (401, 403) shows the generic error view.
 
