@@ -20,8 +20,9 @@ const NavBar = () => {
   const { key } = useLocation()
   const [menu, setMenu] = useState({ isOpen: false, locationKey: key })
 
-  // Menu zamyka też każda inna nawigacja (logo, koszyk, "wstecz"). Stan poprawiamy podczas renderowania, bez efektu; porównanie
-  // samego klucza przy otwarciu nie wystarczy, bo "wstecz" przywraca stary klucz.
+  // Menu zamyka też każda inna nawigacja (logo, koszyk, "wstecz"). Stan poprawiamy podczas
+  // renderowania, bez efektu; porównanie samego klucza przy otwarciu nie wystarczy, bo "wstecz"
+  // przywraca stary klucz.
   if (menu.locationKey !== key) setMenu({ isOpen: false, locationKey: key })
 
   const setOpen = (isOpen: boolean) => setMenu({ isOpen, locationKey: key })

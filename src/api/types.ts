@@ -64,7 +64,7 @@ export type OrderPayload = {
   numItemsInCart: number
 }
 
-// Kształt zamówień znany tylko z przykładów Postmana, niesprawdzony na żywym API
+// Tylko pola, które aplikacja czyta; odpowiedź API ma też np. "updatedAt"
 export type Order = {
   id: number
   // Odpowiedź nie zawiera "chargeTotal"
@@ -77,15 +77,5 @@ export type OrdersResponse = {
   data: Order[]
   meta: {
     pagination: PaginationMeta
-  }
-}
-
-export type ApiErrorResponse = {
-  data: null
-  error: {
-    status: number
-    name: string
-    message: string
-    details?: unknown // brak np. przy 500
   }
 }

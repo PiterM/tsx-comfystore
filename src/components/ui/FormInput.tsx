@@ -27,7 +27,8 @@ const FormInput = ({ label, error, id, className, type = 'text', ...props }: For
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
       />
-      {/* Makiety nie pokazują błędów; te odcienie mają kontrast co najmniej 4.5:1 na tle strony i karty */}
+      {/* Makiety nie pokazują błędów; te odcienie mają kontrast co najmniej 4.5:1 na tle strony
+          i karty */}
       {error && (
         <p id={errorId} className="mt-1 font-sans text-xs text-red-700 dark:text-red-300">
           {error}

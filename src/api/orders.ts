@@ -7,7 +7,8 @@ export const getOrders = async (page: number, signal?: AbortSignal) => {
   return data
 }
 
-// Nic nie zwraca: kształt odpowiedzi jest niepewny, a aplikacji wystarcza informacja o sukcesie
+// Nic nie zwraca: aplikacji wystarcza informacja o sukcesie. Odpowiedź jest płaska, inaczej niż
+// w pozostałych punktach API.
 export const createOrder = async (payload: OrderPayload): Promise<void> => {
   await apiClient.post('/orders', { data: payload })
 }
