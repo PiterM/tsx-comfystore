@@ -7,6 +7,7 @@ import { MAX_AMOUNT_ON_PRODUCT_PAGE } from '../config'
 import type { productDetailLoader } from '../router/loaders/productDetail'
 import { formatPrice } from '../utils/formatPrice'
 import { range } from '../utils/range'
+import { useDocumentTitle } from '../components/ui/useDocumentTitle'
 
 const CRUMB = 'transition-colors hover:text-accent dark:hover:text-secondary'
 
@@ -20,6 +21,7 @@ const ProductDetail = () => {
   const [params] = useSearchParams()
   const linkedColor = params.get('color')
   const { title, company, image, price, description, colors } = attributes
+  useDocumentTitle(title)
 
   return (
     <>

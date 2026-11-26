@@ -6,8 +6,10 @@ import PageContainer from '../components/ui/PageContainer'
 import Pagination from '../components/ui/Pagination'
 import SectionTitle from '../components/ui/SectionTitle'
 import type { ordersLoader } from '../router/loaders/orders'
+import { useDocumentTitle } from '../components/ui/useDocumentTitle'
 
 const Orders = () => {
+  useDocumentTitle('Orders')
   const {
     data,
     meta: {

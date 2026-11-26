@@ -12,10 +12,12 @@ import type { productsLoader } from '../router/loaders/products'
 import { useAppSelector } from '../store/hooks'
 import { selectProductsLayout } from '../store/userSlice'
 import { formatProductCount } from '../utils/formatProductCount'
+import { useDocumentTitle } from '../components/ui/useDocumentTitle'
 
 const RESULTS = 'mx-auto max-w-7xl px-4 py-8 sm:px-6'
 
 const Products = () => {
+  useDocumentTitle('Products')
   const {
     filters,
     products: { data, meta },

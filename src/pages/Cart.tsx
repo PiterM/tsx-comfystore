@@ -6,8 +6,10 @@ import PageContainer from '../components/ui/PageContainer'
 import SectionTitle from '../components/ui/SectionTitle'
 import { selectCartItems } from '../store/cartSlice'
 import { useAppSelector } from '../store/hooks'
+import { useDocumentTitle } from '../components/ui/useDocumentTitle'
 
 const Cart = () => {
+  useDocumentTitle('Cart')
   const items = useAppSelector(selectCartItems)
 
   if (items.length === 0) {

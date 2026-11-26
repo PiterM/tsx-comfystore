@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { toast } from 'react-toastify'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setupStore } from './store/store'
 import { loginSucceeded } from './store/userSlice'
 import { installFakeAdapter } from './test/fakeAdapter'
@@ -57,6 +57,32 @@ describe('App routes', () => {
     const title = await heading(name)
 
     expect(screen.getByRole('main')).toContainElement(title)
+  })
+
+  // SPEC.md 12: "<Page> · ComfyStore", na stronie produktu jego nazwa
+  it.each([
+    ['/', 'Home'],
+    ['/about', 'About'],
+    ['/products', 'Products'],
+    ['/products/7', 'Reclining Sectional Sofa'],
+    ['/cart', 'Cart'],
+    ['/checkout', 'Checkout'],
+    ['/orders', 'Orders'],
+    ['/login', 'Login'],
+    ['/register', 'Register'],
+    ['/no-such-page', 'Page not found'],
+  ])('gives %s its document title', async (path, name) => {
+    if (path === '/products/7') api.replyWith({ status: 200, data: { data: sofa } })
+    if (path === '/orders') api.replyWith({ status: 200, data: ordersResponse })
+    const store = setupStore()
+    if (path === '/checkout' || path === '/orders') {
+      store.dispatch(loginSucceeded({ user, token: 'fake-token' }))
+    }
+    if (path === '/no-such-page') vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    renderApp(path, { store })
+
+    await waitFor(() => expect(document.title).toBe(`${name} · ComfyStore`))
   })
 
   it('has no page for logout and goes home instead', async () => {

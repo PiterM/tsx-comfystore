@@ -5,6 +5,7 @@ import Button from '../ui/Button'
 import ButtonLink from '../ui/ButtonLink'
 import EmptyState from '../ui/EmptyState'
 import type { ErrorKind } from './getErrorKind'
+import { useDocumentTitle } from '../ui/useDocumentTitle'
 
 export type ErrorViewKind = ErrorKind | 'product-not-found'
 
@@ -63,6 +64,7 @@ const RetryButton = () => {
 
 const ErrorView = ({ kind }: { kind: ErrorViewKind }) => {
   const { Icon, title, text, link } = VIEWS[kind]
+  useDocumentTitle(title)
 
   return (
     <EmptyState

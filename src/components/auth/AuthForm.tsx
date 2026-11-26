@@ -3,6 +3,7 @@ import { Form, useNavigation } from 'react-router'
 import Button from '../ui/Button'
 import ButtonLink from '../ui/ButtonLink'
 import { useFocusFirstError } from '../ui/useFocusFirstError'
+import { useDocumentTitle } from '../ui/useDocumentTitle'
 
 type AuthFormProps = {
   title: string
@@ -17,6 +18,7 @@ type AuthFormProps = {
 
 // Wspólny układ logowania i rejestracji; przycisk wysyłający nazywa się jak strona
 const AuthForm = ({ title, children, result, footer, withGuest = false }: AuthFormProps) => {
+  useDocumentTitle(title)
   const form = useFocusFirstError(result)
   const navigation = useNavigation()
   const isSubmitting = navigation.formData !== undefined

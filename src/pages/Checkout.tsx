@@ -10,8 +10,10 @@ import { useFocusFirstError } from '../components/ui/useFocusFirstError'
 import type { checkoutAction } from '../router/actions/checkout'
 import { selectCartItems } from '../store/cartSlice'
 import { useAppSelector } from '../store/hooks'
+import { useDocumentTitle } from '../components/ui/useDocumentTitle'
 
 const Checkout = () => {
+  useDocumentTitle('Checkout')
   const isEmpty = useAppSelector(selectCartItems).length === 0
   const result = useActionData<typeof checkoutAction>()
   const form = useFocusFirstError(result)

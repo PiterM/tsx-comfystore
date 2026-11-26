@@ -5,10 +5,12 @@ import ButtonLink from '../components/ui/ButtonLink'
 import PageContainer from '../components/ui/PageContainer'
 import SectionTitle from '../components/ui/SectionTitle'
 import type { homeLoader } from '../router/loaders/home'
+import { useDocumentTitle } from '../components/ui/useDocumentTitle'
 
 const CAROUSEL_SIZE = 5
 
 const Home = () => {
+  useDocumentTitle('Home')
   const { data: products } = useLoaderData<typeof homeLoader>()
 
   return (
