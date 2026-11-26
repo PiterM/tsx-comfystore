@@ -48,7 +48,7 @@ afterEach(() => {
 describe('App routes', () => {
   it.each([
     ['/', HOME],
-    ['/about', 'About'],
+    ['/about', 'We love comfy'],
     ['/products', 'Products'],
     ['/products/7', 'Product detail'],
     ['/cart', 'Cart'],

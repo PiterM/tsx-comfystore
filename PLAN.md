@@ -37,7 +37,7 @@ the commit.
 | 3.2  | Form controls                                   | 3.1                | done   |
 | 4.1  | Product cards and grid                          | 3.1                | done   |
 | 4.2  | Home page with carousel                         | 4.1, 2.3           | done   |
-| 4.3  | About page                                      | 3.1                | todo   |
+| 4.3  | About page                                      | 3.1                | done   |
 | 5.1  | Filters and product loader                      | 3.2, 4.1           | todo   |
 | 5.2  | Grid and list layouts, pagination, empty result | 5.1                | todo   |
 | 6.1  | Product detail and add to cart                  | 3.2, 2.3           | todo   |
@@ -642,6 +642,13 @@ Left for later tasks:
 - The main JavaScript bundle is 494 kB; Vite warns above 500 kB, so a coming task will cross it.
   Splitting it (for example lazy routes) needs a decision.
 - 9.2: document titles are still missing.
+
+## Home and About: About page (task 4.3)
+
+`src/pages/About.tsx`, static, as `about.html`. This completes stage 4. A `{' '}` before the
+badge keeps "We love comfy" separate words for screen readers. `App.test.tsx` expects the new
+heading. In headless Chromium the section matched the mockup pixel for pixel at 390, 768 and
+1280 px in both themes.
 
 ## TypeScript 6
 
