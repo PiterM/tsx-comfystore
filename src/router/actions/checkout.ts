@@ -4,12 +4,14 @@ import { toast } from 'react-toastify'
 import { ApiError } from '../../api/client'
 import { isRejectedToken } from '../../api/isRejectedToken'
 import { createOrder } from '../../api/orders'
+import type { OrderPayload } from '../../api/types'
 import { ordersKeys } from '../../queries/orders'
 import { cartCleared, selectCartItems, selectCartTotals } from '../../store/cartSlice'
 import { selectUser } from '../../store/userSlice'
 import { formatPrice } from '../../utils/formatPrice'
 import { collectErrors, readText } from '../../utils/forms'
 import { appContext } from '../context'
+import type { AppDependencies } from '../context'
 import { createSingleFlight } from './createSingleFlight'
 
 const reportOrderError = (error: unknown) => {
@@ -22,7 +24,26 @@ const reportOrderError = (error: unknown) => {
       ? 'No response from the server. Check your orders before trying again'
       : 'Could not place your order. Please try again'
   )
-  return false
+}
+
+// Wysyła zamówienie i robi to, co ma po nim nastąpić. "false": zamówienia nie ma, koszyk zostaje.
+const placeOrder = async (
+  { store, queryClient }: AppDependencies,
+  userId: number,
+  order: OrderPayload
+) => {
+  try {
+    await createOrder(order)
+  } catch (error) {
+    reportOrderError(error)
+    return false
+  }
+
+  // Serwer bywa wolny; jeśli w tym czasie ktoś się wylogował, to już nie jest jego koszyk
+  if (selectUser(store.getState())?.id === userId) store.dispatch(cartCleared())
+  await queryClient.invalidateQueries({ queryKey: ordersKeys.user(userId) })
+  toast.success('Order placed')
+  return true
 }
 
 const placeOnce = createSingleFlight<boolean>()
@@ -37,8 +58,8 @@ export const checkoutAction = async ({ context, request }: ActionFunctionArgs) =
   })
   if (errors) return { errors }
 
-  const { store, queryClient } = context.get(appContext)
-  const state = store.getState()
+  const dependencies = context.get(appContext)
+  const state = dependencies.store.getState()
   const user = selectUser(state)
   const cartItems = selectCartItems(state)
   // Koszyk mógł się opróżnić, np. w drugiej karcie przeglądarki
@@ -47,26 +68,18 @@ export const checkoutAction = async ({ context, request }: ActionFunctionArgs) =
     return null
   }
 
-  // Wszystko, co ma się stać raz, jest w środku: wysłanie, czyszczenie koszyka i powiadomienie
-  const isPlaced = await placeOnce(store, async () => {
-    const { numItemsInCart, orderTotal } = selectCartTotals(state)
-    const isSent = await createOrder({
-      name,
-      address,
-      chargeTotal: orderTotal,
-      orderTotal: formatPrice(orderTotal),
-      cartItems,
-      numItemsInCart,
-    }).then(() => true, reportOrderError)
-    if (!isSent) return false
-
-    // Serwer bywa wolny; jeśli w tym czasie ktoś się wylogował, to już nie jest jego koszyk
-    if (selectUser(store.getState())?.id === user.id) store.dispatch(cartCleared())
-    await queryClient.invalidateQueries({ queryKey: ordersKeys.user(user.id) })
-    toast.success('Order placed')
-    return true
-  })
-  if (!isPlaced) return null
-
-  return redirect('/orders')
+  const { numItemsInCart, orderTotal } = selectCartTotals(state)
+  const order = {
+    name,
+    address,
+    chargeTotal: orderTotal,
+    orderTotal: formatPrice(orderTotal),
+    cartItems,
+    numItemsInCart,
+  }
+  // Powtórne wysłanie czeka na wynik trwającego zamówienia, zamiast tworzyć drugie
+  const isPlaced = await placeOnce(dependencies.store, () =>
+    placeOrder(dependencies, user.id, order)
+  )
+  return isPlaced ? redirect('/orders') : null
 }
