@@ -65,6 +65,16 @@ describe('Cart page', () => {
     expect(row('Bar Stool Set').getByText('$65.98')).toBeInTheDocument()
   })
 
+  it('links the image to the product, with the color of the line', async () => {
+    renderCart()
+    await title()
+
+    expect(row('Console Table').getByRole('link', { name: 'Console Table' })).toHaveAttribute(
+      'href',
+      '/products/19?color=%23dc2626'
+    )
+  })
+
   it('shows the totals and the way to the checkout', async () => {
     renderCart()
     await title()
@@ -166,13 +176,19 @@ describe('Cart matches the mockup', () => {
     const [, layout] = await sections()
     const line = layout?.firstElementChild?.firstElementChild as Element
     const expected = find(mockup, 'main .animate-entry')
-    const [image, text, controls, sum] = Array.from(line.children)
+    const [imageLink, text, controls, sum] = Array.from(line.children)
     const [expectedImage, expectedText, expectedControls, expectedSum] = Array.from(
       expected.children
     )
 
     expect(classes(line)).toEqual(classes(expected))
-    expect(classes(image as Element)).toEqual(classes(expectedImage as Element))
+    // W makiecie zdjęcie nie jest linkiem. Link nie może zmienić rozmiaru ani układu zdjęcia.
+    expect(classes(imageLink as Element)).toEqual(
+      ['rounded-lg', 'shrink-0', 'sm:self-start'].sort()
+    )
+    expect(classes(imageLink?.firstElementChild as Element)).toEqual(
+      classes(expectedImage as Element)
+    )
     const column = shape(expectedText as Element)
     // Długie słowo w tytule lub nazwie firmy ma się zawinąć, a nie rozepchnąć wiersz
     withClasses(column, 'min-w-0')

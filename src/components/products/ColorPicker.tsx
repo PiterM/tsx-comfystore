@@ -7,11 +7,14 @@ const SWATCH =
 
 type ColorPickerProps = {
   colors: string[]
+  // Wybrany na początku, np. z adresu strony; nieznany oznacza pierwszy z listy
+  initialColor?: string | null
 }
 
 // Wybrany kolor trafia do formularza jako pole "color"
-const ColorPicker = ({ colors }: ColorPickerProps) => {
-  const [selected, setSelected] = useState(colors[0] ?? '')
+const ColorPicker = ({ colors, initialColor }: ColorPickerProps) => {
+  const isOffered = colors.some((color) => color === initialColor)
+  const [selected, setSelected] = useState((isOffered ? initialColor : colors[0]) ?? '')
   const labelId = useId()
 
   return (

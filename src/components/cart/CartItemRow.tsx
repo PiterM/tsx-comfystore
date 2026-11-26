@@ -1,4 +1,4 @@
-import { useFetcher } from 'react-router'
+import { Link, useFetcher } from 'react-router'
 import type { CartItem } from '../../api/types'
 import { MAX_AMOUNT_PER_LINE } from '../../config'
 import { calculateLineTotal } from '../../utils/cartTotals'
@@ -18,7 +18,7 @@ type CartItemRowProps = {
 }
 
 const CartItemRow = ({ item, index }: CartItemRowProps) => {
-  const { cartID, title, company, image, productColor, amount } = item
+  const { cartID, productID, title, company, image, productColor, amount } = item
   const fetcher = useFetcher()
 
   return (
@@ -26,7 +26,17 @@ const CartItemRow = ({ item, index }: CartItemRowProps) => {
       style={entryDelay(index)}
       className="animate-entry flex flex-col gap-4 border-b border-surface/20 py-5 sm:flex-row"
     >
-      <img src={image} alt={title} className="h-28 w-full rounded-lg object-cover sm:w-28" />
+      {/* Strona produktu otwiera się z kolorem tej pozycji. "sm:self-start": link, a więc i obrys
+          fokusu, ma wysokość zdjęcia, a nie całego wiersza. */}
+      <Link
+        to={{
+          pathname: `/products/${productID}`,
+          search: `?${new URLSearchParams({ color: productColor })}`,
+        }}
+        className="shrink-0 rounded-lg sm:self-start"
+      >
+        <img src={image} alt={title} className="h-28 w-full rounded-lg object-cover sm:w-28" />
+      </Link>
       <div className="min-w-0 flex-1">
         <h3 className="font-display leading-relaxed font-semibold wrap-break-word text-tertiary dark:text-primary">
           {title}

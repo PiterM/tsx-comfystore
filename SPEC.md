@@ -436,13 +436,15 @@ Static content from the mockup.
 ### 9.5 Product detail
 
 - Breadcrumb Home / Products, image, title, company, price, description.
-- Color picker from `attributes.colors`, first color selected.
+- Color picker from `attributes.colors`, first color selected. `?color=` selects another one of
+  the product's colors; any other value is ignored.
 - Amount 1–10, **Add to bag**.
 - Adding stays on the page and shows a toast (Q3).
 
 ### 9.6 Cart
 
 - Lines with image, title, company, color, amount select, **Remove**, line total.
+- The image links to the product page with the color of the line selected.
 - Totals card and **PROCEED TO CHECKOUT**. Logged-out users go through `requireAuth`.
 - Empty: "Your Cart Is Empty" with **Browse Products**.
 - The cart works without logging in.

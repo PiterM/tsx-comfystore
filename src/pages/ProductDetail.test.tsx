@@ -48,6 +48,39 @@ describe('Product detail page', () => {
     expect(swatch('#FF6B6B')).toHaveAttribute('aria-pressed', 'true')
   })
 
+  // Link z koszyka podaje kolor pozycji w adresie
+  it('selects the color named in the address', async () => {
+    const { items } = renderDetail('/products/1?color=%234ECDC4')
+    await title()
+
+    expect(swatch('#4ECDC4')).toHaveAttribute('aria-pressed', 'true')
+    expect(swatch('#FF6B6B')).toHaveAttribute('aria-pressed', 'false')
+
+    addToBag()
+
+    await badge('Cart, 1 item')
+    expect(items()).toMatchObject([{ productColor: '#4ECDC4' }])
+  })
+
+  it.each(['%23000000', 'red', ''])(
+    'selects the first color when the address names %j, which the product does not have',
+    async (color) => {
+      renderDetail(`/products/1?color=${color}`)
+      await title()
+
+      expect(swatch('#FF6B6B')).toHaveAttribute('aria-pressed', 'true')
+    }
+  )
+
+  it('follows the color when only the address changes', async () => {
+    const { router } = renderDetail()
+    await title()
+
+    await act(() => router.navigate('/products/1?color=%234ECDC4'))
+
+    expect(swatch('#4ECDC4')).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('has a breadcrumb back to the home page and the products', async () => {
     renderDetail()
     await title()

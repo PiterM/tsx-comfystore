@@ -1,4 +1,4 @@
-import { Link, useFetcher, useLoaderData } from 'react-router'
+import { Link, useFetcher, useLoaderData, useSearchParams } from 'react-router'
 import ColorPicker from '../components/products/ColorPicker'
 import Button from '../components/ui/Button'
 import FormSelect from '../components/ui/FormSelect'
@@ -16,6 +16,9 @@ const ProductDetail = () => {
   const { id, attributes } = useLoaderData<typeof productDetailLoader>()
   // Fetcher: dodanie do koszyka nie jest nawigacją, więc nie rusza historii ani przewinięcia
   const fetcher = useFetcher()
+  // Kolor z linku w koszyku (SPEC.md 9.5)
+  const [params] = useSearchParams()
+  const linkedColor = params.get('color')
   const { title, company, image, price, description, colors } = attributes
 
   return (
@@ -46,9 +49,9 @@ const ProductDetail = () => {
             {description}
           </p>
 
-          {/* "key": inny produkt zaczyna od swojego pierwszego koloru i ilości 1 */}
-          <fetcher.Form key={id} method="post">
-            <ColorPicker colors={colors} />
+          {/* "key": inny produkt lub inny kolor w adresie zaczyna od nowa, z ilością 1 */}
+          <fetcher.Form key={`${id}-${linkedColor}`} method="post">
+            <ColorPicker colors={colors} initialColor={linkedColor} />
             <FormSelect label="Amount" name="amount" className="mt-6 max-w-[160px]">
               {AMOUNTS.map((amount) => (
                 <option key={amount} value={amount}>
