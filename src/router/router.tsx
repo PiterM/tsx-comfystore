@@ -9,6 +9,7 @@ import AuthLayout from '../layouts/AuthLayout'
 import MainLayout from '../layouts/MainLayout'
 import RootLayout from '../layouts/RootLayout'
 import { addToCartAction } from './actions/addToCart'
+import { cartAction } from './actions/cart'
 import { createGetContext } from './context'
 import type { AppDependencies } from './context'
 import { homeLoader } from './loaders/home'
@@ -55,7 +56,7 @@ export const routes: RouteObject[] = [
                 lazy: page(() => import('../pages/ProductDetail')),
                 ErrorBoundary: ProductError,
               },
-              { path: 'cart', lazy: page(() => import('../pages/Cart')) },
+              { path: 'cart', action: cartAction, lazy: page(() => import('../pages/Cart')) },
               { path: 'checkout', lazy: page(() => import('../pages/Checkout')) },
               { path: 'orders', lazy: page(() => import('../pages/Orders')) },
               {

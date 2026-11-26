@@ -1,0 +1,80 @@
+import { useFetcher } from 'react-router'
+import type { CartItem } from '../../api/types'
+import { MAX_AMOUNT_PER_LINE } from '../../config'
+import { formatPrice, parseCents } from '../../utils/formatPrice'
+import Button from '../ui/Button'
+import { entryDelay } from '../ui/entryDelay'
+import FormSelect from '../ui/FormSelect'
+import ColorDot from './ColorDot'
+
+const AMOUNTS = Array.from({ length: MAX_AMOUNT_PER_LINE }, (_, index) => index + 1)
+
+type CartItemRowProps = {
+  item: CartItem
+  // Pozycja na liście, od niej zależy opóźnienie animacji
+  index: number
+}
+
+const CartItemRow = ({ item, index }: CartItemRowProps) => {
+  const { cartID, title, company, image, price, productColor, amount } = item
+  const fetcher = useFetcher()
+  const lineTotal = (parseCents(price) ?? 0) * amount
+
+  return (
+    <div
+      style={entryDelay(index)}
+      className="animate-entry flex flex-col gap-4 border-b border-surface/20 py-5 sm:flex-row"
+    >
+      <img src={image} alt={title} className="h-28 w-full rounded-lg object-cover sm:w-28" />
+      <div className="min-w-0 flex-1">
+        <h3 className="font-display leading-relaxed font-semibold wrap-break-word text-tertiary dark:text-primary">
+          {title}
+        </h3>
+        <p className="font-sans text-sm text-surface">{company}</p>
+        <p className="mt-1 flex items-center gap-2 font-sans text-sm text-surface">
+          Color: <ColorDot color={productColor} />
+        </p>
+      </div>
+
+      <div className="sm:w-32">
+        <FormSelect
+          label="Amount"
+          name="amount"
+          compact
+          value={amount}
+          onChange={(event) =>
+            fetcher.submit(
+              { intent: 'update-amount', cartID, amount: event.target.value },
+              { method: 'post' }
+            )
+          }
+        >
+          {AMOUNTS.map((value) => (
+            <option key={value} value={value}>
+              {value}
+            </option>
+          ))}
+        </FormSelect>
+        <fetcher.Form method="post">
+          <input type="hidden" name="cartID" value={cartID} />
+          <Button
+            type="submit"
+            name="intent"
+            value="remove"
+            variant="link"
+            className="mt-2 text-sm"
+            disabled={fetcher.state !== 'idle'}
+          >
+            Remove
+          </Button>
+        </fetcher.Form>
+      </div>
+
+      <p className="text-right font-sans font-semibold text-tertiary sm:w-24 dark:text-primary">
+        {formatPrice(lineTotal)}
+      </p>
+    </div>
+  )
+}
+
+export default CartItemRow

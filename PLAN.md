@@ -41,7 +41,7 @@ the commit.
 | 5.1  | Filters and product loader                      | 3.2, 4.1           | done   |
 | 5.2  | Grid and list layouts, pagination, empty result | 5.1                | done   |
 | 6.1  | Product detail and add to cart                  | 3.2, 2.3           | done   |
-| 6.2  | Cart page                                       | 6.1                | todo   |
+| 6.2  | Cart page                                       | 6.1                | done   |
 | 7.1  | Registration and login                          | 2.3, 3.2, 1.4      | todo   |
 | 7.2  | Guest user and logout                           | 7.1                | todo   |
 | 7.3  | Route guards and session expiry                 | 7.1, 6.2, 2.2      | todo   |
@@ -748,6 +748,27 @@ now replies with one product for `/products/7`.
 Left for later tasks:
 
 - 9.2: the document title of a product page is the product title.
+
+## Cart page (task 6.2)
+
+`src/pages/Cart.tsx`, `CartItemRow`, `OrderSummary`, `ColorDot` in `src/components/cart/`,
+`BagIcon`, the action in `src/router/actions/cart.ts`. This completes stage 6. `App.test.tsx`
+expects the empty cart at `/cart`.
+
+- One action with an `intent` field changes an amount or removes a line. Removing a line that is
+  already gone (a double click) does nothing and shows no error.
+- The amount select is controlled by the store and sends on every change.
+- The `py-2` / `py-1.5` conflict is solved by `compact` on `FormSelect` (task 3.2).
+- In headless Chromium the page matched `cart.html` and `cart-empty.html` pixel for pixel at 390,
+  768 and 1280 px in both themes, with the mockup data. Adding, changing by keyboard, removing and
+  reload were checked with the live API (public reads only).
+
+Left for later tasks:
+
+- 7.3: until then **PROCEED TO CHECKOUT** also opens for logged-out users.
+- 8.1: reuse `OrderSummary`.
+- 9.2: after **Remove** focus falls back to the page (the next Tab goes to the next line). Arrow
+  keys on a closed amount select show one toast per step.
 
 ## TypeScript 6
 
