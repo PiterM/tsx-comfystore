@@ -1,5 +1,6 @@
 import { createListenerMiddleware, isAnyOf } from '@reduxjs/toolkit'
 import type { CartItem, User } from '../api/types'
+import { MAX_AMOUNT_PER_LINE } from '../config'
 import { parseCents } from '../utils/formatPrice'
 import { isRecord } from '../utils/isRecord'
 import {
@@ -132,6 +133,15 @@ const loadCart = (owner: string): CartItem[] => {
 }
 
 const saveCart = (owner: string, items: CartItem[]) => writeForOwner(CARTS_KEY, owner, items)
+
+// Czy dołożenie koszyka anonimowego do koszyka użytkownika obetnie którąś ilość
+export const isCartMergeCapped = (user: User, added: readonly CartItem[]) => {
+  const stored = loadCart(ownerOf(user))
+  return added.some((item) => {
+    const amount = stored.find((line) => line.cartID === item.cartID)?.amount ?? 0
+    return amount + item.amount > MAX_AMOUNT_PER_LINE
+  })
+}
 
 const loadState = (): RootState => {
   const session = loadSession()

@@ -10,6 +10,8 @@ import MainLayout from '../layouts/MainLayout'
 import RootLayout from '../layouts/RootLayout'
 import { addToCartAction } from './actions/addToCart'
 import { cartAction } from './actions/cart'
+import { loginAction } from './actions/login'
+import { registerAction } from './actions/register'
 import { createGetContext } from './context'
 import type { AppDependencies } from './context'
 import { homeLoader } from './loaders/home'
@@ -74,8 +76,12 @@ export const routes: RouteObject[] = [
       {
         Component: AuthLayout,
         children: [
-          { path: 'login', lazy: page(() => import('../pages/Login')) },
-          { path: 'register', lazy: page(() => import('../pages/Register')) },
+          { path: 'login', action: loginAction, lazy: page(() => import('../pages/Login')) },
+          {
+            path: 'register',
+            action: registerAction,
+            lazy: page(() => import('../pages/Register')),
+          },
         ],
       },
       // Wylogowanie to tylko akcja (POST); wejście pod ten adres niczego nie zmienia

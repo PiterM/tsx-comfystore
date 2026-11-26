@@ -266,7 +266,9 @@ Checked with public GET requests while writing this spec.
 - `shipping` filters with any value, `off` included, so it is sent only when selected.
 - `GET /orders` without a token returns 403.
 - CORS allows `http://localhost:5173`.
-- Not checked (needs an account): login, register, order creation, order list order.
+- Login and register return `{ jwt, user }`. A rejected request returns 400 with a readable
+  `error.message`, e.g. `Email or Username are already taken`, `Invalid identifier or password`.
+- Not checked (needs a write): order creation, order list order.
 
 ### 6.4 React Query
 

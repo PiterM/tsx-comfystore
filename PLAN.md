@@ -42,7 +42,7 @@ the commit.
 | 5.2  | Grid and list layouts, pagination, empty result | 5.1                | done   |
 | 6.1  | Product detail and add to cart                  | 3.2, 2.3           | done   |
 | 6.2  | Cart page                                       | 6.1                | done   |
-| 7.1  | Registration and login                          | 2.3, 3.2, 1.4      | todo   |
+| 7.1  | Registration and login                          | 2.3, 3.2, 1.4      | done   |
 | 7.2  | Guest user and logout                           | 7.1                | todo   |
 | 7.3  | Route guards and session expiry                 | 7.1, 6.2, 2.2      | todo   |
 | 8.1  | Checkout                                        | 7.3, 6.2           | todo   |
@@ -454,6 +454,8 @@ test environment.
 - **Add to bag** stays on the product page and shows a toast (Q3). It uses `useFetcher`, so it
   adds no history entry, and the product route does not reload after the action.
 - Color swatches have a dashed focus outline, so focus does not look like a second selection.
+- Login and register show the server message only for 400 and for no connection; other failures
+  get a generic text. The forms use `noValidate`, so errors appear under the fields.
 - Pages are loaded on demand (agreed, `SPEC.md` 5.1). `lazy` is written as a function: with the
   object form React Router 8.5.3 deletes loaded keys from the shared `routes` array, so a second
   router (in tests) got routes without components.
@@ -769,6 +771,29 @@ Left for later tasks:
 - 8.1: reuse `OrderSummary`.
 - 9.2: after **Remove** focus falls back to the page (the next Tab goes to the next line). Arrow
   keys on a closed amount select show one toast per step.
+
+## Accounts: registration and login (task 7.1)
+
+`src/pages/Login.tsx`, `Register.tsx`, `src/components/auth/AuthForm.tsx`, the actions in
+`src/router/actions/` (`login`, `register`, `reportAuthError`), `src/utils/` (`authValidation`,
+`forms`, `safeRedirect`) and `isCartMergeCapped` in `src/store/persistence.ts`.
+
+- `redirectTo` is accepted only for in-app paths; the check uses the browser URL parser.
+- A successful login replaces the history entry, so Back does not return to the form.
+- The login toast says when merging the carts capped an amount at 12 (`SPEC.md` 7.2).
+- Focus moves to the first invalid field.
+- In headless Chromium both pages matched the mockups pixel for pixel at 390, 768 and 1280 px in
+  both themes, without the **Guest User** button and with the agreed dark background (Q5). With a
+  focused input a few edge pixels of the button corners differed (antialiasing).
+- One live run, agreed with the user: one test account was registered, then a duplicate
+  registration, a wrong password and a login with an anonymous cart. The account stays in the
+  public database; its credentials are not in the repository.
+
+Left for later tasks:
+
+- 7.2: add **Guest User** as a second submit button; add the logout action. Until then **Logout**
+  shows an error screen.
+- 7.3: `guestOnly` (a logged-in user can still open both pages).
 
 ## TypeScript 6
 
