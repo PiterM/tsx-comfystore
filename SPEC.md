@@ -401,7 +401,8 @@ Storing the JWT in `localStorage` is acceptable because the app runs only locall
   only to logged-in users.** The active item has the mockup indicator.
 - Cart icon with the badge, shown also for 0.
 - Below `lg`: hamburger menu. It closes as soon as one of its links is tapped, without waiting
-  for the next page to load, and after any other navigation.
+  for the next page to load, and after any other navigation. After a tapped link the focus returns
+  to the menu button.
 
 ### 9.2 Home
 
@@ -445,6 +446,8 @@ Static content from the mockup.
 
 - Lines with image, title, company, color, amount select, **Remove**, line total.
 - The image links to the product page with the color of the line selected.
+- After **Remove** the focus moves to **Remove** of the next line (of the previous one after the
+  last line), or to **Browse Products** when the cart becomes empty.
 - Totals card and **PROCEED TO CHECKOUT**. Logged-out users go through `requireAuth`.
 - Empty: "Your Cart Is Empty" with **Browse Products**.
 - The cart works without logging in.
@@ -506,6 +509,8 @@ Static content from the mockup.
 - More: first, current and last, with `...` for gaps (`Prev 1 ... 3 ... 140 Next`).
 - **Prev** on the first page and **Next** on the last do nothing and are marked disabled for
   assistive technology; the look is unchanged.
+- After changing the page the focus moves to the start of the results (the product count or
+  `Total Orders`).
 
 ## 10. Errors and loading
 
@@ -539,13 +544,20 @@ heading, text, button) and support both themes.
 
 Top-right, 2 s, follows the app theme, z-index 500. Searching, resetting filters and paging are
 navigation and show no toast. Switching the theme or the products layout shows no toast either,
-because the change is visible at once (Q4).
+because the change is visible at once (Q4). Repeated amount changes of one cart line keep a single
+notification.
 
 ## 12. Accessibility
 
 Labels bound to inputs, `aria-label` on icon-only buttons (in English), visible focus rings as
 in the mockups, color swatches as keyboard-operable buttons with a pressed state, meaningful
-image `alt` texts, a document title per page (`<Page> · ComfyStore`, product title on detail).
+image `alt` texts, a document title per page (`<Page> · ComfyStore`, product title on detail;
+error views use their heading). The focus is not lost when the focused element is disabled during
+submitting or removed. Decorative separators are hidden from screen readers.
+
+Known limitation: text in the mockup colors `surface` (gray) and `secondary` (gold) is below the 4.5:1
+contrast of WCAG AA on light backgrounds, and gray also on dark ones (measured values in
+`PLAN.md`). Changing these colors needs a decision.
 
 ## 13. Testing (TDD)
 

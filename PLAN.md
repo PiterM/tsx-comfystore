@@ -20,37 +20,37 @@ the commit.
 
 ### Overview
 
-| Task | Name                                            | Depends on         | Status      |
-| ---- | ----------------------------------------------- | ------------------ | ----------- |
-| -    | Boilerplate                                     | -                  | done        |
-| 0.1  | Set up visual verification                      | -                  | done        |
-| 0.2  | Correct the data loading rule in the spec       | -                  | done        |
-| 1.1  | Config, types and pure utilities                | -                  | done        |
-| 1.2  | API client and endpoints                        | 1.1                | done        |
-| 1.3  | Redux store and slices                          | 1.1                | done        |
-| 1.4  | Persistence in localStorage                     | 1.3                | done        |
-| 1.5  | Query layer and test utilities                  | 0.2, 1.2, 1.3      | done        |
-| 2.1  | Router, layouts and providers                   | 1.4, 1.5           | done        |
-| 2.2  | Header, navigation and theme                    | 2.1, 0.1           | done        |
-| 2.3  | Toasts, error pages and loading states          | 2.1, 3.1           | done        |
-| 3.1  | Basic components                                | 2.1, 0.1           | done        |
-| 3.2  | Form controls                                   | 3.1                | done        |
-| 4.1  | Product cards and grid                          | 3.1                | done        |
-| 4.2  | Home page with carousel                         | 4.1, 2.3           | done        |
-| 4.3  | About page                                      | 3.1                | done        |
-| 5.1  | Filters and product loader                      | 3.2, 4.1           | done        |
-| 5.2  | Grid and list layouts, pagination, empty result | 5.1                | done        |
-| 6.1  | Product detail and add to cart                  | 3.2, 2.3           | done        |
-| 6.2  | Cart page                                       | 6.1                | done        |
-| 7.1  | Registration and login                          | 2.3, 3.2, 1.4      | done        |
-| 7.2  | Guest user and logout                           | 7.1                | done        |
-| 7.3  | Route guards and session expiry                 | 7.1, 6.2, 2.2      | done        |
-| 8.1  | Checkout                                        | 7.3, 6.2           | done        |
-| 8.2  | Order history                                   | 8.1                | done        |
-| 8.3  | Code review follow-up                           | 8.2                | done        |
-| 9.1  | Visual and responsive pass                      | 4.2, 4.3, 5.2, 8.2 | done        |
-| 9.2  | Accessibility pass                              | 9.1                | in progress |
-| 9.3  | Acceptance of version 1                         | 9.2                | todo        |
+| Task | Name                                            | Depends on         | Status |
+| ---- | ----------------------------------------------- | ------------------ | ------ |
+| -    | Boilerplate                                     | -                  | done   |
+| 0.1  | Set up visual verification                      | -                  | done   |
+| 0.2  | Correct the data loading rule in the spec       | -                  | done   |
+| 1.1  | Config, types and pure utilities                | -                  | done   |
+| 1.2  | API client and endpoints                        | 1.1                | done   |
+| 1.3  | Redux store and slices                          | 1.1                | done   |
+| 1.4  | Persistence in localStorage                     | 1.3                | done   |
+| 1.5  | Query layer and test utilities                  | 0.2, 1.2, 1.3      | done   |
+| 2.1  | Router, layouts and providers                   | 1.4, 1.5           | done   |
+| 2.2  | Header, navigation and theme                    | 2.1, 0.1           | done   |
+| 2.3  | Toasts, error pages and loading states          | 2.1, 3.1           | done   |
+| 3.1  | Basic components                                | 2.1, 0.1           | done   |
+| 3.2  | Form controls                                   | 3.1                | done   |
+| 4.1  | Product cards and grid                          | 3.1                | done   |
+| 4.2  | Home page with carousel                         | 4.1, 2.3           | done   |
+| 4.3  | About page                                      | 3.1                | done   |
+| 5.1  | Filters and product loader                      | 3.2, 4.1           | done   |
+| 5.2  | Grid and list layouts, pagination, empty result | 5.1                | done   |
+| 6.1  | Product detail and add to cart                  | 3.2, 2.3           | done   |
+| 6.2  | Cart page                                       | 6.1                | done   |
+| 7.1  | Registration and login                          | 2.3, 3.2, 1.4      | done   |
+| 7.2  | Guest user and logout                           | 7.1                | done   |
+| 7.3  | Route guards and session expiry                 | 7.1, 6.2, 2.2      | done   |
+| 8.1  | Checkout                                        | 7.3, 6.2           | done   |
+| 8.2  | Order history                                   | 8.1                | done   |
+| 8.3  | Code review follow-up                           | 8.2                | done   |
+| 9.1  | Visual and responsive pass                      | 4.2, 4.3, 5.2, 8.2 | done   |
+| 9.2  | Accessibility pass                              | 9.1                | done   |
+| 9.3  | Acceptance of version 1                         | 9.2                | todo   |
 
 ### Stage 0: Preparation
 
@@ -944,6 +944,30 @@ on the first load instead of an empty page (`SPEC.md` 10).
   of its grid, so the script aligns it with the grid, as the data comes from the API.
 - Found and fixed: a long company name made the page scroll sideways below 400 px (list rows,
   product detail, cart). No horizontal scrolling is left at any checked width.
+
+## Requested changes before 9.2
+
+- Notifications close after 2 seconds instead of 3 (`SPEC.md` 11).
+- The image of a cart line links to its product with `?color=`; the product page selects that
+  color and ignores one the product does not have (`SPEC.md` 9.5, 9.6).
+
+## Accessibility pass (task 9.2)
+
+- Document titles through `useDocumentTitle` on every page and error view.
+- Focus is kept: after **Remove** in the cart (`useFocusAfterRemoval`), after paging
+  (`useFocusAfterPaging`), after a rejected login or order (`useKeepSubmitterFocus`) and after a
+  link in the mobile menu.
+- Amount changes of one line share a `toastId`; breadcrumb separators are `aria-hidden`.
+- Checked in Chromium with a mocked API: names, `alt` texts, one `h1`, no duplicate ids and a
+  visible focus ring on every Tab stop of 11 pages at 1280 and 390 px, and the focus after each
+  action. Moved focus shows no outline after a mouse click. No screen reader, Firefox or Safari.
+- The final comparison with the mockups showed only the random text smoothing differences of task
+  9.1; every affected state matched in a repeated run. No horizontal scrolling.
+- Contrast (not changed, needs a decision). Light: gray `#8b8680` 3.0-3.6:1, gold `#c9a84c`
+  1.9-2.3:1. Dark: gray 3.1-4.2:1; gold passes. Closest colors reaching 4.5:1: light gray
+  `#6e6a65`, light gold `#7d682f`, dark gray `#a9a5a1`.
+- Not done, not in `SPEC.md`: `Escape` does not close the mobile menu, there is no "skip to
+  content" link, and product cards use `h3` directly under the page `h1`.
 
 ## TypeScript 6
 
