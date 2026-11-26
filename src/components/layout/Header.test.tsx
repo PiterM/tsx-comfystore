@@ -195,6 +195,18 @@ describe('Header mobile menu', () => {
     expect(router.state.location.pathname).toBe('/')
   })
 
+  // Menu znika razem z klikniętym linkiem, więc fokus wraca na przycisk, który je otworzył
+  it('returns the focus to the menu button after following a link', () => {
+    renderWithProviders(<Header />)
+    fireEvent.click(menuButton())
+    const link = within(mobileNav() as HTMLElement).getByRole('link', { name: 'About' })
+    link.focus()
+
+    fireEvent.click(link)
+
+    expect(menuButton()).toHaveFocus()
+  })
+
   it('does not reopen when going back to the page where it was open', async () => {
     const { router } = renderWithProviders(<Header />)
     fireEvent.click(menuButton())

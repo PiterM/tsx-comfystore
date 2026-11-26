@@ -3,7 +3,7 @@ import type { RouteObject } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import emptyMockup from '../../.docs/ui/html_mockup/checkout-empty.html?raw'
 import mockup from '../../.docs/ui/html_mockup/checkout.html?raw'
-import { apiClient } from '../api/client'
+import { ApiError, apiClient } from '../api/client'
 import { routes } from '../router/router'
 import { itemAdded, selectCartItems } from '../store/cartSlice'
 import { setupStore } from '../store/store'
@@ -139,6 +139,28 @@ describe('Checkout page', () => {
     expect(field('Address').value).toBe('1 Test Street')
     expect(items()).toHaveLength(1)
     expect(button()).toBeEnabled()
+  })
+
+  it('gives the focus back to the button after a failed order', async () => {
+    let reject = () => {}
+    apiClient.defaults.adapter = () =>
+      new Promise((_resolve, fail) => {
+        reject = () => fail(new ApiError('Oops', 500))
+      })
+    renderCheckout()
+    await title()
+    fill()
+    button().focus()
+    fireEvent.click(button())
+    // Przeglądarka zdejmuje fokus z wyłączonego przycisku. jsdom nie zrobi tego sam ani nie
+    // pozwoli na to po wyłączeniu, więc robimy to od razu po kliknięciu.
+    button().blur()
+    expect(document.body).toHaveFocus()
+    await waitFor(() => expect(button()).toBeDisabled())
+
+    await act(async () => reject())
+
+    await waitFor(() => expect(button()).toHaveFocus())
   })
 
   it('sends one order however often the button is pressed', async () => {

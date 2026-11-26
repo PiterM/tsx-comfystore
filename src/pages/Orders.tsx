@@ -26,7 +26,10 @@ const Orders = () => {
     <>
       <PageContainer className="pt-8">
         <SectionTitle title="Your Orders" />
-        <p className="py-6 font-sans text-surface">Total Orders: {total}</p>
+        {/* "data-page-start": tu trafia fokus po zmianie strony */}
+        <p data-page-start tabIndex={-1} className="py-6 font-sans text-surface">
+          Total Orders: {total}
+        </p>
       </PageContainer>
       <OrdersTable orders={data} />
       <OrderCards orders={data} />

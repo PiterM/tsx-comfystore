@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { getPagination } from '../../utils/pagination'
 import PageContainer from './PageContainer'
+import { useFocusAfterPaging } from './useFocusAfterPaging'
 
 // Klasy z makiet
 const LINK = 'px-3 py-1.5 rounded-lg text-sm font-sans'
@@ -19,6 +20,7 @@ type PaginationProps = {
 // Numer strony trafia do adresu obok pozostałych parametrów, więc filtry zostają
 const Pagination = ({ page, pageCount }: PaginationProps) => {
   const [params] = useSearchParams()
+  const rememberClick = useFocusAfterPaging()
   const pagination = getPagination(page, pageCount)
   if (!pagination) return null
 
@@ -36,7 +38,7 @@ const Pagination = ({ page, pageCount }: PaginationProps) => {
       to={toPage(target ?? currentPage)}
       className={STEP}
       aria-disabled={target === null || undefined}
-      onClick={target === null ? stay : undefined}
+      onClick={target === null ? stay : rememberClick}
     >
       {label}
     </Link>
@@ -58,6 +60,7 @@ const Pagination = ({ page, pageCount }: PaginationProps) => {
                 to={toPage(item)}
                 className={item === currentPage ? CURRENT : OTHER}
                 aria-current={item === currentPage ? 'page' : undefined}
+                onClick={rememberClick}
               >
                 {item}
               </Link>

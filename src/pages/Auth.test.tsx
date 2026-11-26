@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import loginMockup from '../../.docs/ui/html_mockup/login.html?raw'
 import registerMockup from '../../.docs/ui/html_mockup/register.html?raw'
-import { apiClient } from '../api/client'
+import { ApiError, apiClient } from '../api/client'
 import { GUEST_ACCOUNT } from '../config'
 import { installFakeAdapter } from '../test/fakeAdapter'
 import { productsResponse } from '../test/fixtures/products'
@@ -118,6 +118,27 @@ describe('Login page', () => {
     expect(field('Email').value).toBe('j@example.com')
     expect(field('Password').value).toBe('secret-1')
     expect(button('Login')).toBeEnabled()
+  })
+
+  // Przeglądarka zdejmuje fokus z przycisku wyłączonego na czas wysyłania
+  it('gives the focus back to the button after a rejected login', async () => {
+    let reject = () => {}
+    apiClient.defaults.adapter = () =>
+      new Promise((_resolve, fail) => {
+        reject = () => fail(new ApiError('Invalid identifier or password', 400))
+      })
+    await renderAt('/login')
+    fill()
+    button('Login').focus()
+    fireEvent.click(button('Login'))
+    // jsdom nie zdejmie fokusu z już wyłączonego przycisku, więc robimy to od razu po kliknięciu
+    button('Login').blur()
+    expect(document.body).toHaveFocus()
+    await waitFor(() => expect(button('Login')).toBeDisabled())
+
+    await act(async () => reject())
+
+    await waitFor(() => expect(button('Login')).toHaveFocus())
   })
 
   it('disables the button while the request is running', async () => {

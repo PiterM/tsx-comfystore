@@ -7,6 +7,7 @@ import EmptyBag from '../components/ui/EmptyBag'
 import PageContainer from '../components/ui/PageContainer'
 import SectionTitle from '../components/ui/SectionTitle'
 import { useFocusFirstError } from '../components/ui/useFocusFirstError'
+import { useKeepSubmitterFocus } from '../components/ui/useKeepSubmitterFocus'
 import type { checkoutAction } from '../router/actions/checkout'
 import { selectCartItems } from '../store/cartSlice'
 import { useAppSelector } from '../store/hooks'
@@ -18,6 +19,7 @@ const Checkout = () => {
   const result = useActionData<typeof checkoutAction>()
   const form = useFocusFirstError(result)
   const isSubmitting = useNavigation().formData !== undefined
+  const rememberSubmitter = useKeepSubmitterFocus(isSubmitting)
 
   if (isEmpty) {
     // Koszyk czyści się chwilę przed przejściem do zamówień; "pusty koszyk" nie może mignąć
@@ -41,7 +43,13 @@ const Checkout = () => {
           <h2 className="mb-4 font-display text-xl font-semibold text-tertiary dark:text-primary">
             Shipping Information
           </h2>
-          <Form method="post" noValidate ref={form} className="space-y-4 lg:max-w-lg">
+          <Form
+            method="post"
+            noValidate
+            ref={form}
+            onSubmit={rememberSubmitter}
+            className="space-y-4 lg:max-w-lg"
+          >
             <FormInput
               label="First Name"
               name="name"

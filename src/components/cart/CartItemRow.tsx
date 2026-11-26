@@ -15,9 +15,10 @@ type CartItemRowProps = {
   item: CartItem
   // Pozycja na liście, od niej zależy opóźnienie animacji
   index: number
+  onRemove: () => void
 }
 
-const CartItemRow = ({ item, index }: CartItemRowProps) => {
+const CartItemRow = ({ item, index, onRemove }: CartItemRowProps) => {
   const { cartID, productID, title, company, image, productColor, amount } = item
   const fetcher = useFetcher()
 
@@ -66,7 +67,7 @@ const CartItemRow = ({ item, index }: CartItemRowProps) => {
             </option>
           ))}
         </FormSelect>
-        <fetcher.Form method="post">
+        <fetcher.Form method="post" onSubmit={onRemove}>
           <input type="hidden" name="cartID" value={cartID} />
           <Button
             type="submit"

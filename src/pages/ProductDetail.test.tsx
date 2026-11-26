@@ -88,6 +88,8 @@ describe('Product detail page', () => {
 
     expect(breadcrumb.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/')
     expect(breadcrumb.getByRole('link', { name: 'Products' })).toHaveAttribute('href', '/products')
+    // Ukośniki to ozdoba; czytnik ekranu nie powinien ich czytać
+    expect(breadcrumb.getByText('/')).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('offers 1 to 10 pieces', async () => {

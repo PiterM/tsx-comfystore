@@ -21,7 +21,8 @@ export const cartAction = async ({ context, request }: ActionFunctionArgs) => {
     toast.success('Item removed from your cart')
   } else if (line && intent === 'update-amount' && isValidAmount(amount, MAX_AMOUNT_PER_LINE)) {
     store.dispatch(amountChanged({ cartID: line.cartID, amount }))
-    toast.success('Amount updated')
+    // Strzałki na liście zmieniają ilość co naciśnięcie; "toastId" nie mnoży powiadomień
+    toast.success('Amount updated', { toastId: `amount-${line.cartID}` })
   } else {
     toast.error('Could not update your cart')
   }

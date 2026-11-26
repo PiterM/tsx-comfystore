@@ -257,6 +257,23 @@ describe('Products pages', () => {
     expect(pagination()).not.toBeInTheDocument()
   })
 
+  // Widok wraca na górę, więc fokus nie może zostać na linku pod listą
+  it('moves the focus to the start of the results after changing the page', async () => {
+    replyWithPages(3, 21)
+    const router = await renderProducts()
+    expect(document.body).toHaveFocus()
+
+    inPagination('2').focus()
+    fireEvent.click(inPagination('2'))
+
+    await waitFor(() => expect(screen.getByText('21 products')).toHaveFocus())
+
+    // Cofnięcie nie jest przejściem przez paginację
+    act(() => screen.getByText('21 products').blur())
+    await act(() => router.navigate(-1))
+    expect(document.body).toHaveFocus()
+  })
+
   it('moves between pages and keeps the filters', async () => {
     replyWithPages(3, 21)
     const router = await renderProducts('/products?category=Chairs')

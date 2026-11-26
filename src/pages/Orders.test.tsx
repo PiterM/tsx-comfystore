@@ -102,6 +102,16 @@ describe('Orders page', () => {
     )
   })
 
+  it('moves the focus to the start of the list after changing the page', async () => {
+    api.replyWith({ status: 200, data: ordersPageOf(10, { pageCount: 3, total: 24 }) })
+    renderOrders()
+    await title()
+
+    fireEvent.click(within(pagination() as HTMLElement).getByRole('link', { name: 'Next' }))
+
+    await waitFor(() => expect(screen.getByText('Total Orders: 24')).toHaveFocus())
+  })
+
   it('offers the products when there are no orders', async () => {
     api.replyWith({ status: 200, data: ordersPageOf(0, { pageCount: 0 }) })
     renderOrders()

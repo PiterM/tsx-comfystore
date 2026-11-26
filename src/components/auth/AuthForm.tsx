@@ -3,6 +3,7 @@ import { Form, useNavigation } from 'react-router'
 import Button from '../ui/Button'
 import ButtonLink from '../ui/ButtonLink'
 import { useFocusFirstError } from '../ui/useFocusFirstError'
+import { useKeepSubmitterFocus } from '../ui/useKeepSubmitterFocus'
 import { useDocumentTitle } from '../ui/useDocumentTitle'
 
 type AuthFormProps = {
@@ -22,6 +23,7 @@ const AuthForm = ({ title, children, result, footer, withGuest = false }: AuthFo
   const form = useFocusFirstError(result)
   const navigation = useNavigation()
   const isSubmitting = navigation.formData !== undefined
+  const rememberSubmitter = useKeepSubmitterFocus(isSubmitting)
 
   return (
     <>
@@ -29,7 +31,7 @@ const AuthForm = ({ title, children, result, footer, withGuest = false }: AuthFo
         {title}
       </h1>
       {/* "noValidate": błędy pokazujemy pod polami, a nie w dymkach przeglądarki */}
-      <Form method="post" noValidate ref={form}>
+      <Form method="post" noValidate ref={form} onSubmit={rememberSubmitter}>
         {children}
         <Button type="submit" className="w-full" disabled={isSubmitting}>
           {title}

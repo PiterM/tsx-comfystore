@@ -30,7 +30,9 @@ const ProductDetail = () => {
           <Link to="/" className={CRUMB}>
             Home
           </Link>{' '}
-          <span className="text-surface/50">/</span>{' '}
+          <span aria-hidden="true" className="text-surface/50">
+            /
+          </span>{' '}
           <Link to="/products" className={CRUMB}>
             Products
           </Link>

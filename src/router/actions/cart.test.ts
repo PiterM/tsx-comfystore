@@ -49,7 +49,10 @@ describe('cart action', () => {
     await send({ intent: 'update-amount', cartID: ID, amount: '12' })
 
     expect(items()).toMatchObject([{ amount: 12 }])
-    expect(toast.success).toHaveBeenCalledExactlyOnceWith('Amount updated')
+    // Stały "toastId" na pozycję: kolejne zmiany nie mnożą powiadomień
+    expect(toast.success).toHaveBeenCalledExactlyOnceWith('Amount updated', {
+      toastId: `amount-${ID}`,
+    })
   })
 
   it('removes a line', async () => {

@@ -31,7 +31,10 @@ const Products = () => {
       <ProductFilters filters={filters} companies={meta.companies} categories={meta.categories} />
 
       <PageContainer className="flex items-center justify-between pt-6">
-        <p className="font-sans text-surface">{formatProductCount(meta.pagination.total)}</p>
+        {/* "data-page-start": tu trafia fokus po zmianie strony */}
+        <p data-page-start tabIndex={-1} className="font-sans text-surface">
+          {formatProductCount(meta.pagination.total)}
+        </p>
         <LayoutToggle />
       </PageContainer>
       <PageContainer className="mt-3 border-b border-surface/20" />

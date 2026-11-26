@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import emptyMockup from '../../.docs/ui/html_mockup/cart-empty.html?raw'
 import mockup from '../../.docs/ui/html_mockup/cart.html?raw'
@@ -101,6 +101,46 @@ describe('Cart page', () => {
     expect(items()).toMatchObject([{ amount: 1 }, { amount: 2 }])
     expect(await screen.findByText('Amount updated')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/cart')
+  })
+
+  // Strzałki na zamkniętej liście zmieniają ilość przy każdym naciśnięciu
+  it('shows one notification however often the amount changes', async () => {
+    renderCart()
+    await title()
+
+    fireEvent.change(amount('Console Table'), { target: { value: '8' } })
+    await screen.findByText('Amount updated')
+    fireEvent.change(amount('Console Table'), { target: { value: '7' } })
+
+    await badge('Cart, 9 items')
+    expect(screen.getAllByText('Amount updated')).toHaveLength(1)
+  })
+
+  // Usunięty przycisk zabrałby fokus na początek strony
+  it.each([
+    ['to the next line', 'Console Table', 'Bar Stool Set'],
+    ['to the previous line when the last one goes', 'Bar Stool Set', 'Console Table'],
+  ])('after a removal moves the focus %s', async (_where, removed, next) => {
+    renderCart()
+    await title()
+    const button = row(removed).getByRole('button', { name: 'Remove' })
+    button.focus()
+
+    fireEvent.click(button)
+
+    await waitFor(() => expect(row(next).getByRole('button', { name: 'Remove' })).toHaveFocus())
+  })
+
+  it('moves the focus to "Browse Products" after the only line is removed', async () => {
+    renderCart([table])
+    await title()
+    const button = screen.getByRole('button', { name: 'Remove' })
+    button.focus()
+
+    fireEvent.click(button)
+
+    await emptyTitle()
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Browse Products' })).toHaveFocus())
   })
 
   it('removes lines until the cart is empty', async () => {

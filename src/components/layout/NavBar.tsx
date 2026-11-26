@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import MenuIcon from '../icons/MenuIcon'
 import CartBadge from './CartBadge'
@@ -27,6 +27,13 @@ const NavBar = () => {
 
   const setOpen = (isOpen: boolean) => setMenu({ isOpen, locationKey: key })
 
+  const menuButton = useRef<HTMLButtonElement>(null)
+  // Menu znika razem z klikniętym linkiem, więc fokus wraca na przycisk, który je otworzył
+  const closeAfterLink = () => {
+    setOpen(false)
+    menuButton.current?.focus()
+  }
+
   return (
     <div className="border-b border-surface/20 bg-primary dark:border-surface/10 dark:bg-accent">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -51,6 +58,7 @@ const NavBar = () => {
             <ThemeToggle />
             <CartBadge />
             <button
+              ref={menuButton}
               type="button"
               aria-label="Menu"
               aria-expanded={menu.isOpen}
@@ -63,7 +71,7 @@ const NavBar = () => {
           </div>
         </div>
       </div>
-      {menu.isOpen && <MobileMenu id={MOBILE_MENU_ID} onNavigate={() => setOpen(false)} />}
+      {menu.isOpen && <MobileMenu id={MOBILE_MENU_ID} onNavigate={closeAfterLink} />}
     </div>
   )
 }
