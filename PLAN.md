@@ -48,7 +48,7 @@ the commit.
 | 8.1  | Checkout                                        | 7.3, 6.2           | done   |
 | 8.2  | Order history                                   | 8.1                | done   |
 | 8.3  | Code review follow-up                           | 8.2                | done   |
-| 9.1  | Visual and responsive pass                      | 4.2, 4.3, 5.2, 8.2 | todo   |
+| 9.1  | Visual and responsive pass                      | 4.2, 4.3, 5.2, 8.2 | done   |
 | 9.2  | Accessibility pass                              | 9.1                | todo   |
 | 9.3  | Acceptance of version 1                         | 9.2                | todo   |
 
@@ -926,6 +926,24 @@ Points 2-9, also without behaviour changes:
   API (10 states, both themes, 390, 640 and 1280 px, Chromium).
 
 Points 12, 14, 15 and 16 are not done.
+
+## Visual and responsive pass (task 9.1, review points 12 and 14)
+
+`scripts/screenshots.mjs` and `scripts/mockup-states.mjs` replace the temporary scripts used
+before, so the comparisons can be repeated from the repository (`SPEC.md` 3.5).
+`src/components/layout/AuthSkeleton.tsx` and the router: `/login` and `/register` show a skeleton
+on the first load instead of an empty page (`SPEC.md` 10).
+
+- All 19 mockups and the open mobile menu were compared in both themes at 390, 768 and 1280 px (the
+  menu without 1280), full page, in headless Chromium. Firefox and Safari were not checked.
+- Accepted differences: the dark background of login and register in the dark theme, and the
+  wrapping orders table at 768 px. Everything else matched pixel for pixel.
+- Some runs reported small differences in text smoothing, each time in another state. The user
+  accepts them; the cause was not found.
+- One mockup inconsistency: the carousel of `index.html` shows other products than the first five
+  of its grid, so the script aligns it with the grid, as the data comes from the API.
+- Found and fixed: a long company name made the page scroll sideways below 400 px (list rows,
+  product detail, cart). No horizontal scrolling is left at any checked width.
 
 ## TypeScript 6
 

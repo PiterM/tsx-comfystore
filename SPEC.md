@@ -103,18 +103,28 @@ npm install --prefix ~/.cache/comfystore-screenshots playwright@1.65.1
 ~/.cache/comfystore-screenshots/node_modules/.bin/playwright install chromium-headless-shell
 ```
 
-Each comparison, with `npm run dev` running:
+With the app running (`npm run dev` or `npm run preview`):
 
 ```bash
-node scripts/screenshots.mjs index.html=/ cart.html=/cart
+node scripts/screenshots.mjs                # every state
+node scripts/screenshots.mjs cart orders    # chosen states
+node scripts/screenshots.mjs --overflow     # horizontal scrolling
 ```
 
-- Each argument is `<mockup file>=<app route>`; the default is `index.html=/`.
+- The states are listed in `scripts/mockup-states.mjs`: every mockup of section 3.2 and the open
+  mobile menu.
+- The script reads the data from the mockup and answers the API with it, with the session, cart
+  and layout that the mockup shows. Nothing is sent to the real API.
+- Whole pages are compared pixel by pixel. A difference listed there as accepted is reported as
+  such; any other one fails the run and saves both images.
+- Chromium sometimes smooths the same text slightly differently. Such small differences are
+  acceptable; running the state again shows whether a difference is stable.
+- `--overflow` looks for horizontal scrolling every 8 px from 320 to 1440 px, with the mockup data
+  and with very long words.
 - Images go to `comfystore-screenshots/` in the system temporary directory (`OUT_DIR`).
-  `BASE_URL` and `PLAYWRIGHT_DIR` override the app address and the Playwright location.
-- Compare layout, spacing, typography and colors. Mockup photos and data are placeholders.
+  `BASE_URL` (default `http://localhost:5173`) and `PLAYWRIGHT_DIR` override the app address and
+  the Playwright location.
 - Mockups need internet access (Tailwind CDN, fonts, images).
-- States that need a session or cart items are prepared and checked by hand.
 
 ### 3.6 Departures from the mockups
 
@@ -126,6 +136,7 @@ Visible differences that are intended. Everything else should match.
 | orders table             | text wraps and cells are narrower below `md` (section 9.8)          |
 | order cards, cart lines  | a very long word wraps instead of leaving its box                   |
 | product titles           | the same, on cards, list rows and the detail page                   |
+| company names            | the same, on list rows, the detail page and cart lines              |
 | header                   | a very long username is cut off with an ellipsis                    |
 | color swatches, carousel | own keyboard focus outline: dashed on swatches, inset on the slides |
 
