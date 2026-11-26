@@ -39,7 +39,7 @@ the commit.
 | 4.2  | Home page with carousel                         | 4.1, 2.3           | done   |
 | 4.3  | About page                                      | 3.1                | done   |
 | 5.1  | Filters and product loader                      | 3.2, 4.1           | done   |
-| 5.2  | Grid and list layouts, pagination, empty result | 5.1                | todo   |
+| 5.2  | Grid and list layouts, pagination, empty result | 5.1                | done   |
 | 6.1  | Product detail and add to cart                  | 3.2, 2.3           | todo   |
 | 6.2  | Cart page                                       | 6.1                | todo   |
 | 7.1  | Registration and login                          | 2.3, 3.2, 1.4      | todo   |
@@ -450,6 +450,7 @@ test environment.
 - The filter fields are uncontrolled and recreated on every navigation (`key={location.key}`), so
   they always show the address. Focus returns to the field a search was sent from.
 - The products page has a visually hidden `h1` "Products"; the mockup has no heading.
+- Disabled **Prev** and **Next** stay links with `aria-disabled`, so keyboard focus is not lost.
 - Pages are loaded on demand (agreed, `SPEC.md` 5.1). `lazy` is written as a function: with the
   object form React Router 8.5.3 deletes loaded keys from the shared `routes` array, so a second
   router (in tests) got routes without components.
@@ -704,6 +705,26 @@ Left for later tasks:
 - 5.2: put the layout toggle at the right of the count row; replace the empty grid with the
   "No products found" state; only the first 10 products are reachable until pagination. A `page`
   above `pageCount` returns no products.
+
+## Products: layouts, pagination, empty result (task 5.2)
+
+`ProductListItem`, `ProductList`, `LayoutToggle` in `src/components/products/`,
+`src/components/ui/Pagination.tsx`, `GridIcon`, `SearchIcon`, the products page and loader. This
+completes stage 5.
+
+- The layout toggle uses buttons with `aria-pressed` instead of the mockup links, because the
+  layout is stored, not part of the address. The list icon is `MenuIcon`, the same lines.
+- A `page` above `pageCount` loads page 1.
+- Added to the mockup list row: `min-w-0` and `wrap-break-word`, for very long titles.
+- In headless Chromium the whole page content matched all six `products*.html` mockups pixel for
+  pixel at 390, 768 and 1280 px in both themes, with the mockup data; hovering a page number and
+  the toggle matched at 1280 px. Pagination, filters, layout after reload and an invalid page were
+  checked with the live API (public reads only).
+
+Left for later tasks:
+
+- 8.2: reuse `Pagination` with `meta.pagination`, and handle a page above the count there too.
+- 9.2: after changing the page the view scrolls to the top while focus stays on the link below.
 
 ## TypeScript 6
 

@@ -53,6 +53,12 @@ describe('products loader', () => {
 
   it('sends the filters of the address, with the price in cents', async () => {
     const load = setup()
+    // Strona 2 musi istnieć, inaczej loader wróci na pierwszą
+    const pagination = { page: 2, pageSize: 10, pageCount: 3, total: 21 }
+    api.replyWith({
+      status: 200,
+      data: { ...productsResponse, meta: { ...productsResponse.meta, pagination } },
+    })
     const query =
       '?search=sofa&company=Artifex&category=Sofas&order=high&price=50000&shipping=on&page=2'
 
@@ -90,6 +96,32 @@ describe('products loader', () => {
 
     await load('?category=sofas')
     expect(sent()).toMatchObject({ category: 'all' })
+  })
+
+  it('goes back to the first page when the address asks for one that does not exist', async () => {
+    const load = setup()
+    const pagination = { page: 99, pageSize: 10, pageCount: 3, total: 21 }
+    api.replyWith({
+      status: 200,
+      data: { data: [], meta: { ...productsResponse.meta, pagination } },
+    })
+
+    const result = await load('?page=99')
+
+    expect(api.requests.map((request) => request.params.page)).toEqual([99, 1])
+    expect(result.filters.page).toBe(1)
+  })
+
+  it('does not ask again when nothing matches at all', async () => {
+    const pagination = { page: 2, pageSize: 10, pageCount: 0, total: 0 }
+    api.replyWith({
+      status: 200,
+      data: { data: [], meta: { ...productsResponse.meta, pagination } },
+    })
+
+    await setup()('?page=2')
+
+    expect(api.requests).toHaveLength(1)
   })
 
   it('answers from the cache the second time', async () => {

@@ -1,14 +1,16 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import emptyMockup from '../../.docs/ui/html_mockup/products-empty.html?raw'
 import mockup from '../../.docs/ui/html_mockup/products-filtered-chairs.html?raw'
 import App from '../App'
 import { createGetContext } from '../router/context'
 import { routes } from '../router/router'
+import { setupPersistentStore } from '../store/persistence'
 import { setupStore } from '../store/store'
 import { installFakeAdapter } from '../test/fakeAdapter'
 import { productsResponse } from '../test/fixtures/products'
-import { classes, find } from '../test/mockup'
+import { classes, find, shape } from '../test/mockup'
 import { createTestQueryClient } from '../test/renderWithProviders'
 
 let api: ReturnType<typeof installFakeAdapter>
@@ -22,10 +24,20 @@ beforeEach(() => {
 afterEach(() => {
   api.restore()
   vi.restoreAllMocks()
+  localStorage.clear()
 })
 
-const renderProducts = async (path = '/products') => {
-  const dependencies = { store: setupStore(), queryClient: createTestQueryClient() }
+const replyWithPages = (pageCount: number, total: number, data = productsResponse.data) =>
+  api.replyWith({
+    status: 200,
+    data: {
+      data,
+      meta: { ...productsResponse.meta, pagination: { page: 1, pageSize: 10, pageCount, total } },
+    },
+  })
+
+const renderProducts = async (path = '/products', store = setupStore()) => {
+  const dependencies = { store, queryClient: createTestQueryClient() }
   const router = createMemoryRouter(routes, {
     initialEntries: [path],
     getContext: createGetContext(dependencies),
@@ -208,6 +220,86 @@ describe('Products page', () => {
     await renderProducts('/products?company=Nope')
 
     expect(field('Select Company').value).toBe('all')
+  })
+})
+
+const layoutButton = (name: string) => screen.getByRole('button', { name })
+// W widoku listy pod tytułem jest nazwa firmy
+const isList = () => screen.queryByText('Modenza', { selector: 'p' }) !== null
+
+describe('Products layout', () => {
+  it('shows a grid at first and a list after switching', async () => {
+    await renderProducts()
+    expect(isList()).toBe(false)
+
+    fireEvent.click(layoutButton('List view'))
+
+    expect(isList()).toBe(true)
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(2)
+    expect(api.requests).toHaveLength(1)
+  })
+
+  it('remembers the layout after a reload', async () => {
+    await renderProducts('/products', setupPersistentStore())
+    fireEvent.click(layoutButton('List view'))
+    cleanup()
+
+    await renderProducts('/products', setupPersistentStore())
+
+    expect(isList()).toBe(true)
+    expect(layoutButton('List view')).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
+describe('Products pages', () => {
+  const pagination = () => screen.queryByRole('navigation', { name: 'Pagination' })
+  const inPagination = (name: string) =>
+    within(pagination() as HTMLElement).getByRole('link', { name })
+
+  it('has no pagination for a single page', async () => {
+    await renderProducts()
+
+    expect(pagination()).not.toBeInTheDocument()
+  })
+
+  it('moves between pages and keeps the filters', async () => {
+    replyWithPages(3, 21)
+    const router = await renderProducts('/products?category=Chairs')
+
+    fireEvent.click(inPagination('2'))
+
+    await waitFor(() => expect(api.requests).toHaveLength(2))
+    expect(api.lastRequest().params).toMatchObject({ category: 'Chairs', page: 2 })
+    await waitFor(() =>
+      expect(params(router.state.location.search)).toEqual({ category: 'Chairs', page: '2' })
+    )
+    expect(field('Select Category').value).toBe('Chairs')
+  })
+})
+
+describe('Products without results', () => {
+  beforeEach(() => replyWithPages(0, 0, []))
+
+  it('says that nothing was found and offers to reset the filters', async () => {
+    const router = await renderProducts('/products?search=zzz')
+
+    expect(screen.getByText('0 product')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'No products found' })).toBeVisible()
+    expect(
+      screen.getByText('Sorry, no products matched your search. Try adjusting your filters.')
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Reset filters' }))
+
+    await waitFor(() => expect(router.state.location.search).toBe(''))
+  })
+
+  it('looks like the mockup', async () => {
+    await renderProducts('/products?search=zzz')
+    const empty = screen.getByRole('main').lastElementChild as Element
+
+    expect(shape(empty)).toEqual(shape(find(emptyMockup, 'main > div:last-child')))
   })
 })
 
