@@ -155,9 +155,12 @@ describe('Products page', () => {
   // Enter w polu wysyła formularz; jsdom tego nie robi sam, więc test wysyła go wprost
   const submitFrom = async (label: string, router: Awaited<ReturnType<typeof renderProducts>>) => {
     const previous = router.state.location.key
-    act(() => field(label).focus())
-    fireEvent.submit(field(label).closest('form') as HTMLFormElement)
+    const before = field(label)
+    act(() => before.focus())
+    fireEvent.submit(before.closest('form') as HTMLFormElement)
     await waitFor(() => expect(router.state.location.key).not.toBe(previous))
+    // Router zmienia stan, zanim React narysuje nowe pola; stare nadal mogłoby mieć fokus
+    await waitFor(() => expect(field(label)).not.toBe(before))
   }
 
   it('keeps the focus in the field the search was sent from', async () => {
@@ -166,11 +169,11 @@ describe('Products page', () => {
 
     await submitFrom('Search Product', router)
 
-    expect(field('Search Product')).toHaveFocus()
+    await waitFor(() => expect(field('Search Product')).toHaveFocus())
     expect(field('Search Product').selectionStart).toBe(4)
 
     await submitFrom('Sort By', router)
-    expect(field('Sort By')).toHaveFocus()
+    await waitFor(() => expect(field('Sort By')).toHaveFocus())
   })
 
   it('does not move the focus into the form on other navigation', async () => {
