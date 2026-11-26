@@ -132,4 +132,18 @@ describe('toasts', () => {
     expect(container).toHaveClass('Toastify__toast-container--top-right')
     expect(container).toHaveStyle({ zIndex: '500' })
   })
+
+  // react-toastify zamyka powiadomienie z końcem animacji paska, więc to jej czas jest czasem życia
+  it('keeps a notification for 2 seconds', async () => {
+    renderApp('/')
+    await heading(HOME)
+
+    act(() => {
+      toast.success('Saved')
+    })
+
+    const message = await screen.findByRole('alert')
+    const bar = message.closest('.Toastify__toast')?.querySelector('.Toastify__progress-bar')
+    expect(bar).toHaveStyle({ animationDuration: '2000ms' })
+  })
 })

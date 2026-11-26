@@ -20,37 +20,37 @@ the commit.
 
 ### Overview
 
-| Task | Name                                            | Depends on         | Status |
-| ---- | ----------------------------------------------- | ------------------ | ------ |
-| -    | Boilerplate                                     | -                  | done   |
-| 0.1  | Set up visual verification                      | -                  | done   |
-| 0.2  | Correct the data loading rule in the spec       | -                  | done   |
-| 1.1  | Config, types and pure utilities                | -                  | done   |
-| 1.2  | API client and endpoints                        | 1.1                | done   |
-| 1.3  | Redux store and slices                          | 1.1                | done   |
-| 1.4  | Persistence in localStorage                     | 1.3                | done   |
-| 1.5  | Query layer and test utilities                  | 0.2, 1.2, 1.3      | done   |
-| 2.1  | Router, layouts and providers                   | 1.4, 1.5           | done   |
-| 2.2  | Header, navigation and theme                    | 2.1, 0.1           | done   |
-| 2.3  | Toasts, error pages and loading states          | 2.1, 3.1           | done   |
-| 3.1  | Basic components                                | 2.1, 0.1           | done   |
-| 3.2  | Form controls                                   | 3.1                | done   |
-| 4.1  | Product cards and grid                          | 3.1                | done   |
-| 4.2  | Home page with carousel                         | 4.1, 2.3           | done   |
-| 4.3  | About page                                      | 3.1                | done   |
-| 5.1  | Filters and product loader                      | 3.2, 4.1           | done   |
-| 5.2  | Grid and list layouts, pagination, empty result | 5.1                | done   |
-| 6.1  | Product detail and add to cart                  | 3.2, 2.3           | done   |
-| 6.2  | Cart page                                       | 6.1                | done   |
-| 7.1  | Registration and login                          | 2.3, 3.2, 1.4      | done   |
-| 7.2  | Guest user and logout                           | 7.1                | done   |
-| 7.3  | Route guards and session expiry                 | 7.1, 6.2, 2.2      | done   |
-| 8.1  | Checkout                                        | 7.3, 6.2           | done   |
-| 8.2  | Order history                                   | 8.1                | done   |
-| 8.3  | Code review follow-up                           | 8.2                | done   |
-| 9.1  | Visual and responsive pass                      | 4.2, 4.3, 5.2, 8.2 | done   |
-| 9.2  | Accessibility pass                              | 9.1                | todo   |
-| 9.3  | Acceptance of version 1                         | 9.2                | todo   |
+| Task | Name                                            | Depends on         | Status      |
+| ---- | ----------------------------------------------- | ------------------ | ----------- |
+| -    | Boilerplate                                     | -                  | done        |
+| 0.1  | Set up visual verification                      | -                  | done        |
+| 0.2  | Correct the data loading rule in the spec       | -                  | done        |
+| 1.1  | Config, types and pure utilities                | -                  | done        |
+| 1.2  | API client and endpoints                        | 1.1                | done        |
+| 1.3  | Redux store and slices                          | 1.1                | done        |
+| 1.4  | Persistence in localStorage                     | 1.3                | done        |
+| 1.5  | Query layer and test utilities                  | 0.2, 1.2, 1.3      | done        |
+| 2.1  | Router, layouts and providers                   | 1.4, 1.5           | done        |
+| 2.2  | Header, navigation and theme                    | 2.1, 0.1           | done        |
+| 2.3  | Toasts, error pages and loading states          | 2.1, 3.1           | done        |
+| 3.1  | Basic components                                | 2.1, 0.1           | done        |
+| 3.2  | Form controls                                   | 3.1                | done        |
+| 4.1  | Product cards and grid                          | 3.1                | done        |
+| 4.2  | Home page with carousel                         | 4.1, 2.3           | done        |
+| 4.3  | About page                                      | 3.1                | done        |
+| 5.1  | Filters and product loader                      | 3.2, 4.1           | done        |
+| 5.2  | Grid and list layouts, pagination, empty result | 5.1                | done        |
+| 6.1  | Product detail and add to cart                  | 3.2, 2.3           | done        |
+| 6.2  | Cart page                                       | 6.1                | done        |
+| 7.1  | Registration and login                          | 2.3, 3.2, 1.4      | done        |
+| 7.2  | Guest user and logout                           | 7.1                | done        |
+| 7.3  | Route guards and session expiry                 | 7.1, 6.2, 2.2      | done        |
+| 8.1  | Checkout                                        | 7.3, 6.2           | done        |
+| 8.2  | Order history                                   | 8.1                | done        |
+| 8.3  | Code review follow-up                           | 8.2                | done        |
+| 9.1  | Visual and responsive pass                      | 4.2, 4.3, 5.2, 8.2 | done        |
+| 9.2  | Accessibility pass                              | 9.1                | in progress |
+| 9.3  | Acceptance of version 1                         | 9.2                | todo        |
 
 ### Stage 0: Preparation
 

@@ -17,7 +17,7 @@ const AppToasts = () => {
   }, [])
 
   return (
-    <ToastContainer position="top-right" autoClose={3000} theme={theme} style={{ zIndex: 500 }} />
+    <ToastContainer position="top-right" autoClose={2000} theme={theme} style={{ zIndex: 500 }} />
   )
 }
 

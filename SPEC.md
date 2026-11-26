@@ -535,7 +535,7 @@ heading, text, button) and support both themes.
 | Redirect from a protected route | info                          |
 | Failed action, session expired  | error                         |
 
-Top-right, 3 s, follows the app theme, z-index 500. Searching, resetting filters and paging are
+Top-right, 2 s, follows the app theme, z-index 500. Searching, resetting filters and paging are
 navigation and show no toast. Switching the theme or the products layout shows no toast either,
 because the change is visible at once (Q4).
 
