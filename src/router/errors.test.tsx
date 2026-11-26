@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/client'
 import App from '../App'
 import { setupStore } from '../store/store'
+import { installFakeAdapter } from '../test/fakeAdapter'
+import { productsResponse } from '../test/fixtures/products'
 import { createTestQueryClient } from '../test/renderWithProviders'
 import { createGetContext } from './context'
 import { routes } from './router'
@@ -51,13 +53,21 @@ const heading = (name: string) => screen.findByRole('heading', { level: 1, name 
 const inMain = () => within(screen.getByRole('main'))
 const progressBar = () => screen.queryByRole('progressbar', { name: 'Loading page' })
 
+const HOME = 'We are changing the way people shop'
+
+let api: ReturnType<typeof installFakeAdapter>
+
 beforeEach(() => {
+  // Strona główna pobiera produkty
+  api = installFakeAdapter()
+  api.replyWith({ status: 200, data: productsResponse })
   // jsdom nie implementuje przewijania, a React zgłasza przechwycone błędy w konsoli
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
 afterEach(() => {
+  api.restore()
   vi.restoreAllMocks()
   sessionStorage.clear()
   delete document.documentElement.dataset.theme
@@ -72,7 +82,7 @@ describe('unknown address', () => {
 
     fireEvent.click(inMain().getByRole('link', { name: 'Back home' }))
 
-    await heading('Home')
+    await heading(HOME)
     expect(router.state.location.pathname).toBe('/')
   })
 })
@@ -150,7 +160,7 @@ describe('render errors', () => {
 
     fireEvent.click(inMain().getByRole('link', { name: 'Back home' }))
 
-    await heading('Home')
+    await heading(HOME)
     expect(router.state.location.pathname).toBe('/')
   })
 })
@@ -172,7 +182,7 @@ describe('loading states', () => {
   it('shows a progress bar over the old page while the next one loads', async () => {
     const load = deferred()
     const router = renderApp('/', withRoute(routes, 'products', { loader: () => load.promise }))
-    await heading('Home')
+    await heading(HOME)
     expect(progressBar()).not.toBeInTheDocument()
 
     act(() => {
@@ -181,7 +191,7 @@ describe('loading states', () => {
 
     // Router ogłasza stan "loading" dopiero po chwili
     await waitFor(() => expect(progressBar()).toBeInTheDocument())
-    expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: HOME })).toBeInTheDocument()
 
     await load.resolve()
 

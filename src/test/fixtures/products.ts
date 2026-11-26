@@ -39,3 +39,14 @@ export const productsResponse: ProductsResponse = {
     companies: ['all', 'Artifex', 'Modenza'],
   },
 }
+
+// Lista polecanych o wybranej długości, z różnymi id i tytułami
+export const featuredProducts = (count: number): Product[] =>
+  Array.from({ length: count }, (_, index) => ({
+    id: index + 1,
+    attributes: {
+      ...sofa.attributes,
+      title: `Product ${index + 1}`,
+      image: `https://example.com/${index + 1}.jpg`,
+    },
+  }))

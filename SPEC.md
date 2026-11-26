@@ -367,8 +367,9 @@ Storing the JWT in `localStorage` is acceptable because the app runs only locall
 
 - Hero: heading, paragraph, **Our Products** button, carousel.
 - Carousel: 5 slides from the first 5 featured products, each linking to its detail page.
-  Auto-advance every 5 s, pause on hover, previous/next buttons, dots, wraps around. Manual
-  navigation restarts the timer. No auto-advance under `prefers-reduced-motion`.
+  Auto-advance every 5 s, previous/next buttons, dots, wraps around. Manual navigation restarts
+  the timer. It pauses while the mouse is over it (a tap on a touch screen does not count) or
+  keyboard focus is inside. No auto-advance under `prefers-reduced-motion`.
 - **Featured Products**: all featured products in a 1/2/3 column grid.
 
 ### 9.3 About
@@ -551,4 +552,4 @@ Each has a proposed default, to be confirmed before the first step that depends 
 | Q3  | After **Add to bag**, stay or go to the cart (the mockup link goes to the cart)? | Stay and show a toast.                                                                                                      |
 | Q4  | Should theme and layout switches show a toast?                                   | **Decided:** no.                                                                                                            |
 | Q5  | Keep the light background behind the login/register card in dark mode?           | **Decided:** no. The background is dark, unlike the mockup.                                                                 |
-| Q6  | Keep the lorem ipsum on Home and About?                                          | Yes, follow the mockup.                                                                                                     |
+| Q6  | Keep the lorem ipsum on Home and About?                                          | **Decided:** yes, as in the mockup.                                                                                         |

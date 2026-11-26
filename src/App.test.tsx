@@ -6,6 +6,8 @@ import App from './App'
 import { createGetContext } from './router/context'
 import { routes } from './router/router'
 import { setupStore } from './store/store'
+import { installFakeAdapter } from './test/fakeAdapter'
+import { productsResponse } from './test/fixtures/products'
 import { createTestQueryClient } from './test/renderWithProviders'
 
 const renderApp = (path: string) => {
@@ -23,12 +25,20 @@ const heading = (name: string) => screen.findByRole('heading', { level: 1, name 
 const setScrollY = (value: number) =>
   Object.defineProperty(window, 'scrollY', { value, configurable: true })
 
+const HOME = 'We are changing the way people shop'
+
+let api: ReturnType<typeof installFakeAdapter>
+
 beforeEach(() => {
+  // Strona główna pobiera produkty
+  api = installFakeAdapter()
+  api.replyWith({ status: 200, data: productsResponse })
   // jsdom nie implementuje przewijania
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
 
 afterEach(() => {
+  api.restore()
   vi.restoreAllMocks()
   setScrollY(0)
   sessionStorage.clear()
@@ -37,7 +47,7 @@ afterEach(() => {
 
 describe('App routes', () => {
   it.each([
-    ['/', 'Home'],
+    ['/', HOME],
     ['/about', 'About'],
     ['/products', 'Products'],
     ['/products/7', 'Product detail'],
@@ -55,7 +65,7 @@ describe('App routes', () => {
   it('has no page for logout and goes home instead', async () => {
     const router = renderApp('/logout')
 
-    await heading('Home')
+    await heading(HOME)
     expect(router.state.location.pathname).toBe('/')
   })
 
@@ -73,7 +83,7 @@ describe('App routes', () => {
 describe('scroll restoration', () => {
   it('starts a new page at the top and restores the position on the way back', async () => {
     const router = renderApp('/')
-    await heading('Home')
+    await heading(HOME)
     setScrollY(300)
 
     await act(() => router.navigate('/about'))
@@ -88,7 +98,7 @@ describe('scroll restoration', () => {
 describe('header and theme', () => {
   it('shows the header on main pages only', async () => {
     const router = renderApp('/')
-    await heading('Home')
+    await heading(HOME)
     expect(screen.getByRole('banner')).toBeInTheDocument()
 
     await act(() => router.navigate('/login'))
@@ -99,7 +109,7 @@ describe('header and theme', () => {
 
   it('applies the theme to the document and follows the toggle', async () => {
     renderApp('/')
-    await heading('Home')
+    await heading(HOME)
     expect(document.documentElement).toHaveAttribute('data-theme', 'winter')
 
     fireEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }))
@@ -111,7 +121,7 @@ describe('header and theme', () => {
 describe('toasts', () => {
   it('shows notifications beside the router, in the app theme', async () => {
     renderApp('/')
-    await heading('Home')
+    await heading(HOME)
     fireEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }))
 
     act(() => {

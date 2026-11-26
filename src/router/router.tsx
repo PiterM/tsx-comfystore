@@ -18,6 +18,7 @@ import Products from '../pages/Products'
 import Register from '../pages/Register'
 import { createGetContext } from './context'
 import type { AppDependencies } from './context'
+import { homeLoader } from './loaders/home'
 
 export const routes: RouteObject[] = [
   {
@@ -34,7 +35,7 @@ export const routes: RouteObject[] = [
             ErrorBoundary: RouteError,
             HydrateFallback: PageSkeleton,
             children: [
-              { index: true, Component: Home },
+              { index: true, loader: homeLoader, Component: Home },
               { path: 'about', Component: About },
               { path: 'products', Component: Products },
               {

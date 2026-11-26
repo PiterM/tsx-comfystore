@@ -36,7 +36,7 @@ the commit.
 | 3.1  | Basic components                                | 2.1, 0.1           | done   |
 | 3.2  | Form controls                                   | 3.1                | done   |
 | 4.1  | Product cards and grid                          | 3.1                | done   |
-| 4.2  | Home page with carousel                         | 4.1, 2.3           | todo   |
+| 4.2  | Home page with carousel                         | 4.1, 2.3           | done   |
 | 4.3  | About page                                      | 3.1                | todo   |
 | 5.1  | Filters and product loader                      | 3.2, 4.1           | todo   |
 | 5.2  | Grid and list layouts, pagination, empty result | 5.1                | todo   |
@@ -444,6 +444,9 @@ test environment.
   the page background). Only `FormInput` shows errors.
 - Product cards do not lift on hover, although the mockup class says so: in the v3 rendering the
   entry animation overrides the lift, so only the shadow changes.
+- The carousel also pauses while keyboard focus is inside (agreed, `SPEC.md` 9.2), because the
+  focused slide would otherwise move away. Focus left by a mouse click does not pause it.
+- Home and About keep the lorem ipsum (Q6).
 
 # Change log
 
@@ -619,6 +622,26 @@ Left for later tasks:
 
 - 4.2: `<ProductGrid className="mt-8" />` under the "Featured Products" title.
 - 5.2, 6.2, 8.2: reuse `entryDelay` for list rows.
+
+## Home and About: home page with carousel (task 4.2)
+
+`src/pages/Home.tsx`, `HeroCarousel` and `useReducedMotion` in `src/components/products/`,
+`ChevronLeftIcon`, `ChevronRightIcon`, the loader in `src/router/loaders/home.ts`. `App.test.tsx`
+and `errors.test.tsx` now use the fake adapter, because `/` loads products.
+
+- Slides out of view are `inert`: otherwise Tab reaches them and the browser scrolls the carousel.
+- The slide link has an inset focus outline; the default one is clipped by the carousel.
+- Hover is detected with pointer events of the mouse only, so a tap does not leave it paused.
+- Without featured products only the hero text is shown; with one product there are no controls.
+- In headless Chromium the hero and the featured section matched `index.html` pixel for pixel at
+  390, 768 and 1280 px in both themes, with the mockup data. Auto-advance, both pauses, Tab order
+  and a tap were checked with the live API (public reads only).
+
+Left for later tasks:
+
+- The main JavaScript bundle is 494 kB; Vite warns above 500 kB, so a coming task will cross it.
+  Splitting it (for example lazy routes) needs a decision.
+- 9.2: document titles are still missing.
 
 ## TypeScript 6
 
