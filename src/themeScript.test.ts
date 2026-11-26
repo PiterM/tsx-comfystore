@@ -117,7 +117,7 @@ describe('theme script in index.html', () => {
     expect(head.indexOf('<script>')).toBeLessThan(head.indexOf('rel="stylesheet"'))
   })
 
-  // Skrypt powiela odczyt z persistence.ts, więc oba muszą dawać ten sam wynik
+  // Skrypt powiela odczyt ze storage.ts, więc oba muszą dawać ten sam wynik
   it.each(cases)('agrees with the store: $name', ({ system, storage, expected }) => {
     preferSystem(system)
     Object.entries(storage).forEach(([key, value]) =>
