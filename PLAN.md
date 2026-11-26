@@ -876,6 +876,14 @@ Tests that open `/orders` now answer with orders and expect "Your Orders".
 - Pagination was not verified live: the guest account has fewer than 10 orders and the API ignores
   `pageSize`.
 
+## Orders table without a horizontal scrollbar (fix after 8.2)
+
+Reported by the user: with the mockups' `whitespace-nowrap` the table scrolled sideways up to
+about 900 px. Now text wraps and cells are narrower below `md` (`SPEC.md` 9.8). Checked in
+Chromium with the mockup data every 4 px from 640 to 1100 px; the pages still match the mockups
+at 390, 1024 and 1280 px. `wrap-anywhere` on every name and address was rejected: it cut ordinary
+words.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

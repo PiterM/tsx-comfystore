@@ -446,6 +446,9 @@ Static content from the mockup.
 - Columns: Name, Address, Products (`numItemsInCart`), Cost (`orderTotal`), Date.
 - Date format `hh:mm a - MMM Do, YYYY`, local time.
 - Striped rows in the table, cards below `sm`.
+- Unlike the mockups, the table has no horizontal scrollbar: names, addresses and the date
+  (after the time) wrap, and below `md` the cells are narrower. Product count and cost stay on one
+  line. Only a word longer than 20 characters is cut.
 - Newest first. This is the order of the API, which ignores a `sort` parameter.
 - `?page=N` pagination. A page past the last one shows the first.
 - No orders (not in the mockups): `EmptyState` with **Browse Products**.

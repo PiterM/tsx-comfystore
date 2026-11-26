@@ -4,7 +4,7 @@ import { toast } from 'react-toastify'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import pagedMockup from '../../.docs/ui/html_mockup/orders-all-page1.html?raw'
 import mockup from '../../.docs/ui/html_mockup/orders.html?raw'
-import type { CartItem } from '../api/types'
+import type { CartItem, Order } from '../api/types'
 import App from '../App'
 import { createGetContext } from '../router/context'
 import { routes } from '../router/router'
@@ -159,6 +159,19 @@ describe('Orders page', () => {
 
 const containers = () => Array.from(screen.getByRole('main').children)
 
+// Zamierzone różnice względem makiety, żeby tabela nie miała poziomego suwaka (SPEC.md 9.8):
+// tekst się zawija (bez zawijania zostają liczby), a poniżej "md" odstępy komórek są mniejsze.
+// Kolejność jak kolumn.
+const WRAPPING = [[], [], ['whitespace-nowrap'], ['whitespace-nowrap'], []]
+
+const expectedCell = (cell: Element, extra: string[] = []) =>
+  [
+    ...classes(cell).filter((name) => name !== 'whitespace-nowrap' && name !== 'px-4'),
+    'px-3',
+    'md:px-4',
+    ...extra,
+  ].sort()
+
 describe('Orders page matches the mockup', () => {
   it('has the structure of the heading and the table', async () => {
     renderOrders()
@@ -166,8 +179,57 @@ describe('Orders page matches the mockup', () => {
     const [heading, tableBox] = containers()
 
     expect(shape(heading as Element)).toEqual(shape(find(mockup, 'main > div:nth-child(1)')))
+
     // "scope" i teksty nie wchodzą do porównania, tylko znaczniki i klasy
-    expect(shape(tableBox as Element)).toEqual(shape(find(mockup, 'main > div:nth-child(2)')))
+    const expected = find(mockup, 'main > div:nth-child(2)')
+    expect(classes(tableBox as Element)).toEqual(classes(expected))
+    const parts = (box: Element, selector: string) => Array.from(box.querySelectorAll(selector))
+    for (const selector of ['table', 'thead', 'tr']) {
+      expect(parts(tableBox as Element, selector).map(classes)).toEqual(
+        parts(expected, selector).map(classes)
+      )
+    }
+    expect(parts(tableBox as Element, 'th').map(classes)).toEqual(
+      parts(expected, 'th').map((cell) => expectedCell(cell))
+    )
+    expect(parts(tableBox as Element, 'td').map(classes)).toEqual(
+      parts(expected, 'td').map((cell, index) =>
+        expectedCell(cell, WRAPPING[index % WRAPPING.length])
+      )
+    )
+  })
+
+  // Przecięcie zwykłego słowa wygląda źle, ale bardzo długie rozepchnęłoby tabelę
+  it('lets only a word too long for a column be cut', async () => {
+    const [first] = ordersPageOf(1).data
+    const long = 'x'.repeat(21)
+    api.replyWith({
+      status: 200,
+      data: {
+        ...ordersPageOf(1),
+        data: [
+          {
+            ...(first as Order),
+            attributes: { ...order.attributes, name: 'x'.repeat(20), address: `Main ${long}` },
+          },
+        ],
+      },
+    })
+    renderOrders()
+    await title()
+    const [name, address] = within(bodyRows()[0] as HTMLElement).getAllByRole('cell')
+
+    expect(name).not.toHaveClass('wrap-anywhere')
+    expect(address).toHaveClass('wrap-anywhere')
+  })
+
+  it('breaks the date only between the time and the day', async () => {
+    renderOrders()
+    await title()
+    const cell = within(bodyRows()[0] as HTMLElement).getAllByRole('cell')[4] as HTMLElement
+    const [time, day] = formatDate(order.attributes.createdAt).split(' - ')
+
+    expect(texts(cell.querySelectorAll('.whitespace-nowrap'))).toEqual([`${time} -`, day])
   })
 
   it('has the classes of the cards', async () => {

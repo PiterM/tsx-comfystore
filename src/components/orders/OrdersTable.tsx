@@ -3,6 +3,31 @@ import { entryDelay } from '../ui/entryDelay'
 import PageContainer from '../ui/PageContainer'
 import { ORDER_FIELDS, orderValues } from './orderFields'
 
+// Mniejsze niż w makiecie poniżej "md", żeby wszystkie kolumny się tam zmieściły
+const CELL = 'px-3 py-3 md:px-4'
+
+// Słowo dłuższe niż 20 znaków nie zmieści się w kolumnie, więc wolno je przeciąć. Krótszych nie:
+// przy "wrap-anywhere" dla wszystkich przeglądarka ściskała kolumny i dzieliła zwykłe słowa.
+const TOO_LONG_WORD = /\S{21}/
+
+const wrapping = (value: string | number, nowrap: boolean) => {
+  if (nowrap) return 'whitespace-nowrap'
+  return TOO_LONG_WORD.test(String(value)) ? 'wrap-anywhere' : ''
+}
+
+// Data łamie się tylko po godzinie, nie na przykład między miesiącem a dniem
+const DateParts = ({ date }: { date: string }) => {
+  const [time, day] = date.split(' - ')
+  if (!day) return date
+
+  return (
+    <>
+      <span className="whitespace-nowrap">{time} -</span>{' '}
+      <span className="whitespace-nowrap">{day}</span>
+    </>
+  )
+}
+
 type OrdersTableProps = {
   orders: Order[]
 }
@@ -14,7 +39,7 @@ const OrdersTable = ({ orders }: OrdersTableProps) => (
       <thead>
         <tr className="border-b border-surface/20 text-left font-sans text-xs font-medium tracking-wider text-surface uppercase dark:text-surface/90">
           {ORDER_FIELDS.map(({ key, label }) => (
-            <th key={key} scope="col" className="px-4 py-3">
+            <th key={key} scope="col" className={CELL}>
               {label}
             </th>
           ))}
@@ -29,9 +54,12 @@ const OrdersTable = ({ orders }: OrdersTableProps) => (
               style={entryDelay(index)}
               className={`animate-entry ${index % 2 ? 'bg-surface/5 dark:bg-surface/10' : ''}`}
             >
-              {ORDER_FIELDS.map(({ key, className }) => (
-                <td key={key} className={`px-4 py-3 font-sans whitespace-nowrap ${className}`}>
-                  {values[key]}
+              {ORDER_FIELDS.map(({ key, className, nowrap }) => (
+                <td
+                  key={key}
+                  className={`${CELL} font-sans ${className} ${wrapping(values[key], nowrap)}`}
+                >
+                  {key === 'date' ? <DateParts date={values.date} /> : values[key]}
                 </td>
               ))}
             </tr>
