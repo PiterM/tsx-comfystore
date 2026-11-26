@@ -137,6 +137,12 @@ const alignCarousel = () => {
   })
 }
 
+// Przycisk płatności ma wielką literę, inaczej niż na makiecie (SPEC.md 3.6)
+const capitaliseOrderButton = () => {
+  const button = Array.from(document.querySelectorAll('main button')).at(-1)
+  button.textContent = 'Place your order'
+}
+
 const toProduct = ({ title, company, price, image, description = '', colors = [] }, index) => ({
   id: index + 1,
   attributes: {
@@ -215,7 +221,12 @@ export const STATES = [
   { mockup: 'cart', path: '/cart' },
   { mockup: 'cart-empty', path: '/cart' },
   // Podsumowanie płatności liczy się z koszyka, który widać na cart.html
-  { mockup: 'checkout', path: '/checkout', linesFrom: 'cart' },
+  {
+    mockup: 'checkout',
+    path: '/checkout',
+    linesFrom: 'cart',
+    prepare: capitaliseOrderButton,
+  },
   { mockup: 'checkout-empty', path: '/checkout' },
   { mockup: 'orders', path: '/orders', accept: [WRAPPING_TABLE] },
   { mockup: 'orders-all-page1', path: '/orders', accept: [WRAPPING_TABLE] },

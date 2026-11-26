@@ -984,6 +984,12 @@ away from the first proposal, for the hover background of **Prev**/**Next** and 
 - `scripts/screenshots.mjs` sets the mockup colors while comparing; everything else still matches,
   apart from the random text smoothing.
 
+## Checkout button text (user change)
+
+The user capitalised the button: "Place your order". Tests look for the new text, `SPEC.md` 3.6
+lists it as a departure from `checkout.html`, and the comparison script changes the mockup text the
+same way.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

@@ -49,7 +49,7 @@ const renderCheckout = ({ withItem = true, tree = routes as RouteObject[] } = {}
 
 const title = (name = 'Place Your Order') => screen.findByRole('heading', { level: 1, name })
 const field = (label: string) => screen.getByLabelText<HTMLInputElement>(label)
-const button = () => screen.getByRole<HTMLButtonElement>('button', { name: 'place your order' })
+const button = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Place your order' })
 const fill = () => {
   fireEvent.change(field('First Name'), { target: { value: 'Jane' } })
   fireEvent.change(field('Address'), { target: { value: '1 Test Street' } })

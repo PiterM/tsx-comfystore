@@ -66,7 +66,7 @@ const Checkout = () => {
             />
             {/* Wyłączony przycisk blokuje też wysłanie Enterem, więc nie ma drugiego zamówienia */}
             <Button type="submit" className="w-full" disabled={isSubmitting}>
-              place your order
+              Place your order
             </Button>
           </Form>
         </div>

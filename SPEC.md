@@ -136,6 +136,7 @@ Visible differences that are intended. Everything else should match.
 | ------------------------ | ------------------------------------------------------------------- |
 | `/login`, `/register`    | dark page background in the dark theme (section 3.4, Q5)            |
 | gray and gold text       | other shades, for a contrast of at least 4.5:1 (section 12)         |
+| checkout button          | reads "Place your order", not "place your order"                    |
 | orders table             | text wraps and cells are narrower below `md` (section 9.8)          |
 | order cards, cart lines  | a very long word wraps instead of leaving its box                   |
 | product titles           | the same, on cards, list rows and the detail page                   |

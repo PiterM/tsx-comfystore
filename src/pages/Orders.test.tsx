@@ -138,7 +138,7 @@ describe('Orders page', () => {
     fireEvent.change(screen.getByLabelText('Address'), { target: { value: '1 Test Street' } })
 
     api.replyWith({ status: 200, data: ordersPageOf(2) })
-    fireEvent.click(screen.getByRole('button', { name: 'place your order' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Place your order' }))
 
     await title()
     await waitFor(() => expect(bodyRows()).toHaveLength(2))
