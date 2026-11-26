@@ -6,10 +6,11 @@ import PageContainer from '../components/ui/PageContainer'
 import { MAX_AMOUNT_ON_PRODUCT_PAGE } from '../config'
 import type { productDetailLoader } from '../router/loaders/productDetail'
 import { formatPrice } from '../utils/formatPrice'
+import { range } from '../utils/range'
 
 const CRUMB = 'transition-colors hover:text-accent dark:hover:text-secondary'
 
-const AMOUNTS = Array.from({ length: MAX_AMOUNT_ON_PRODUCT_PAGE }, (_, index) => index + 1)
+const AMOUNTS = range(MAX_AMOUNT_ON_PRODUCT_PAGE)
 
 const ProductDetail = () => {
   const { id, attributes } = useLoaderData<typeof productDetailLoader>()

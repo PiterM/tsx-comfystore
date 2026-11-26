@@ -1,6 +1,6 @@
 import { MAX_PRICE_FILTER_CENTS, PRICE_FILTER_STEP_CENTS } from '../config'
 import { parseCents } from './formatPrice'
-import { parsePage } from './parsePage'
+import { parsePositiveInt } from './parsePositiveInt'
 
 // "high", a nie "hight" z makiety, bo tylko ta wartość sortuje w API
 const SORT_ORDERS = ['a-z', 'z-a', 'low', 'high'] as const
@@ -38,6 +38,6 @@ export const parseProductFilters = (params: URLSearchParams): ProductFilters => 
     order: isSortOrder(order) ? order : 'a-z',
     price: parsePrice(params.get('price')),
     shipping: params.get('shipping') === 'on',
-    page: parsePage(params.get('page')),
+    page: parsePositiveInt(params.get('page')) ?? 1,
   }
 }

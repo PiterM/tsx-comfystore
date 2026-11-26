@@ -1,6 +1,7 @@
 import type { CartItem } from '../api/types'
 import { SHIPPING_FEE_CENTS, TAX_RATE_PERCENT } from '../config'
 import { parseCents } from './formatPrice'
+import { isValidAmount } from './isValidAmount'
 
 export type CartTotals = {
   numItemsInCart: number
@@ -9,6 +10,10 @@ export type CartTotals = {
   tax: number
   orderTotal: number
 }
+
+// Wartość jednej pozycji w centach; uszkodzona cena liczy się jako zero
+export const calculateLineTotal = ({ price, amount }: Pick<CartItem, 'price' | 'amount'>) =>
+  (parseCents(price) ?? 0) * amount
 
 export const calculateCartTotals = (
   items: readonly Pick<CartItem, 'price' | 'amount'>[]
@@ -19,7 +24,7 @@ export const calculateCartTotals = (
   for (const { price, amount } of items) {
     const cents = parseCents(price)
     // Uszkodzona pozycja nie może zepsuć sum całego koszyka
-    if (cents === null || !Number.isInteger(amount) || amount < 1) continue
+    if (cents === null || !isValidAmount(amount)) continue
 
     numItemsInCart += amount
     subtotal += cents * amount

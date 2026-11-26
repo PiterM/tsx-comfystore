@@ -1,13 +1,15 @@
 import { useFetcher } from 'react-router'
 import type { CartItem } from '../../api/types'
 import { MAX_AMOUNT_PER_LINE } from '../../config'
-import { formatPrice, parseCents } from '../../utils/formatPrice'
+import { calculateLineTotal } from '../../utils/cartTotals'
+import { formatPrice } from '../../utils/formatPrice'
+import { range } from '../../utils/range'
 import Button from '../ui/Button'
 import { entryDelay } from '../ui/entryDelay'
 import FormSelect from '../ui/FormSelect'
 import ColorDot from './ColorDot'
 
-const AMOUNTS = Array.from({ length: MAX_AMOUNT_PER_LINE }, (_, index) => index + 1)
+const AMOUNTS = range(MAX_AMOUNT_PER_LINE)
 
 type CartItemRowProps = {
   item: CartItem
@@ -16,9 +18,8 @@ type CartItemRowProps = {
 }
 
 const CartItemRow = ({ item, index }: CartItemRowProps) => {
-  const { cartID, title, company, image, price, productColor, amount } = item
+  const { cartID, title, company, image, productColor, amount } = item
   const fetcher = useFetcher()
-  const lineTotal = (parseCents(price) ?? 0) * amount
 
   return (
     <div
@@ -71,7 +72,7 @@ const CartItemRow = ({ item, index }: CartItemRowProps) => {
       </div>
 
       <p className="text-right font-sans font-semibold text-tertiary sm:w-24 dark:text-primary">
-        {formatPrice(lineTotal)}
+        {formatPrice(calculateLineTotal(item))}
       </p>
     </div>
   )

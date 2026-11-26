@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculateCartTotals } from './cartTotals'
+import { calculateCartTotals, calculateLineTotal } from './cartTotals'
 
 const empty = { numItemsInCart: 0, subtotal: 0, shipping: 0, tax: 0, orderTotal: 0 }
 
@@ -36,5 +36,15 @@ describe('calculateCartTotals', () => {
     { price: '100', amount: NaN },
   ])('skips the invalid line %j', (item) => {
     expect(calculateCartTotals([item])).toEqual(empty)
+  })
+})
+
+describe('calculateLineTotal', () => {
+  it('multiplies the price in cents by the amount', () => {
+    expect(calculateLineTotal({ price: '4599', amount: 3 })).toBe(13797)
+  })
+
+  it('counts a broken price as nothing', () => {
+    expect(calculateLineTotal({ price: 'free', amount: 3 })).toBe(0)
   })
 })

@@ -3,6 +3,7 @@ import type { PayloadAction } from '@reduxjs/toolkit'
 import type { CartItem } from '../api/types'
 import { MAX_AMOUNT_PER_LINE } from '../config'
 import { calculateCartTotals } from '../utils/cartTotals'
+import { isValidAmount } from '../utils/isValidAmount'
 
 export type CartState = {
   items: CartItem[]
@@ -11,8 +12,6 @@ export type CartState = {
 export type NewCartItem = Omit<CartItem, 'cartID'>
 
 const initialState: CartState = { items: [] }
-
-const isValidAmount = (amount: number) => Number.isInteger(amount) && amount >= 1
 
 const capAmount = (amount: number) => Math.min(amount, MAX_AMOUNT_PER_LINE)
 

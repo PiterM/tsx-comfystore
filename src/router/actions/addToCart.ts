@@ -3,7 +3,8 @@ import { toast } from 'react-toastify'
 import { MAX_AMOUNT_ON_PRODUCT_PAGE, MAX_AMOUNT_PER_LINE } from '../../config'
 import { productQuery } from '../../queries/products'
 import { itemAdded, selectCartItems } from '../../store/cartSlice'
-import { parseProductId } from '../../utils/parseProductId'
+import { isValidAmount } from '../../utils/isValidAmount'
+import { parsePositiveInt } from '../../utils/parsePositiveInt'
 import { appContext } from '../context'
 
 // Z formularza bierzemy tylko kolor i ilość; cena i reszta pochodzą z danych produktu
@@ -15,7 +16,7 @@ export const addToCartAction = async ({ context, params, request }: ActionFuncti
     return null
   }
 
-  const id = parseProductId(params.productId)
+  const id = parsePositiveInt(params.productId)
   if (id === null) return fail()
 
   // Błąd pobrania nie może zastąpić strony produktu widokiem błędu
@@ -25,9 +26,8 @@ export const addToCartAction = async ({ context, params, request }: ActionFuncti
   const { title, company, image, price, colors } = response.data.attributes
   const color = form.get('color')
   const amount = Number(form.get('amount'))
-  const isValidAmount =
-    Number.isInteger(amount) && amount >= 1 && amount <= MAX_AMOUNT_ON_PRODUCT_PAGE
-  if (typeof color !== 'string' || !colors.includes(color) || !isValidAmount) return fail()
+  const isOffered = isValidAmount(amount, MAX_AMOUNT_ON_PRODUCT_PAGE)
+  if (typeof color !== 'string' || !colors.includes(color) || !isOffered) return fail()
 
   const line = selectCartItems(store.getState()).find(
     (item) => item.productID === id && item.productColor === color

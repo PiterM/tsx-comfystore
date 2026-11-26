@@ -1,11 +1,11 @@
 import { data } from 'react-router'
 import type { LoaderFunctionArgs } from 'react-router'
 import { productQuery } from '../../queries/products'
-import { parseProductId } from '../../utils/parseProductId'
+import { parsePositiveInt } from '../../utils/parsePositiveInt'
 import { appContext } from '../context'
 
 export const productDetailLoader = async ({ context, params }: LoaderFunctionArgs) => {
-  const id = parseProductId(params.productId)
+  const id = parsePositiveInt(params.productId)
   // Na nieliczbowe id API odpowiada błędem 500, a to po prostu nieistniejący produkt
   if (id === null) throw data(null, { status: 404, statusText: 'Not Found' })
 

@@ -1,3 +1,5 @@
+import { range } from './range'
+
 export type Pagination = {
   currentPage: number
   items: (number | 'ellipsis')[]
@@ -6,8 +8,6 @@ export type Pagination = {
 }
 
 const MAX_PAGES_SHOWN_IN_FULL = 3
-
-const range = (length: number) => Array.from({ length }, (_, index) => index + 1)
 
 // Pierwsza, bieżąca i ostatnia strona, z wielokropkiem w miejscu przerw
 const collapse = (currentPage: number, pageCount: number): Pagination['items'] => {
