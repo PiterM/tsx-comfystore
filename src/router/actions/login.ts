@@ -10,7 +10,10 @@ import { emailError, passwordError } from '../../utils/authValidation'
 import { collectErrors, readText } from '../../utils/forms'
 import { safeRedirect } from '../../utils/safeRedirect'
 import { appContext } from '../context'
+import { createSingleFlight } from './createSingleFlight'
 import { reportAuthError } from './reportAuthError'
+
+const loginOnce = createSingleFlight<boolean>()
 
 export const loginAction = async ({ context, request }: ActionFunctionArgs) => {
   const form = await request.formData()
@@ -22,22 +25,27 @@ export const loginAction = async ({ context, request }: ActionFunctionArgs) => {
   const errors = collectErrors({ email: emailError(email), password: passwordError(password) })
   if (errors) return { errors }
 
-  const session = await login({ identifier: email, password }).catch((error: unknown) =>
-    // Gość niczego nie wpisał, więc komunikat o złym haśle nic by mu nie powiedział
-    reportAuthError(error, isGuest ? 'Guest login is not available right now' : undefined)
-  )
-  if (!session) return null
-
   const { store } = context.get(appContext)
-  const state = store.getState()
-  // Sprawdzamy przed zalogowaniem, bo logowanie od razu scala koszyki
-  const isCapped = !selectUser(state) && isCartMergeCapped(session.user, selectCartItems(state))
-  store.dispatch(loginSucceeded({ user: session.user, token: session.jwt }))
-  toast.success(
-    isCapped
-      ? `Logged in. Some cart amounts were limited to ${MAX_AMOUNT_PER_LINE} per item`
-      : 'You are now logged in'
-  )
+  // Wszystko, co ma się stać raz, jest w środku: wysłanie, zalogowanie i powiadomienie
+  const isLoggedIn = await loginOnce(store, async () => {
+    const session = await login({ identifier: email, password }).catch((error: unknown) =>
+      // Gość niczego nie wpisał, więc komunikat o złym haśle nic by mu nie powiedział
+      reportAuthError(error, isGuest ? 'Guest login is not available right now' : undefined)
+    )
+    if (!session) return false
+
+    const state = store.getState()
+    // Sprawdzamy przed zalogowaniem, bo logowanie od razu scala koszyki
+    const isCapped = !selectUser(state) && isCartMergeCapped(session.user, selectCartItems(state))
+    store.dispatch(loginSucceeded({ user: session.user, token: session.jwt }))
+    toast.success(
+      isCapped
+        ? `Logged in. Some cart amounts were limited to ${MAX_AMOUNT_PER_LINE} per item`
+        : 'You are now logged in'
+    )
+    return true
+  })
+  if (!isLoggedIn) return null
 
   // "replace": przycisk wstecz nie wraca do formularza logowania
   return replace(safeRedirect(new URL(request.url).searchParams.get('redirectTo')))

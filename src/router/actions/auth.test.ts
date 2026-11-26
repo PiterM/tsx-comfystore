@@ -151,6 +151,32 @@ describe('login action', () => {
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(message)
     }
   )
+
+  // Trzy szybkie Entery wysyłały trzy logowania i trzy powiadomienia
+  it('logs in once for submissions made while the first is running', async () => {
+    const { login, store } = setup()
+
+    const results = await Promise.all([login(), login()])
+
+    expect(api.requests).toHaveLength(1)
+    expect(results.map(location)).toEqual(['/', '/'])
+    expect(toast.success).toHaveBeenCalledOnce()
+    expect(selectToken(store.getState())).toBe('fake-token')
+  })
+
+  it('reports a rejection once and lets the next submission through', async () => {
+    api.replyWith(apiError(400, 'Invalid identifier or password'))
+    const { login } = setup()
+
+    await Promise.all([login(), login()])
+
+    expect(api.requests).toHaveLength(1)
+    expect(toast.error).toHaveBeenCalledOnce()
+
+    api.replyWith({ status: 200, data: session })
+    expect(location(await login())).toBe('/')
+    expect(api.requests).toHaveLength(2)
+  })
 })
 
 describe('guest login', () => {

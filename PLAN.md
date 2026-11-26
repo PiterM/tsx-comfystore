@@ -463,7 +463,7 @@ test environment.
 - Notifications raised by route guards wait for the toast container
   (`src/utils/toastsReady.ts`): under `StrictMode` react-toastify drops earlier ones. `StrictMode`
   stays at the root, because nested inside `App` it did not double-mount effects.
-- Order and registration submissions share the request that is already running
+- Order, registration and login submissions share the request that is already running
   (`createSingleFlight`): a disabled button alone let three quick Enters send three orders.
 - Pages are loaded on demand (agreed, `SPEC.md` 5.1). `lazy` is written as a function: with the
   object form React Router 8.5.3 deletes loaded keys from the shared `routes` array, so a second
@@ -883,6 +883,12 @@ about 900 px. Now text wraps and cells are narrower below `md` (`SPEC.md` 9.8). 
 Chromium with the mockup data every 4 px from 640 to 1100 px; the pages still match the mockups
 at 390, 1024 and 1280 px. `wrap-anywhere` on every name and address was rejected: it cut ordinary
 words.
+
+## Login submitted once (code review fix)
+
+Found in a code review: three quick Enters on the login form sent three requests and showed three
+notifications, after success and after a wrong password. `src/router/actions/login.ts` now uses
+`createSingleFlight`, as checkout and registration do. Checked in Chromium with a mocked API.
 
 ## TypeScript 6
 
