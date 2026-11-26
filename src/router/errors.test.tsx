@@ -184,6 +184,25 @@ describe('loading states', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
+  it.each(['login', 'register'])(
+    'shows a skeleton in the card while the %s page is being downloaded',
+    async (path) => {
+      const load = deferred()
+      const lazy = async () => {
+        await load.promise
+        return { Component: () => <h1>Downloaded</h1> }
+      }
+      renderApp(`/${path}`, { tree: withRoute(routes, path, { lazy }) })
+
+      expect(inMain().getByRole('status')).toHaveTextContent('Loading')
+
+      await load.resolve()
+
+      await heading('Downloaded')
+      expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    }
+  )
+
   it('shows a progress bar over the old page while the next one loads', async () => {
     const load = deferred()
     const { router } = renderApp('/', { tree: withProductsLoader(() => load.promise) })

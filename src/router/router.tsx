@@ -4,6 +4,7 @@ import type { RouteObject } from 'react-router'
 import ProductError from '../components/errors/ProductError'
 import RootError from '../components/errors/RootError'
 import RouteError from '../components/errors/RouteError'
+import AuthSkeleton from '../components/layout/AuthSkeleton'
 import PageSkeleton from '../components/layout/PageSkeleton'
 import AuthLayout from '../layouts/AuthLayout'
 import MainLayout from '../layouts/MainLayout'
@@ -91,16 +92,22 @@ export const routes: RouteObject[] = [
         Component: AuthLayout,
         children: [
           {
-            path: 'login',
-            middleware: [guestOnly],
-            action: loginAction,
-            lazy: page(() => import('../pages/Login')),
-          },
-          {
-            path: 'register',
-            middleware: [guestOnly],
-            action: registerAction,
-            lazy: page(() => import('../pages/Register')),
+            // Trasa bez ścieżki: szkielet pojawia się w karcie układu
+            HydrateFallback: AuthSkeleton,
+            children: [
+              {
+                path: 'login',
+                middleware: [guestOnly],
+                action: loginAction,
+                lazy: page(() => import('../pages/Login')),
+              },
+              {
+                path: 'register',
+                middleware: [guestOnly],
+                action: registerAction,
+                lazy: page(() => import('../pages/Register')),
+              },
+            ],
           },
         ],
       },
