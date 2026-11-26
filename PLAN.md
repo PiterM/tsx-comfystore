@@ -475,6 +475,8 @@ consent before it is sent (next: 9.3).
   stays at the root, because nested inside `App` it did not double-mount effects.
 - Order, registration and login submissions share the request that is already running
   (`createSingleFlight`): a disabled button alone let three quick Enters send three orders.
+- Gray and gold text differ from the mockups for contrast (agreed, `SPEC.md` 3.6). Overriding
+  `--color-*` was rejected: it would also change backgrounds and borders.
 - Pages are loaded on demand (agreed, `SPEC.md` 5.1). `lazy` is written as a function: with the
   object form React Router 8.5.3 deletes loaded keys from the shared `routes` array, so a second
   router (in tests) got routes without components.
@@ -968,6 +970,19 @@ on the first load instead of an empty page (`SPEC.md` 10).
   `#6e6a65`, light gold `#7d682f`, dark gray `#a9a5a1`.
 - Not done, not in `SPEC.md`: `Escape` does not close the mobile menu, there is no "skip to
   content" link, and product cards use `h3` directly under the page `h1`.
+
+## Text contrast (decided after 9.2)
+
+The user chose to fix the contrast. `src/index.css` gives `text-surface` and `text-secondary` their
+own colors through `--text-color-*`, so class names, backgrounds and borders stay as in the mockups.
+Light: gray `#6a6661`, gold `#7d682f`. Dark: gray `#aaa6a2`, gold unchanged. Both grays are a step
+away from the first proposal, for the hover background of **Prev**/**Next** and the 90% labels.
+
+- `src/themeContrast.test.ts` computes the ratios; `vite.config.ts` lets tests read `index.css`.
+- Measured in Chromium on 13 page states in both themes: only the decorative "/" and "..." are
+  below 4.5:1.
+- `scripts/screenshots.mjs` sets the mockup colors while comparing; everything else still matches,
+  apart from the random text smoothing.
 
 ## TypeScript 6
 

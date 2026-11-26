@@ -115,6 +115,8 @@ node scripts/screenshots.mjs --overflow     # horizontal scrolling
   mobile menu.
 - The script reads the data from the mockup and answers the API with it, with the session, cart
   and layout that the mockup shows. Nothing is sent to the real API.
+- For the comparison the app gets the text colors of the mockups, which it deliberately replaces
+  (section 3.6).
 - Whole pages are compared pixel by pixel. A difference listed there as accepted is reported as
   such; any other one fails the run and saves both images.
 - Chromium sometimes smooths the same text slightly differently. Such small differences are
@@ -133,6 +135,7 @@ Visible differences that are intended. Everything else should match.
 | Where                    | Difference                                                          |
 | ------------------------ | ------------------------------------------------------------------- |
 | `/login`, `/register`    | dark page background in the dark theme (section 3.4, Q5)            |
+| gray and gold text       | other shades, for a contrast of at least 4.5:1 (section 12)         |
 | orders table             | text wraps and cells are narrower below `md` (section 9.8)          |
 | order cards, cart lines  | a very long word wraps instead of leaving its box                   |
 | product titles           | the same, on cards, list rows and the detail page                   |
@@ -555,9 +558,11 @@ image `alt` texts, a document title per page (`<Page> · ComfyStore`, product ti
 error views use their heading). The focus is not lost when the focused element is disabled during
 submitting or removed. Decorative separators are hidden from screen readers.
 
-Known limitation: text in the mockup colors `surface` (gray) and `secondary` (gold) is below the 4.5:1
-contrast of WCAG AA on light backgrounds, and gray also on dark ones (measured values in
-`PLAN.md`). Changing these colors needs a decision.
+Text has a contrast of at least 4.5:1 (WCAG AA). The mockup gray (`surface`) and gold
+(`secondary`) are too faint for that, so text uses other shades (`--text-surface` and
+`--text-secondary` in `src/index.css`, checked by `src/themeContrast.test.ts`). Backgrounds and
+borders keep the mockup colors, as does gold text on the dark top bar. The decorative separators
+("/" in the breadcrumb, "..." in pagination) stay faded.
 
 ## 13. Testing (TDD)
 

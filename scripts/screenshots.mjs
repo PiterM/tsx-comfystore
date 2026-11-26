@@ -27,6 +27,14 @@ const API_HEADERS = {
   'access-control-allow-methods': '*',
 }
 
+// Kolory tekstu celowo różnią się od makiet (SPEC.md 3.6). Do porównania aplikacja dostaje te
+// z makiet, żeby wszystko inne nadal zgadzało się co do piksela. Kontrastu pilnuje test
+// src/themeContrast.test.ts.
+const MOCKUP_TEXT_COLORS = `:root, [data-theme], .bg-accent {
+  --text-surface: #8b8680 !important;
+  --text-secondary: #c9a84c !important;
+}`
+
 const args = process.argv.slice(2)
 const isOverflowRun = args.includes('--overflow')
 const names = args.filter((arg) => arg !== '--overflow')
@@ -118,6 +126,7 @@ const openApp = async (context, state, data, theme, errors) => {
   if (data.detail) await page.selectOption('main select', data.detail.amount)
   // Przycisk narzędzi deweloperskich React Query nie jest częścią aplikacji
   await page.addStyleTag({ content: '.tsqd-parent-container { display: none !important }' })
+  await page.addStyleTag({ content: MOCKUP_TEXT_COLORS })
   await settle(page)
   return page
 }
@@ -206,6 +215,7 @@ const compare = async (errors) => {
     console.log(state.name.padEnd(26), row.join(' | '))
   }
 
+  console.log('\nText colors were set to the mockup values for the comparison (SPEC.md 3.6).')
   if (accepted.size) console.log(`\nAccepted differences:\n  ${[...accepted].join('\n  ')}`)
   console.log(
     failed.length ? `\nDifferences:\n  ${failed.join('\n  ')}` : '\nNo other differences.'

@@ -35,6 +35,33 @@
   --color-accent: #1a1a1a;
 }
 
+/*
+  Szary "surface" i złoty "secondary" z makiet są jako tekst za słabo widoczne (WCAG AA wymaga
+  4,5:1), więc tekst ma ich ciemniejsze odcienie na jasnym tle i jaśniejszy szary na ciemnym
+  (SPEC.md 3.6). "--text-color-*" zmienia tylko klasy "text-*": tła i ramki zostają jak w
+  makietach. "inline" sprawia, że kolor wybiera się przy elemencie, a nie raz dla całej strony.
+*/
+@theme inline {
+  --text-color-surface: var(--text-surface);
+  --text-color-secondary: var(--text-secondary);
+}
+
+:root,
+[data-theme='winter'] {
+  --text-surface: #6a6661;
+  --text-secondary: #7d682f;
+}
+
+[data-theme='dracula'] {
+  --text-surface: #aaa6a2;
+  --text-secondary: #c9a84c;
+}
+
+/* Ciemne pasy także w jasnym motywie (górny pasek nagłówka): tam złoty z makiet jest czytelny */
+.bg-accent {
+  --text-secondary: #c9a84c;
+}
+
 /* Mockupy nie ustawiają color-scheme, a motyw dracula włącza ciemny (SPEC.md, sekcja 3.3) */
 :root,
 [data-theme] {
