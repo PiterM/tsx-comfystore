@@ -44,7 +44,7 @@ the commit.
 | 6.2  | Cart page                                       | 6.1                | done   |
 | 7.1  | Registration and login                          | 2.3, 3.2, 1.4      | done   |
 | 7.2  | Guest user and logout                           | 7.1                | done   |
-| 7.3  | Route guards and session expiry                 | 7.1, 6.2, 2.2      | todo   |
+| 7.3  | Route guards and session expiry                 | 7.1, 6.2, 2.2      | done   |
 | 8.1  | Checkout                                        | 7.3, 6.2           | todo   |
 | 8.2  | Order history                                   | 8.1                | todo   |
 | 9.1  | Visual and responsive pass                      | 4.2, 4.3, 5.2, 8.2 | todo   |
@@ -458,6 +458,11 @@ test environment.
   get a generic text. The forms use `noValidate`, so errors appear under the fields.
 - **Guest User** uses the project's own test account (Q2), the only password in the code
   (`GUEST_ACCOUNT` in `src/config.ts`). Anyone with the repository can log in to it.
+- 401 and 403 are handled once, in `requireAuth` after `next()`. An expired session returns to the
+  same page after the next login (`redirectTo`, `SPEC.md` 6.1).
+- Notifications raised by route guards wait for the toast container
+  (`src/utils/toastsReady.ts`): under `StrictMode` react-toastify drops earlier ones. `StrictMode`
+  stays at the root, because nested inside `App` it did not double-mount effects.
 - Pages are loaded on demand (agreed, `SPEC.md` 5.1). `lazy` is written as a function: with the
   object form React Router 8.5.3 deletes loaded keys from the shared `routes` array, so a second
   router (in tests) got routes without components.
@@ -813,6 +818,30 @@ Left for later tasks:
 Left for later tasks:
 
 - 7.3: `guestOnly` and `requireAuth`.
+
+## Accounts: route guards and session expiry (task 7.3)
+
+`src/router/middleware/auth.ts` (`requireAuth`, `guestOnly`), `src/router/endSession.ts` (shared
+with logout), `src/utils/toastsReady.ts`. This completes stage 7.
+
+- `/checkout` and `/orders` need a session; `/login` and `/register` send a logged-in user home.
+- In headless Chromium: direct visits, the way from the cart through login and back, and an
+  expired session against the live API with a made-up token (401). The orders page has no loader
+  yet, so it was added to the served module for this check only.
+- Once, right after editing files, the first direct visit showed no notification. 26 later visits
+  to the dev server and 20 to the production build showed it.
+
+Left for later tasks:
+
+- 8.1, 8.2: the checkout action and the orders loader must let 401 and 403 through (rethrow them),
+  otherwise the session is not ended. Data fetched outside loaders and actions is not covered.
+
+## Timing races in tests (found during 7.3)
+
+Some tests failed at random under load. Delaying `setImmediate`, which React uses for effects,
+made four of them fail every time. Three only needed to wait. The fourth showed a gap in
+`ProductFilters` (task 5.1): a late effect of the first render could consume the remembered field,
+so the focus was not restored.
 
 ## TypeScript 6
 

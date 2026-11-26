@@ -219,7 +219,8 @@ and return field errors or a redirect. Submit buttons are disabled while submitt
 - API errors have the shape `{ data: null, error: { status, name, message, details } }`.
   Normalise them to one `ApiError` type.
 - A 401 from an authenticated call clears the session, shows "Session expired" and redirects
-  to `/login`. A 403 on orders is treated the same way.
+  to `/login?redirectTo=<path>`. A 403 on orders is treated the same way. `requireAuth` does this
+  for the loaders and actions of its routes.
 
 ### 6.2 Types (essentials)
 
@@ -264,7 +265,7 @@ Checked with public GET requests while writing this spec.
   does not sort by descending price. Use `high`.
 - An unknown product id returns 404. A non-numeric one (`/products/abc`) returns 500.
 - `shipping` filters with any value, `off` included, so it is sent only when selected.
-- `GET /orders` without a token returns 403.
+- `GET /orders` without a token returns 403, with an invalid token 401.
 - CORS allows `http://localhost:5173`.
 - Login and register return `{ jwt, user }`. A rejected request returns 400 with a readable
   `error.message`, e.g. `Email or Username are already taken`, `Invalid identifier or password`.

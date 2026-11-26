@@ -18,6 +18,7 @@ import type { AppDependencies } from './context'
 import { homeLoader } from './loaders/home'
 import { productDetailLoader } from './loaders/productDetail'
 import { productsLoader } from './loaders/products'
+import { guestOnly, requireAuth } from './middleware/auth'
 
 // Kod strony jest pobierany dopiero przy wejściu na nią. Loadery zostają w głównym pliku,
 // więc dane ładują się równolegle z kodem, a nie dopiero po nim.
@@ -60,8 +61,16 @@ export const routes: RouteObject[] = [
                 ErrorBoundary: ProductError,
               },
               { path: 'cart', action: cartAction, lazy: page(() => import('../pages/Cart')) },
-              { path: 'checkout', lazy: page(() => import('../pages/Checkout')) },
-              { path: 'orders', lazy: page(() => import('../pages/Orders')) },
+              {
+                path: 'checkout',
+                middleware: [requireAuth],
+                lazy: page(() => import('../pages/Checkout')),
+              },
+              {
+                path: 'orders',
+                middleware: [requireAuth],
+                lazy: page(() => import('../pages/Orders')),
+              },
               {
                 path: '*',
                 loader: () => {
@@ -77,9 +86,15 @@ export const routes: RouteObject[] = [
       {
         Component: AuthLayout,
         children: [
-          { path: 'login', action: loginAction, lazy: page(() => import('../pages/Login')) },
+          {
+            path: 'login',
+            middleware: [guestOnly],
+            action: loginAction,
+            lazy: page(() => import('../pages/Login')),
+          },
           {
             path: 'register',
+            middleware: [guestOnly],
             action: registerAction,
             lazy: page(() => import('../pages/Register')),
           },
