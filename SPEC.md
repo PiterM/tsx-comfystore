@@ -269,7 +269,10 @@ Checked with public GET requests while writing this spec.
 - CORS allows `http://localhost:5173`.
 - Login and register return `{ jwt, user }`. A rejected request returns 400 with a readable
   `error.message`, e.g. `Email or Username are already taken`, `Invalid identifier or password`.
-- Not checked (needs a write): order creation, order list order.
+- `POST /orders` returns 200 with a flat object (`id`, `name`, `address`, ...), without `data`.
+- `GET /orders` returns `{ data: [{ id, attributes }], meta }` and pages with `page`.
+  `sort=createdAt:desc` is accepted.
+- Not checked (needs a second order): the default order of the list and the effect of `sort`.
 
 ### 6.4 React Query
 
@@ -433,7 +436,9 @@ Static content from the mockup.
 
 - `chargeTotal` is in cents, `orderTotal` is the formatted string.
 - Success: clear the cart, invalidate orders, toast, redirect to `/orders`.
-- Failure: keep the cart and the form values, show an error toast.
+- Failure: keep the cart and the form values, show an error toast. Without a response (network
+  or timeout) the order may exist, so the toast asks to check the orders before trying again.
+- Submitting again while the order is on its way sends nothing new.
 - Empty cart: the checkout empty state from the mockup.
 
 ### 9.8 Orders (protected)

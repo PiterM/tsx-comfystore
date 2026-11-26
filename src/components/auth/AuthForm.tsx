@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { Form, useNavigation } from 'react-router'
 import Button from '../ui/Button'
 import ButtonLink from '../ui/ButtonLink'
+import { useFocusFirstError } from '../ui/useFocusFirstError'
 
 type AuthFormProps = {
   title: string
@@ -17,13 +17,9 @@ type AuthFormProps = {
 
 // Wspólny układ logowania i rejestracji; przycisk wysyłający nazywa się jak strona
 const AuthForm = ({ title, children, result, footer, withGuest = false }: AuthFormProps) => {
-  const form = useRef<HTMLFormElement>(null)
+  const form = useFocusFirstError(result)
   const navigation = useNavigation()
   const isSubmitting = navigation.formData !== undefined
-
-  useEffect(() => {
-    form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-  }, [result])
 
   return (
     <>

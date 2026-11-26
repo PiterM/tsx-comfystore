@@ -1,7 +1,7 @@
 import { redirect } from 'react-router'
 import type { DataStrategyResult, MiddlewareFunction } from 'react-router'
 import { toast } from 'react-toastify'
-import { ApiError } from '../../api/client'
+import { isRejectedToken } from '../../api/isRejectedToken'
 import { selectToken } from '../../store/userSlice'
 import { whenToastsReady } from '../../utils/toastsReady'
 import { appContext } from '../context'
@@ -12,9 +12,8 @@ const toLogin = (request: Request) => {
   return redirect(`/login?redirectTo=${encodeURIComponent(`${pathname}${search}`)}`)
 }
 
-// 403 na zamówieniach oznacza to samo co 401: token nie daje już dostępu
-const isRejectedToken = ({ type, result }: DataStrategyResult) =>
-  type === 'error' && result instanceof ApiError && (result.status === 401 || result.status === 403)
+const isExpired = ({ type, result }: DataStrategyResult) =>
+  type === 'error' && isRejectedToken(result)
 
 // Pilnuje tras dla zalogowanych. Loadery i akcje tych tras nie obsługują 401 i 403 same:
 // rzucony błąd trafia tutaj.
@@ -29,7 +28,7 @@ export const requireAuth: MiddlewareFunction = async ({ context, request }, next
 
   // next() nie rzuca błędów loaderów i akcji, tylko zwraca je w wynikach
   const results = (await next()) as Record<string, DataStrategyResult>
-  if (Object.values(results).some(isRejectedToken)) {
+  if (Object.values(results).some(isExpired)) {
     endSession(dependencies)
     whenToastsReady(() => toast.error('Session expired', { toastId: 'session-expired' }))
     throw toLogin(request)

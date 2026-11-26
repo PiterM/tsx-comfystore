@@ -96,7 +96,7 @@ describe('requireAuth', () => {
   })
 
   it.each([
-    ['/checkout', 'Checkout'],
+    ['/checkout', 'Your Cart Is Empty'],
     ['/orders', 'Orders'],
   ])('lets a logged-in user open %s', async (path, name) => {
     const { location } = setup(path, { loggedIn: true })
@@ -125,7 +125,7 @@ describe('requireAuth', () => {
 
     logIn()
 
-    await heading('Checkout')
+    await heading('Place Your Order')
     expect(location()).toBe('/checkout')
     // Przycisk wstecz nie wraca do formularza logowania
     await act(() => router.navigate(-1))
@@ -204,7 +204,7 @@ describe('expired session', () => {
   it('ends the session when an action answers 401', async () => {
     const tree = withRoute(routes, 'checkout', { action: failing(401) })
     const { store, queryClient, router } = setup('/checkout', { loggedIn: true, tree })
-    await heading('Checkout')
+    await heading('Your Cart Is Empty')
 
     await act(() => router.navigate('/checkout', { formMethod: 'post', formData: new FormData() }))
 

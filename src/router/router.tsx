@@ -10,6 +10,7 @@ import MainLayout from '../layouts/MainLayout'
 import RootLayout from '../layouts/RootLayout'
 import { addToCartAction } from './actions/addToCart'
 import { cartAction } from './actions/cart'
+import { checkoutAction } from './actions/checkout'
 import { loginAction } from './actions/login'
 import { logoutAction } from './actions/logout'
 import { registerAction } from './actions/register'
@@ -64,6 +65,7 @@ export const routes: RouteObject[] = [
               {
                 path: 'checkout',
                 middleware: [requireAuth],
+                action: checkoutAction,
                 lazy: page(() => import('../pages/Checkout')),
               },
               {

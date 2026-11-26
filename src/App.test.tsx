@@ -54,7 +54,7 @@ describe('App routes', () => {
     ['/products', 'Products'],
     ['/products/7', 'Reclining Sectional Sofa'],
     ['/cart', 'Your Cart Is Empty'],
-    ['/checkout', 'Checkout'],
+    ['/checkout', 'Your Cart Is Empty'],
     ['/orders', 'Orders'],
     ['/login', 'Login'],
     ['/register', 'Register'],

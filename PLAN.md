@@ -45,7 +45,7 @@ the commit.
 | 7.1  | Registration and login                          | 2.3, 3.2, 1.4      | done   |
 | 7.2  | Guest user and logout                           | 7.1                | done   |
 | 7.3  | Route guards and session expiry                 | 7.1, 6.2, 2.2      | done   |
-| 8.1  | Checkout                                        | 7.3, 6.2           | todo   |
+| 8.1  | Checkout                                        | 7.3, 6.2           | done   |
 | 8.2  | Order history                                   | 8.1                | todo   |
 | 9.1  | Visual and responsive pass                      | 4.2, 4.3, 5.2, 8.2 | todo   |
 | 9.2  | Accessibility pass                              | 9.1                | todo   |
@@ -463,6 +463,8 @@ test environment.
 - Notifications raised by route guards wait for the toast container
   (`src/utils/toastsReady.ts`): under `StrictMode` react-toastify drops earlier ones. `StrictMode`
   stays at the root, because nested inside `App` it did not double-mount effects.
+- Order and registration submissions share the request that is already running
+  (`createSingleFlight`): a disabled button alone let three quick Enters send three orders.
 - Pages are loaded on demand (agreed, `SPEC.md` 5.1). `lazy` is written as a function: with the
   object form React Router 8.5.3 deletes loaded keys from the shared `routes` array, so a second
   router (in tests) got routes without components.
@@ -842,6 +844,24 @@ Some tests failed at random under load. Delaying `setImmediate`, which React use
 made four of them fail every time. Three only needed to wait. The fourth showed a gap in
 `ProductFilters` (task 5.1): a late effect of the first render could consume the remembered field,
 so the focus was not restored.
+
+## Checkout (task 8.1)
+
+`src/pages/Checkout.tsx`, `src/router/actions/checkout.ts` and `createSingleFlight.ts`,
+`src/api/isRejectedToken.ts` (shared with `requireAuth`), `src/components/ui/useFocusFirstError.ts`
+(shared with `AuthForm`). Tests that only open `/checkout` expect its new heading.
+
+- A browser check found three `POST /orders` for three quick Enters; fixed, and the registration
+  got the same protection.
+- While the redirect to `/orders` is pending the page shows a skeleton, not the empty cart.
+- The cart is not cleared if someone logged out while the order was being sent.
+- In headless Chromium the page matched `checkout.html` and `checkout-empty.html` pixel for pixel
+  at 390, 768 and 1280 px in both themes; with a focused input a few pixels differed.
+- One live order, agreed with the user, placed with the guest account. It stays in the database.
+
+Left for later tasks:
+
+- 8.2: the list has one order; checking the order of the list needs a second one (ask first).
 
 ## TypeScript 6
 
