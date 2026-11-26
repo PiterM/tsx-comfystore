@@ -1,7 +1,7 @@
 # ComfyStore — Project Specification
 
-Status: **draft, awaiting review**. Nothing in this document is implemented yet beyond the
-boilerplate described in `PLAN.md`.
+This document describes what the application does. What is already built, task by task, is
+tracked in `PLAN.md`.
 
 ## 1. Goal and scope
 
@@ -116,6 +116,22 @@ node scripts/screenshots.mjs index.html=/ cart.html=/cart
 - Mockups need internet access (Tailwind CDN, fonts, images).
 - States that need a session or cart items are prepared and checked by hand.
 
+### 3.6 Departures from the mockups
+
+Visible differences that are intended. Everything else should match.
+
+| Where                    | Difference                                                          |
+| ------------------------ | ------------------------------------------------------------------- |
+| `/login`, `/register`    | dark page background in the dark theme (section 3.4, Q5)            |
+| orders table             | text wraps and cells are narrower below `md` (section 9.8)          |
+| order cards, cart lines  | a very long word wraps instead of leaving its box                   |
+| product titles           | the same, on cards, list rows and the detail page                   |
+| header                   | a very long username is cut off with an ellipsis                    |
+| color swatches, carousel | own keyboard focus outline: dashed on swatches, inset on the slides |
+
+States that the mockups do not contain (errors, loading, empty orders, field errors, the
+logged-out top bar) are not departures.
+
 ## 4. Architecture
 
 ### 4.1 Responsibilities
@@ -143,24 +159,27 @@ Components never call `axios` directly.
 
 ```
 src/
-├── api/          client.ts, auth.ts, products.ts, orders.ts, types.ts
+├── api/          client.ts, auth.ts, products.ts, orders.ts, types.ts, isRejectedToken.ts
 ├── queries/      queryClient.ts, products.ts, orders.ts
 ├── store/        store.ts, hooks.ts, userSlice.ts, cartSlice.ts, persistence.ts
-├── router/       router.tsx, context.ts, middleware/, loaders/, actions/
+├── router/       router.tsx, context.ts, endSession.ts, middleware/, loaders/, actions/
 ├── layouts/      RootLayout.tsx, MainLayout.tsx, AuthLayout.tsx
 ├── pages/        one file per route
-├── components/   ui/, layout/, products/, cart/, orders/, errors/, icons/
-├── utils/        formatPrice.ts, formatDate.ts, pagination.ts, cartTotals.ts,
-│                 productFilters.ts, formatProductCount.ts, isRecord.ts
+├── components/   ui/, layout/, products/, cart/, orders/, auth/, errors/, icons/
+├── utils/        authValidation.ts, cartTotals.ts, formatDate.ts, formatPrice.ts,
+│                 formatProductCount.ts, forms.ts, isRecord.ts, pagination.ts, parsePage.ts,
+│                 parseProductId.ts, productFilters.ts, safeRedirect.ts, toastsReady.ts
 ├── config.ts     API base URL, tax rate, shipping fee, limits, guest account
-├── test/         setup.ts, renderWithProviders.tsx, fakeAdapter.ts, fixtures/
+├── test/         setup.ts, renderApp.tsx, renderWithProviders.tsx, fakeAdapter.ts, mockup.ts,
+│                 fixtures/
 ├── App.tsx       providers + RouterProvider
 ├── setupApp.ts   creates and connects the store, the query client and the API token
-└── main.tsx
+├── main.tsx      entry point
+└── index.css     design tokens and global styles
 ```
 
-Tests sit next to the code they cover (`*.test.ts(x)`). The placeholder test in
-`App.test.tsx` is replaced.
+Tests sit next to the code they cover (`*.test.ts(x)`). Tests of the whole application use
+`renderApp` and `setupAppTests` from `src/test/renderApp.tsx`.
 
 ### 4.3 Providers
 
@@ -545,8 +564,8 @@ The status of each step is tracked in `PLAN.md`. Verification, plan updates and 
 
 ## 15. Acceptance criteria
 
-- Every mockup state in section 3.2 can be reproduced and matches visually, apart from the departure in
-  section 3.4 (Q5).
+- Every mockup state in section 3.2 can be reproduced and matches visually, apart from the
+  departures in section 3.6.
 - A new user can register, log in, add products, place an order and see it in Orders.
 - Guest login works.
 - Checkout and Orders are unreachable and hidden when logged out.

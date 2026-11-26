@@ -47,6 +47,7 @@ the commit.
 | 7.3  | Route guards and session expiry                 | 7.1, 6.2, 2.2      | done   |
 | 8.1  | Checkout                                        | 7.3, 6.2           | done   |
 | 8.2  | Order history                                   | 8.1                | done   |
+| 8.3  | Code review follow-up                           | 8.2                | done   |
 | 9.1  | Visual and responsive pass                      | 4.2, 4.3, 5.2, 8.2 | todo   |
 | 9.2  | Accessibility pass                              | 9.1                | todo   |
 | 9.3  | Acceptance of version 1                         | 9.2                | todo   |
@@ -319,6 +320,16 @@ the commit.
 - **Depends on:** 8.1
 - **Risks:** The default sort order of the API is unknown. The guest account has many pages.
 
+#### 8.3 Code review follow-up
+
+- **Description:** Points of the code review that the user chose: first 10 (unused type, stale and
+  overlong comments), 11 (one helper that renders the app in tests) and 13 (outdated documents).
+- **Result:** `src/test/renderApp.tsx`, updated tests, `SPEC.md` and this plan.
+- **Done when:** No behaviour changes; the same tests with the same assertions pass.
+- **Verification:** Base checks; compare the assertions before and after.
+- **Depends on:** 8.2
+- **Risks:** A shared helper could hide a difference that a test relied on.
+
 ### Stage 9: Quality and release
 
 #### 9.1 Visual and responsive pass
@@ -363,12 +374,8 @@ test environment.
 
 ### Decisions needed from the user
 
-| Decision                         | Before task             |
-| -------------------------------- | ----------------------- |
-| Q6: lorem ipsum                  | 4.3                     |
-| Q3: behaviour after "Add to bag" | 6.1                     |
-| Q2: guest account                | 7.2                     |
-| Consent for live write requests  | 7.1, 7.2, 8.1, 8.2, 9.3 |
+All open questions of `SPEC.md` section 16 are decided. Every live write request still needs
+consent before it is sent (next: 9.3).
 
 ## Decisions
 
@@ -392,8 +399,8 @@ test environment.
   every function was rejected: the spec asks for one client and tests only swap its adapter.
 - `ApiError` keeps the status (`null` without a response), message and details, but not the
   original error, whose request holds the password or the token.
-- `createOrder` returns nothing: the documented response differs from the other endpoints and is
-  not verified.
+- `createOrder` returns nothing: the app only needs to know that it succeeded. The response is a
+  flat object, unlike the other endpoints.
 - The store is created by `setupStore()`, not exported as an instance, so the app and every test
   get their own.
 - `itemAdded` builds `cartID` itself, so the color cannot be left out.
@@ -889,6 +896,20 @@ words.
 Found in a code review: three quick Enters on the login form sent three requests and showed three
 notifications, after success and after a wrong password. `src/router/actions/login.ts` now uses
 `createSingleFlight`, as checkout and registration do. Checked in Chromium with a mocked API.
+
+## Code review follow-up (task 8.3)
+
+Points 10, 11 and 13 of the review. No behaviour changes.
+
+- 10: removed the unused `ApiErrorResponse` type, corrected two comments that still called orders
+  unverified, wrapped three comments longer than 100 characters.
+- 11: `src/test/renderApp.tsx` builds the app for the tests of all pages and the router, and
+  `setupAppTests()` holds the shared preparation and cleanup. The same 598 tests run, with the same
+  assertion lines.
+- 13: `SPEC.md` no longer calls itself an unimplemented draft, section 4.2 matches the files, and the
+  departures from the mockups are listed in the new section 3.6, which section 15 now refers to.
+
+The other points of the review (2-9, 12, 14-16) are not decided yet.
 
 ## TypeScript 6
 
