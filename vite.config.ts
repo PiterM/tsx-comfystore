@@ -9,6 +9,17 @@ import tailwindcss from '@tailwindcss/vite'
 // konfigurację przez PostCSS (nie jest potrzebny postcss.config.js)
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          // Biblioteki w osobnym pliku: zmieniają się rzadko, więc zostają w pamięci przeglądarki.
+          // "$initial" pomija te, których potrzebują tylko strony pobierane na żądanie.
+          groups: [{ name: 'vendor', test: /node_modules/, tags: ['$initial'] }],
+        },
+      },
+    },
+  },
   test: {
     globals: true,
     environment: 'jsdom',

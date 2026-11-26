@@ -667,8 +667,19 @@ The gain is that new pages no longer grow the main bundle.
 Left for later tasks:
 
 - 5.1 onwards: add a new page with `lazy: page(...)`; keep its loader and action static.
-- The main bundle has about 9 kB left below Vite's warning. Splitting the libraries into their own
-  chunk would be the effective next step and needs a decision.
+- The main bundle had about 9 kB left below Vite's warning; see the vendor chunk below.
+
+## Vendor chunk
+
+Libraries needed from the start go into a `vendor` chunk (`vite.config.ts`, agreed). The main
+file went from 490.73 to 20.93 kB, `vendor` is 470.22 kB; the total is about the same. The
+`$initial` tag leaves libraries used only by pages with those pages: in a temporary build
+`dayjs` landed in the orders chunk and the `vendor` file name did not change.
+
+Left for later tasks:
+
+- `vendor` has about 30 kB left below Vite's 500 kB warning. A new library needed from the start
+  counts against it.
 
 ## TypeScript 6
 
