@@ -1,6 +1,6 @@
 import type { Order, OrdersResponse } from '../../api/types'
 
-// Według przykładu z Postmana, niesprawdzone na żywym API
+// Kształt jak w odpowiedzi API (bez pól, których aplikacja nie czyta)
 export const order: Order = {
   id: 45,
   attributes: {
@@ -28,3 +28,16 @@ export const ordersResponse: OrdersResponse = {
   data: [order],
   meta: { pagination: { page: 1, pageSize: 10, pageCount: 1, total: 1 } },
 }
+
+// Strona listy z "count" zamówieniami; "meta" można nadpisać, żeby udawać kolejne strony
+export const ordersPageOf = (
+  count: number,
+  pagination: Partial<OrdersResponse['meta']['pagination']> = {}
+): OrdersResponse => ({
+  data: Array.from({ length: count }, (_, index) => ({
+    ...order,
+    id: order.id + index,
+    attributes: { ...order.attributes, name: `Customer ${index + 1}` },
+  })),
+  meta: { pagination: { page: 1, pageSize: 10, pageCount: 1, total: count, ...pagination } },
+})

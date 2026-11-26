@@ -9,6 +9,7 @@ import { setupStore } from './store/store'
 import { loginSucceeded } from './store/userSlice'
 import { installFakeAdapter } from './test/fakeAdapter'
 import { user } from './test/fixtures/auth'
+import { ordersResponse } from './test/fixtures/orders'
 import { productsResponse, sofa } from './test/fixtures/products'
 import { createTestQueryClient } from './test/renderWithProviders'
 
@@ -55,12 +56,13 @@ describe('App routes', () => {
     ['/products/7', 'Reclining Sectional Sofa'],
     ['/cart', 'Your Cart Is Empty'],
     ['/checkout', 'Your Cart Is Empty'],
-    ['/orders', 'Orders'],
+    ['/orders', 'Your Orders'],
     ['/login', 'Login'],
     ['/register', 'Register'],
   ])('renders %s inside a main landmark', async (path, name) => {
     // Strona produktu oczekuje jednego produktu, a nie listy
     if (path === '/products/7') api.replyWith({ status: 200, data: { data: sofa } })
+    if (path === '/orders') api.replyWith({ status: 200, data: ordersResponse })
     // Zamówienia i płatność są tylko dla zalogowanych
     const store = setupStore()
     if (path === '/checkout' || path === '/orders') {

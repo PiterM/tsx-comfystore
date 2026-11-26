@@ -12,6 +12,7 @@ import { setupStore } from '../store/store'
 import { loginSucceeded, selectToken } from '../store/userSlice'
 import { installFakeAdapter } from '../test/fakeAdapter'
 import { user } from '../test/fixtures/auth'
+import { ordersResponse } from '../test/fixtures/orders'
 import { createTestQueryClient } from '../test/renderWithProviders'
 import { createGetContext } from './context'
 import { routes } from './router'
@@ -97,8 +98,9 @@ describe('requireAuth', () => {
 
   it.each([
     ['/checkout', 'Your Cart Is Empty'],
-    ['/orders', 'Orders'],
+    ['/orders', 'Your Orders'],
   ])('lets a logged-in user open %s', async (path, name) => {
+    api.replyWith({ status: 200, data: ordersResponse })
     const { location } = setup(path, { loggedIn: true })
 
     await heading(name)

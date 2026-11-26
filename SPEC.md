@@ -271,8 +271,7 @@ Checked with public GET requests while writing this spec.
   `error.message`, e.g. `Email or Username are already taken`, `Invalid identifier or password`.
 - `POST /orders` returns 200 with a flat object (`id`, `name`, `address`, ...), without `data`.
 - `GET /orders` returns `{ data: [{ id, attributes }], meta }` and pages with `page`.
-  `sort=createdAt:desc` is accepted.
-- Not checked (needs a second order): the default order of the list and the effect of `sort`.
+  The list is newest first, 10 per page. `sort` and `pageSize` are accepted but ignored.
 
 ### 6.4 React Query
 
@@ -447,9 +446,8 @@ Static content from the mockup.
 - Columns: Name, Address, Products (`numItemsInCart`), Cost (`orderTotal`), Date.
 - Date format `hh:mm a - MMM Do, YYYY`, local time.
 - Striped rows in the table, cards below `sm`.
-- Newest first. If the API does not return that order, request it with a `sort` parameter
-  (to be verified).
-- `?page=N` pagination.
+- Newest first. This is the order of the API, which ignores a `sort` parameter.
+- `?page=N` pagination. A page past the last one shows the first.
 - No orders (not in the mockups): `EmptyState` with **Browse Products**.
 
 ### 9.9 Login and register

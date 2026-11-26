@@ -1,5 +1,6 @@
 import { MAX_PRICE_FILTER_CENTS, PRICE_FILTER_STEP_CENTS } from '../config'
 import { parseCents } from './formatPrice'
+import { parsePage } from './parsePage'
 
 // "high", a nie "hight" z makiety, bo tylko ta wartość sortuje w API
 const SORT_ORDERS = ['a-z', 'z-a', 'low', 'high'] as const
@@ -24,11 +25,6 @@ const parsePrice = (value: string | null): number => {
   if (cents === null || cents > MAX_PRICE_FILTER_CENTS) return MAX_PRICE_FILTER_CENTS
   // Suwak liczy w pełnych dolarach; inaczej pokazałby inną cenę niż ta, po której filtrujemy
   return cents - (cents % PRICE_FILTER_STEP_CENTS)
-}
-
-const parsePage = (value: string | null): number => {
-  const page = Number(value)
-  return /^\d+$/.test(value ?? '') && Number.isSafeInteger(page) && page > 0 ? page : 1
 }
 
 export const parseProductFilters = (params: URLSearchParams): ProductFilters => {

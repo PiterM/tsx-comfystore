@@ -17,6 +17,7 @@ import { registerAction } from './actions/register'
 import { createGetContext } from './context'
 import type { AppDependencies } from './context'
 import { homeLoader } from './loaders/home'
+import { ordersLoader } from './loaders/orders'
 import { productDetailLoader } from './loaders/productDetail'
 import { productsLoader } from './loaders/products'
 import { guestOnly, requireAuth } from './middleware/auth'
@@ -71,6 +72,7 @@ export const routes: RouteObject[] = [
               {
                 path: 'orders',
                 middleware: [requireAuth],
+                loader: ordersLoader,
                 lazy: page(() => import('../pages/Orders')),
               },
               {

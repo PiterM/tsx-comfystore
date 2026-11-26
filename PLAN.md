@@ -46,7 +46,7 @@ the commit.
 | 7.2  | Guest user and logout                           | 7.1                | done   |
 | 7.3  | Route guards and session expiry                 | 7.1, 6.2, 2.2      | done   |
 | 8.1  | Checkout                                        | 7.3, 6.2           | done   |
-| 8.2  | Order history                                   | 8.1                | todo   |
+| 8.2  | Order history                                   | 8.1                | done   |
 | 9.1  | Visual and responsive pass                      | 4.2, 4.3, 5.2, 8.2 | todo   |
 | 9.2  | Accessibility pass                              | 9.1                | todo   |
 | 9.3  | Acceptance of version 1                         | 9.2                | todo   |
@@ -862,6 +862,19 @@ so the focus was not restored.
 Left for later tasks:
 
 - 8.2: the list has one order; checking the order of the list needs a second one (ask first).
+
+## Order history (task 8.2)
+
+`src/pages/Orders.tsx`, `src/components/orders/` (`OrdersTable`, `OrderCards`, `orderFields`),
+`src/router/loaders/orders.ts`, `src/utils/parsePage.ts` (moved out of `productFilters`).
+Tests that open `/orders` now answer with orders and expect "Your Orders".
+
+- The orders mockups match pixel for pixel at 390, 640, 768 and 1280 px in both themes (Chromium,
+  devtools button hidden). Cards are description lists; long words wrap inside them.
+- One live run, agreed with the user: guest login and a second test order, which appeared first.
+  `sort=createdAt:asc` returned the same order, so no `sort` is sent (`SPEC.md` 6.3).
+- Pagination was not verified live: the guest account has fewer than 10 orders and the API ignores
+  `pageSize`.
 
 ## TypeScript 6
 

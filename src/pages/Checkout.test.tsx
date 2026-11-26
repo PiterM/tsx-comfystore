@@ -14,6 +14,7 @@ import { setupStore } from '../store/store'
 import { loginSucceeded } from '../store/userSlice'
 import { installFakeAdapter } from '../test/fakeAdapter'
 import { user } from '../test/fixtures/auth'
+import { ordersResponse } from '../test/fixtures/orders'
 import { classes, find, shape } from '../test/mockup'
 import type { Shape } from '../test/mockup'
 import { createTestQueryClient } from '../test/renderWithProviders'
@@ -22,7 +23,8 @@ let api: ReturnType<typeof installFakeAdapter>
 
 beforeEach(() => {
   api = installFakeAdapter()
-  api.replyWith({ status: 200, data: {} })
+  // Po zamówieniu otwiera się lista zamówień, więc ta odpowiedź musi pasować do niej
+  api.replyWith({ status: 200, data: ordersResponse })
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
 
@@ -68,9 +70,12 @@ const holdRequests = () => {
   const requests: unknown[] = []
   let release = () => {}
   apiClient.defaults.adapter = (config) => {
+    const reply = { data: ordersResponse, status: 200, statusText: '', headers: {}, config }
+    // Wstrzymywane i liczone są tylko zamówienia; lista po nich odpowiada od razu
+    if (config.method !== 'post') return Promise.resolve(reply)
     requests.push(config)
     return new Promise((resolve) => {
-      release = () => resolve({ data: {}, status: 200, statusText: '', headers: {}, config })
+      release = () => resolve(reply)
     })
   }
   return { requests, release: () => act(async () => release()) }
@@ -122,7 +127,7 @@ describe('Checkout page', () => {
 
     fireEvent.click(button())
 
-    await title('Orders')
+    await title('Your Orders')
     expect(router.state.location.pathname).toBe('/orders')
     expect(await screen.findByText('Order placed')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Cart, 0 items' })).toBeInTheDocument()
@@ -158,7 +163,7 @@ describe('Checkout page', () => {
 
     expect(held.requests).toHaveLength(1)
     await held.release()
-    await title('Orders')
+    await title('Your Orders')
     expect(held.requests).toHaveLength(1)
   })
 
@@ -177,7 +182,7 @@ describe('Checkout page', () => {
 
     expect(held.requests).toHaveLength(1)
     await held.release()
-    await title('Orders')
+    await title('Your Orders')
     expect(await screen.findAllByText('Order placed')).toHaveLength(1)
   })
 
