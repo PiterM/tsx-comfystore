@@ -365,12 +365,11 @@ the commit.
 
 ### Risks for the whole project
 
-| Risk                                                 | Response                                                                |
-| ---------------------------------------------------- | ----------------------------------------------------------------------- |
-| The public API is slow, down or its data changes     | long timeout, error views, tests on fixtures only                       |
-| System packages vanish when the container is rebuilt | repeat the setup in `SPEC.md` 3.5                                       |
-| Node is an alpha version (27)                        | use an LTS release, for example 24, if odd errors appear                |
-| Lint does not check React hook rules                 | review hooks by hand; adding `eslint-plugin-react-hooks` needs approval |
+| Risk                                                 | Response                                                 |
+| ---------------------------------------------------- | -------------------------------------------------------- |
+| The public API is slow, down or its data changes     | long timeout, error views, tests on fixtures only        |
+| System packages vanish when the container is rebuilt | repeat the setup in `SPEC.md` 3.5                        |
+| Node is an alpha version (27)                        | use an LTS release, for example 24, if odd errors appear |
 
 Checked with temporary tests: `localStorage`, router actions and router middleware work in the
 test environment.
@@ -396,8 +395,7 @@ consent before it is sent (next: 9.3).
 - Invalid money input never becomes a made-up value: `formatPrice` and `formatDate` return an
   empty string, and cart totals skip a line with a bad price or amount.
 - The tax rate is an integer percentage, so totals are computed without fractional factors.
-- `VITE_API_URL` is type-checked in `config.ts` instead of declaring `ImportMetaEnv`, which the
-  lint rule `no-unused-vars` rejects.
+- `VITE_API_URL` is type-checked in `config.ts` instead of declaring `ImportMetaEnv`.
 - One shared axios instance gets the token through `setTokenGetter`. A client factory passed to
   every function was rejected: the spec asks for one client and tests only swap its adapter.
 - `ApiError` keeps the status (`null` without a response), message and details, but not the
@@ -993,6 +991,12 @@ same way.
 ## Mobile menu closes on Escape (decided after 9.2)
 
 `NavBar` closes the menu on `Escape` and gives the focus back to the menu button (`SPEC.md` 9.1).
+
+## Lint plugins (review point 15, approved)
+
+Added `@typescript-eslint/eslint-plugin` 8 and `eslint-plugin-react-hooks` 7 with their recommended
+rules; `STACK.md` lists them. The existing code had no findings; a temporary broken file confirmed
+the rules are active. The workaround type in `FormRange` is gone. No installed version changed.
 
 ## TypeScript 6
 

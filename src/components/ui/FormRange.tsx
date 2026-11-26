@@ -1,6 +1,5 @@
 import { useId, useState } from 'react'
 import type { ComponentProps } from 'react'
-import type { formatPrice } from '../../utils/formatPrice'
 import { CHOICE_ACCENT, LABEL_TEXT } from './fieldClasses'
 
 type FormRangeProps = Omit<
@@ -12,8 +11,7 @@ type FormRangeProps = Omit<
   min: number
   max: number
   defaultValue: number
-  // Typ wzięty z formatPrice: lint bierze nazwę parametru we własnym typie funkcji za nieużytą
-  formatValue: typeof formatPrice
+  formatValue: (value: number) => string
 }
 
 // Jak pozostałe pola przyjmuje tylko wartość początkową; nową trzeba podać razem z nowym "key".
