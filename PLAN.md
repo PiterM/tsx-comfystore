@@ -33,7 +33,7 @@ the commit.
 | 2.1  | Router, layouts and providers                   | 1.4, 1.5           | done   |
 | 2.2  | Header, navigation and theme                    | 2.1, 0.1           | done   |
 | 2.3  | Toasts, error pages and loading states          | 2.1, 3.1           | done   |
-| 3.1  | Basic components                                | 2.1, 0.1           | todo   |
+| 3.1  | Basic components                                | 2.1, 0.1           | done   |
 | 3.2  | Form controls                                   | 3.1                | todo   |
 | 4.1  | Product cards and grid                          | 3.1                | todo   |
 | 4.2  | Home page with carousel                         | 4.1, 2.3           | todo   |
@@ -432,6 +432,10 @@ test environment.
   response get the generic view.
 - "Try again" reruns the loaders of the current address with `useRevalidator`.
 - The skeleton class is `shimmer`, because daisyUI already styles `skeleton` and `progress`.
+- UI components add only the shared mockup classes; spacing, width and text size come from the
+  caller through `className`. A class merging library was not added.
+- Component tests read the mockup files and compare class lists, so a changed mockup or
+  component shows up as a failing test.
 
 # Change log
 
@@ -559,6 +563,15 @@ Left for later tasks:
 - 3.1: add `Card`, `PageContainer`, `SectionTitle` and the `outline` and `link` button variants.
 - 6.1: throw a 404 for a non-numeric product id; `ProductError` then shows "Product not found".
 - 7.3: until then an expired session (401, 403) shows the generic error view.
+
+## UI building blocks: basic components (task 3.1)
+
+`Card`, `PageContainer`, `SectionTitle` and the `outline` and `link` variants of `Button` and
+`ButtonLink` in `src/components/ui/`. `AuthLayout` now uses `Card`; `EmptyState` and
+`PageSkeleton` use `PageContainer`. The header keeps its own containers. In a headless browser
+the buttons, the card and the section title matched the mockup elements pixel for pixel, normal
+and hovered, in both themes. On the dark theme the elements of `login.html` were compared on the
+background of the other pages (Q5). Keyboard focus keeps the browser default, as in the mockups.
 
 ## TypeScript 6
 

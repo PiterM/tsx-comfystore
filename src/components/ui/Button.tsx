@@ -1,8 +1,13 @@
 import type { ComponentProps } from 'react'
-import { BUTTON_CLASSES } from './buttonClasses'
+import { buttonClassName } from './buttonClasses'
+import type { ButtonVariant } from './buttonClasses'
 
-const Button = ({ className = '', type = 'button', ...props }: ComponentProps<'button'>) => (
-  <button type={type} className={`${BUTTON_CLASSES} ${className}`} {...props} />
+type ButtonProps = ComponentProps<'button'> & {
+  variant?: ButtonVariant
+}
+
+const Button = ({ variant = 'primary', className, type = 'button', ...props }: ButtonProps) => (
+  <button type={type} className={buttonClassName(variant, className)} {...props} />
 )
 
 export default Button
