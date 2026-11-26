@@ -447,6 +447,9 @@ test environment.
 - The carousel also pauses while keyboard focus is inside (agreed, `SPEC.md` 9.2), because the
   focused slide would otherwise move away. Focus left by a mouse click does not pause it.
 - Home and About keep the lorem ipsum (Q6).
+- Pages are loaded on demand (agreed, `SPEC.md` 5.1). `lazy` is written as a function: with the
+  object form React Router 8.5.3 deletes loaded keys from the shared `routes` array, so a second
+  router (in tests) got routes without components.
 
 # Change log
 
@@ -649,6 +652,23 @@ Left for later tasks:
 badge keeps "We love comfy" separate words for screen readers. `App.test.tsx` expects the new
 heading. In headless Chromium the section matched the mockup pixel for pixel at 390, 768 and
 1280 px in both themes.
+
+## Pages loaded on demand
+
+Between tasks 4.3 and 5.1, `src/router/router.tsx` loads every page with `route.lazy`;
+`src/router/router.test.ts` checks it. The main bundle went from 495.07 to 490.73 kB only: about
+450 kB of it are libraries (mostly React DOM, React Router and axios), and the app code was 24 kB.
+The gain is that new pages no longer grow the main bundle.
+
+- On the first load, `/login` and `/register` are blank until their code arrives.
+- A page that cannot be downloaded shows "Unexpected error" with the header.
+- In `App.test.tsx` the route test now waits for the heading before looking for `<main>`.
+
+Left for later tasks:
+
+- 5.1 onwards: add a new page with `lazy: page(...)`; keep its loader and action static.
+- The main bundle has about 9 kB left below Vite's warning. Splitting the libraries into their own
+  chunk would be the effective next step and needs a decision.
 
 ## TypeScript 6
 

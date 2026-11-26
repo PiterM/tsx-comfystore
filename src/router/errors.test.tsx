@@ -14,7 +14,11 @@ import { routes } from './router'
 // Prawdziwe drzewo tras z podmienioną jedną trasą, np. z loaderem, który zawodzi
 const withRoute = (tree: RouteObject[], path: string, overrides: RouteObject): RouteObject[] =>
   tree.map((route) => {
-    if (route.path === path) return { ...route, ...overrides } as RouteObject
+    if (route.path === path) {
+      // Podmieniony komponent zastępuje też ten pobierany na żądanie
+      const lazy = overrides.Component ? undefined : route.lazy
+      return { ...route, lazy, ...overrides } as RouteObject
+    }
     if (!route.children) return route
     return { ...route, children: withRoute(route.children, path, overrides) } as RouteObject
   })
@@ -142,6 +146,15 @@ describe('failed loading', () => {
 })
 
 describe('render errors', () => {
+  it('shows a generic error below the header when a page cannot be downloaded', async () => {
+    const lazy = () => Promise.reject(new TypeError('secret chunk address'))
+    renderApp('/about', withRoute(routes, 'about', { lazy }))
+
+    await heading('Unexpected error')
+    expect(screen.getByRole('banner')).toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent('secret')
+  })
+
   it('shows a generic error below the header, without details', async () => {
     renderApp('/about', withRoute(routes, 'about', { Component: Broken }))
 

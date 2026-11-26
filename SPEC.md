@@ -188,6 +188,8 @@ Tests sit next to the code they cover (`*.test.ts(x)`). The placeholder test in
 - `RootLayout`: scroll restoration, global pending indicator, root `ErrorBoundary`.
 - `MainLayout`: header + `<main>` + nested `ErrorBoundary`, so errors keep the navigation.
 - `AuthLayout`: centered card without header.
+- Page components are downloaded on demand (`route.lazy`). Layouts, error views and loaders stay
+  in the main bundle, so data loads in parallel with the page code.
 
 ### 5.2 Router context and middleware
 

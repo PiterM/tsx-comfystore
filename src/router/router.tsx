@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react'
 import { createBrowserRouter, data, redirect } from 'react-router'
 import type { RouteObject } from 'react-router'
 import ProductError from '../components/errors/ProductError'
@@ -7,18 +8,17 @@ import PageSkeleton from '../components/layout/PageSkeleton'
 import AuthLayout from '../layouts/AuthLayout'
 import MainLayout from '../layouts/MainLayout'
 import RootLayout from '../layouts/RootLayout'
-import About from '../pages/About'
-import Cart from '../pages/Cart'
-import Checkout from '../pages/Checkout'
-import Home from '../pages/Home'
-import Login from '../pages/Login'
-import Orders from '../pages/Orders'
-import ProductDetail from '../pages/ProductDetail'
-import Products from '../pages/Products'
-import Register from '../pages/Register'
 import { createGetContext } from './context'
 import type { AppDependencies } from './context'
 import { homeLoader } from './loaders/home'
+
+// Kod strony jest pobierany dopiero przy wejściu na nią. Loadery zostają w głównym pliku,
+// więc dane ładują się równolegle z kodem, a nie dopiero po nim.
+// "lazy" musi być funkcją: z obiektu router usuwa wczytane pola w tej tablicy, więc drugi router
+// zbudowany z niej (np. w testach) dostałby trasy bez komponentów.
+const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
+  Component: (await load()).default,
+})
 
 export const routes: RouteObject[] = [
   {
@@ -35,17 +35,17 @@ export const routes: RouteObject[] = [
             ErrorBoundary: RouteError,
             HydrateFallback: PageSkeleton,
             children: [
-              { index: true, loader: homeLoader, Component: Home },
-              { path: 'about', Component: About },
-              { path: 'products', Component: Products },
+              { index: true, loader: homeLoader, lazy: page(() => import('../pages/Home')) },
+              { path: 'about', lazy: page(() => import('../pages/About')) },
+              { path: 'products', lazy: page(() => import('../pages/Products')) },
               {
                 path: 'products/:productId',
-                Component: ProductDetail,
+                lazy: page(() => import('../pages/ProductDetail')),
                 ErrorBoundary: ProductError,
               },
-              { path: 'cart', Component: Cart },
-              { path: 'checkout', Component: Checkout },
-              { path: 'orders', Component: Orders },
+              { path: 'cart', lazy: page(() => import('../pages/Cart')) },
+              { path: 'checkout', lazy: page(() => import('../pages/Checkout')) },
+              { path: 'orders', lazy: page(() => import('../pages/Orders')) },
               {
                 path: '*',
                 loader: () => {
@@ -61,8 +61,8 @@ export const routes: RouteObject[] = [
       {
         Component: AuthLayout,
         children: [
-          { path: 'login', Component: Login },
-          { path: 'register', Component: Register },
+          { path: 'login', lazy: page(() => import('../pages/Login')) },
+          { path: 'register', lazy: page(() => import('../pages/Register')) },
         ],
       },
       // Wylogowanie to tylko akcja (POST); wejście pod ten adres niczego nie zmienia

@@ -59,7 +59,10 @@ describe('App routes', () => {
   ])('renders %s inside a main landmark', async (path, name) => {
     renderApp(path)
 
-    expect(screen.getByRole('main')).toContainElement(await heading(name))
+    // Układ logowania pojawia się dopiero razem z pobranym kodem strony
+    const title = await heading(name)
+
+    expect(screen.getByRole('main')).toContainElement(title)
   })
 
   it('has no page for logout and goes home instead', async () => {
