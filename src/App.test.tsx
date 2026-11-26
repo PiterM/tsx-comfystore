@@ -1,27 +1,15 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { createMemoryRouter } from 'react-router'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { toast } from 'react-toastify'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import App from './App'
-import { createGetContext } from './router/context'
-import { routes } from './router/router'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { setupStore } from './store/store'
 import { loginSucceeded } from './store/userSlice'
 import { installFakeAdapter } from './test/fakeAdapter'
 import { user } from './test/fixtures/auth'
 import { ordersResponse } from './test/fixtures/orders'
 import { productsResponse, sofa } from './test/fixtures/products'
-import { createTestQueryClient } from './test/renderWithProviders'
+import { renderApp, setupAppTests } from './test/renderApp'
 
-const renderApp = (path: string, store = setupStore()) => {
-  const dependencies = { store, queryClient: createTestQueryClient() }
-  const router = createMemoryRouter(routes, {
-    initialEntries: [path],
-    getContext: createGetContext(dependencies),
-  })
-  render(<App {...dependencies} router={router} />)
-  return router
-}
+setupAppTests()
 
 const heading = (name: string) => screen.findByRole('heading', { level: 1, name })
 
@@ -36,16 +24,11 @@ beforeEach(() => {
   // Strona główna pobiera produkty
   api = installFakeAdapter()
   api.replyWith({ status: 200, data: productsResponse })
-  // jsdom nie implementuje przewijania
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
 
 afterEach(() => {
   api.restore()
-  vi.restoreAllMocks()
   setScrollY(0)
-  sessionStorage.clear()
-  delete document.documentElement.dataset.theme
 })
 
 describe('App routes', () => {
@@ -68,7 +51,7 @@ describe('App routes', () => {
     if (path === '/checkout' || path === '/orders') {
       store.dispatch(loginSucceeded({ user, token: 'fake-token' }))
     }
-    renderApp(path, store)
+    renderApp(path, { store })
 
     // Układ logowania pojawia się dopiero razem z pobranym kodem strony
     const title = await heading(name)
@@ -77,14 +60,14 @@ describe('App routes', () => {
   })
 
   it('has no page for logout and goes home instead', async () => {
-    const router = renderApp('/logout')
+    const { router } = renderApp('/logout')
 
     await heading(HOME)
     expect(router.state.location.pathname).toBe('/')
   })
 
   it('throws a 404 for an unknown address', async () => {
-    const router = renderApp('/no-such-page')
+    const { router } = renderApp('/no-such-page')
 
     await waitFor(() =>
       expect(Object.values(router.state.errors ?? {})).toEqual([
@@ -96,7 +79,7 @@ describe('App routes', () => {
 
 describe('scroll restoration', () => {
   it('starts a new page at the top and restores the position on the way back', async () => {
-    const router = renderApp('/')
+    const { router } = renderApp('/')
     await heading(HOME)
     setScrollY(300)
 
@@ -111,7 +94,7 @@ describe('scroll restoration', () => {
 
 describe('header and theme', () => {
   it('shows the header on main pages only', async () => {
-    const router = renderApp('/')
+    const { router } = renderApp('/')
     await heading(HOME)
     expect(screen.getByRole('banner')).toBeInTheDocument()
 

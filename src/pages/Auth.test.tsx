@@ -1,19 +1,15 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { createMemoryRouter } from 'react-router'
-import { toast } from 'react-toastify'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import loginMockup from '../../.docs/ui/html_mockup/login.html?raw'
 import registerMockup from '../../.docs/ui/html_mockup/register.html?raw'
 import { apiClient } from '../api/client'
-import App from '../App'
 import { GUEST_ACCOUNT } from '../config'
-import { createGetContext } from '../router/context'
-import { routes } from '../router/router'
-import { setupStore } from '../store/store'
 import { installFakeAdapter } from '../test/fakeAdapter'
 import { productsResponse } from '../test/fixtures/products'
 import { classes, find } from '../test/mockup'
-import { createTestQueryClient } from '../test/renderWithProviders'
+import { renderApp, setupAppTests } from '../test/renderApp'
+
+setupAppTests()
 
 let api: ReturnType<typeof installFakeAdapter>
 
@@ -22,24 +18,16 @@ const session = { jwt: 'fake-token', user: { id: 7, username: 'jane', email: 'j@
 beforeEach(() => {
   api = installFakeAdapter()
   api.replyWith({ status: 200, data: session })
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
 
 afterEach(() => {
   api.restore()
-  vi.restoreAllMocks()
-  act(() => toast.dismiss())
 })
 
 const renderAt = async (path: '/login' | '/register') => {
-  const dependencies = { store: setupStore(), queryClient: createTestQueryClient() }
-  const router = createMemoryRouter(routes, {
-    initialEntries: [path],
-    getContext: createGetContext(dependencies),
-  })
-  render(<App {...dependencies} router={router} />)
+  const { router, store } = renderApp(path)
   await screen.findByRole('heading', { level: 1, name: path === '/login' ? 'Login' : 'Register' })
-  return { router, store: dependencies.store }
+  return { router, store }
 }
 
 const field = (label: string) => screen.getByLabelText<HTMLInputElement>(label)
@@ -91,12 +79,7 @@ describe('Login page', () => {
   })
 
   it('goes to the requested page after logging in', async () => {
-    const dependencies = { store: setupStore(), queryClient: createTestQueryClient() }
-    const router = createMemoryRouter(routes, {
-      initialEntries: ['/login?redirectTo=%2Fabout'],
-      getContext: createGetContext(dependencies),
-    })
-    render(<App {...dependencies} router={router} />)
+    renderApp('/login?redirectTo=%2Fabout')
     await screen.findByRole('heading', { level: 1, name: 'Login' })
     fill()
 

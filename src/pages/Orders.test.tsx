@@ -1,13 +1,8 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { createMemoryRouter } from 'react-router'
-import { toast } from 'react-toastify'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import pagedMockup from '../../.docs/ui/html_mockup/orders-all-page1.html?raw'
 import mockup from '../../.docs/ui/html_mockup/orders.html?raw'
 import type { CartItem, Order } from '../api/types'
-import App from '../App'
-import { createGetContext } from '../router/context'
-import { routes } from '../router/router'
 import { itemAdded } from '../store/cartSlice'
 import { setupStore } from '../store/store'
 import { loginSucceeded, selectToken } from '../store/userSlice'
@@ -15,32 +10,26 @@ import { installFakeAdapter } from '../test/fakeAdapter'
 import { user } from '../test/fixtures/auth'
 import { order, ordersPageOf } from '../test/fixtures/orders'
 import { classes, find, shape } from '../test/mockup'
-import { createTestQueryClient } from '../test/renderWithProviders'
 import { formatDate } from '../utils/formatDate'
+import { renderApp, setupAppTests } from '../test/renderApp'
+
+setupAppTests()
 
 let api: ReturnType<typeof installFakeAdapter>
 
 beforeEach(() => {
   api = installFakeAdapter()
   api.replyWith({ status: 200, data: ordersPageOf(4) })
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
 
 afterEach(() => {
   api.restore()
-  vi.restoreAllMocks()
-  act(() => toast.dismiss())
 })
 
 const renderOrders = (path = '/orders') => {
   const store = setupStore()
   store.dispatch(loginSucceeded({ user, token: 'fake-token' }))
-  const dependencies = { store, queryClient: createTestQueryClient() }
-  const router = createMemoryRouter(routes, {
-    initialEntries: [path],
-    getContext: createGetContext(dependencies),
-  })
-  render(<App {...dependencies} router={router} />)
+  const { router } = renderApp(path, { store })
   return { router, store }
 }
 

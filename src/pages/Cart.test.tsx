@@ -1,19 +1,16 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { createMemoryRouter } from 'react-router'
-import { toast } from 'react-toastify'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
 import emptyMockup from '../../.docs/ui/html_mockup/cart-empty.html?raw'
 import mockup from '../../.docs/ui/html_mockup/cart.html?raw'
 import type { NewCartItem } from '../store/cartSlice'
-import App from '../App'
-import { createGetContext } from '../router/context'
-import { routes } from '../router/router'
 import { itemAdded, selectCartItems } from '../store/cartSlice'
 import { setupPersistentStore } from '../store/persistence'
 import { setupStore } from '../store/store'
 import { classes, find, shape } from '../test/mockup'
 import type { Shape } from '../test/mockup'
-import { createTestQueryClient } from '../test/renderWithProviders'
+import { renderApp, setupAppTests } from '../test/renderApp'
+
+setupAppTests()
 
 const table: NewCartItem = {
   productID: 19,
@@ -34,24 +31,9 @@ const stool: NewCartItem = {
   amount: 2,
 }
 
-beforeEach(() => {
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
-  localStorage.clear()
-  act(() => toast.dismiss())
-})
-
 const renderCart = (items: NewCartItem[] = [table, stool], store = setupStore()) => {
   for (const item of items) store.dispatch(itemAdded(item))
-  const dependencies = { store, queryClient: createTestQueryClient() }
-  const router = createMemoryRouter(routes, {
-    initialEntries: ['/cart'],
-    getContext: createGetContext(dependencies),
-  })
-  render(<App {...dependencies} router={router} />)
+  const { router } = renderApp('/cart', { store })
   return { router, items: () => selectCartItems(store.getState()) }
 }
 

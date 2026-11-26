@@ -1,13 +1,9 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { createMemoryRouter } from 'react-router'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import type { RouteObject } from 'react-router'
-import { toast } from 'react-toastify'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import emptyMockup from '../../.docs/ui/html_mockup/checkout-empty.html?raw'
 import mockup from '../../.docs/ui/html_mockup/checkout.html?raw'
 import { apiClient } from '../api/client'
-import App from '../App'
-import { createGetContext } from '../router/context'
 import { routes } from '../router/router'
 import { itemAdded, selectCartItems } from '../store/cartSlice'
 import { setupStore } from '../store/store'
@@ -17,7 +13,9 @@ import { user } from '../test/fixtures/auth'
 import { ordersResponse } from '../test/fixtures/orders'
 import { classes, find, shape } from '../test/mockup'
 import type { Shape } from '../test/mockup'
-import { createTestQueryClient } from '../test/renderWithProviders'
+import { renderApp, setupAppTests } from '../test/renderApp'
+
+setupAppTests()
 
 let api: ReturnType<typeof installFakeAdapter>
 
@@ -25,13 +23,10 @@ beforeEach(() => {
   api = installFakeAdapter()
   // Po zamówieniu otwiera się lista zamówień, więc ta odpowiedź musi pasować do niej
   api.replyWith({ status: 200, data: ordersResponse })
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
 
 afterEach(() => {
   api.restore()
-  vi.restoreAllMocks()
-  act(() => toast.dismiss())
 })
 
 const line = {
@@ -48,12 +43,7 @@ const renderCheckout = ({ withItem = true, tree = routes as RouteObject[] } = {}
   const store = setupStore()
   store.dispatch(loginSucceeded({ user, token: 'fake-token' }))
   if (withItem) store.dispatch(itemAdded(line))
-  const dependencies = { store, queryClient: createTestQueryClient() }
-  const router = createMemoryRouter(tree, {
-    initialEntries: ['/checkout'],
-    getContext: createGetContext(dependencies),
-  })
-  render(<App {...dependencies} router={router} />)
+  const { router } = renderApp('/checkout', { store, tree })
   return { router, store, items: () => selectCartItems(store.getState()) }
 }
 

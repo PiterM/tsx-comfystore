@@ -1,27 +1,18 @@
-import { render, screen, within } from '@testing-library/react'
-import { createMemoryRouter } from 'react-router'
+import { screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import mockup from '../../.docs/ui/html_mockup/index.html?raw'
-import App from '../App'
-import { createGetContext } from '../router/context'
-import { routes } from '../router/router'
-import { setupStore } from '../store/store'
 import { installFakeAdapter } from '../test/fakeAdapter'
 import { featuredProducts, productsResponse } from '../test/fixtures/products'
 import { find, shape } from '../test/mockup'
 import type { Shape } from '../test/mockup'
-import { createTestQueryClient } from '../test/renderWithProviders'
+import { renderApp, setupAppTests } from '../test/renderApp'
+
+setupAppTests()
 
 let api: ReturnType<typeof installFakeAdapter>
 
 const replyWithProducts = (count: number) =>
   api.replyWith({ status: 200, data: { ...productsResponse, data: featuredProducts(count) } })
-
-const renderHome = () => {
-  const dependencies = { store: setupStore(), queryClient: createTestQueryClient() }
-  const router = createMemoryRouter(routes, { getContext: createGetContext(dependencies) })
-  render(<App {...dependencies} router={router} />)
-}
 
 const title = () =>
   screen.findByRole('heading', { level: 1, name: 'We are changing the way people shop' })
@@ -30,24 +21,22 @@ const carousel = () => screen.queryByRole('region', { name: 'Featured products' 
 beforeEach(() => {
   api = installFakeAdapter()
   replyWithProducts(8)
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
 
 afterEach(() => {
   api.restore()
-  vi.restoreAllMocks()
 })
 
 describe('Home page', () => {
   it('shows the hero with a link to the products', async () => {
-    renderHome()
+    renderApp()
 
     await title()
     expect(screen.getByRole('link', { name: 'Our Products' })).toHaveAttribute('href', '/products')
   })
 
   it('puts the first 5 featured products into the carousel', async () => {
-    renderHome()
+    renderApp()
     await title()
 
     expect(within(carousel() as HTMLElement).getAllByRole('img')).toHaveLength(5)
@@ -57,7 +46,7 @@ describe('Home page', () => {
   })
 
   it('lists all featured products', async () => {
-    renderHome()
+    renderApp()
     await title()
 
     expect(screen.getByRole('heading', { level: 2, name: 'Featured Products' })).toBeVisible()
@@ -67,7 +56,7 @@ describe('Home page', () => {
 
   it('shows only the hero when nothing is featured', async () => {
     replyWithProducts(0)
-    renderHome()
+    renderApp()
 
     await title()
     expect(carousel()).not.toBeInTheDocument()
@@ -77,7 +66,7 @@ describe('Home page', () => {
   it('shows the error view below the header when loading fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     api.replyWith({ status: 500 })
-    renderHome()
+    renderApp()
 
     await screen.findByRole('heading', { level: 1, name: 'Something went wrong' })
     expect(screen.getByRole('banner')).toBeInTheDocument()
@@ -116,7 +105,7 @@ const portedFeatured = () => {
 
 describe('Home page matches the mockup', () => {
   const sections = async () => {
-    renderHome()
+    renderApp()
     await title()
     return Array.from(screen.getByRole('main').querySelectorAll(':scope > section'))
   }

@@ -1,11 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { StrictMode } from 'react'
-import { createMemoryRouter } from 'react-router'
 import type { RouteObject } from 'react-router'
-import { toast } from 'react-toastify'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/client'
-import App from '../App'
 import { ordersKeys } from '../queries/orders'
 import { itemAdded } from '../store/cartSlice'
 import { setupStore } from '../store/store'
@@ -14,8 +11,10 @@ import { installFakeAdapter } from '../test/fakeAdapter'
 import { user } from '../test/fixtures/auth'
 import { ordersResponse } from '../test/fixtures/orders'
 import { createTestQueryClient } from '../test/renderWithProviders'
-import { createGetContext } from './context'
 import { routes } from './router'
+import { createTestApp, renderApp, setupAppTests } from '../test/renderApp'
+
+setupAppTests()
 
 let api: ReturnType<typeof installFakeAdapter>
 
@@ -24,14 +23,11 @@ const session = { jwt: 'new-token', user }
 beforeEach(() => {
   api = installFakeAdapter()
   api.replyWith({ status: 200, data: session })
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
 afterEach(() => {
   api.restore()
-  vi.restoreAllMocks()
-  act(() => toast.dismiss())
 })
 
 // Prawdziwe drzewo tras z dodanymi polami jednej trasy
@@ -45,12 +41,7 @@ const withRoute = (tree: RouteObject[], path: string, extra: RouteObject): Route
 const setup = (path: string, { loggedIn = false, tree = routes } = {}) => {
   const store = setupStore()
   if (loggedIn) store.dispatch(loginSucceeded({ user, token: 'old-token' }))
-  const queryClient = createTestQueryClient()
-  const router = createMemoryRouter(tree, {
-    initialEntries: [path],
-    getContext: createGetContext({ store, queryClient }),
-  })
-  render(<App store={store} queryClient={queryClient} router={router} />)
+  const { queryClient, router } = renderApp(path, { store, tree })
 
   const location = () => `${router.state.location.pathname}${router.state.location.search}`
   return { store, queryClient, router, location }
@@ -79,19 +70,11 @@ describe('requireAuth', () => {
 
   // Przy wejściu prosto na chronioną stronę przekierowanie wyprzedza pojawienie się aplikacji
   it('shows the notification also when it was raised before the app', async () => {
-    const dependencies = { store: setupStore(), queryClient: createTestQueryClient() }
-    const router = createMemoryRouter(routes, {
-      initialEntries: ['/orders'],
-      getContext: createGetContext(dependencies),
-    })
+    const { router, element } = createTestApp('/orders')
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
 
     // Jak w main.tsx: StrictMode przy korzeniu montuje wszystko dwukrotnie
-    render(
-      <StrictMode>
-        <App {...dependencies} router={router} />
-      </StrictMode>
-    )
+    render(<StrictMode>{element}</StrictMode>)
 
     expect(await screen.findByText('Please log in to continue')).toBeInTheDocument()
   })

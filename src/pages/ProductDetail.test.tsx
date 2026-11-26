@@ -1,41 +1,28 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { createMemoryRouter } from 'react-router'
-import { toast } from 'react-toastify'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import mockup from '../../.docs/ui/html_mockup/product-detail.html?raw'
-import App from '../App'
-import { createGetContext } from '../router/context'
-import { routes } from '../router/router'
 import { selectCartItems } from '../store/cartSlice'
-import { setupStore } from '../store/store'
 import { installFakeAdapter } from '../test/fakeAdapter'
 import { barStool, sofa } from '../test/fixtures/products'
 import { classes, find, shape } from '../test/mockup'
 import type { Shape } from '../test/mockup'
-import { createTestQueryClient } from '../test/renderWithProviders'
+import { renderApp, setupAppTests } from '../test/renderApp'
+
+setupAppTests()
 
 let api: ReturnType<typeof installFakeAdapter>
 
 beforeEach(() => {
   api = installFakeAdapter()
   api.replyWith({ status: 200, data: { data: sofa } })
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
 
 afterEach(() => {
   api.restore()
-  vi.restoreAllMocks()
-  act(() => toast.dismiss())
 })
 
 const renderDetail = (path = '/products/1') => {
-  const store = setupStore()
-  const dependencies = { store, queryClient: createTestQueryClient() }
-  const router = createMemoryRouter(routes, {
-    initialEntries: [path],
-    getContext: createGetContext(dependencies),
-  })
-  render(<App {...dependencies} router={router} />)
+  const { router, store } = renderApp(path)
   return { router, items: () => selectCartItems(store.getState()) }
 }
 

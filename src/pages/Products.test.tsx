@@ -1,30 +1,25 @@
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { createMemoryRouter } from 'react-router'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import emptyMockup from '../../.docs/ui/html_mockup/products-empty.html?raw'
 import mockup from '../../.docs/ui/html_mockup/products-filtered-chairs.html?raw'
-import App from '../App'
-import { createGetContext } from '../router/context'
-import { routes } from '../router/router'
 import { setupPersistentStore } from '../store/persistence'
 import { setupStore } from '../store/store'
 import { installFakeAdapter } from '../test/fakeAdapter'
 import { productsResponse } from '../test/fixtures/products'
 import { classes, find, shape } from '../test/mockup'
-import { createTestQueryClient } from '../test/renderWithProviders'
+import { renderApp, setupAppTests } from '../test/renderApp'
+
+setupAppTests()
 
 let api: ReturnType<typeof installFakeAdapter>
 
 beforeEach(() => {
   api = installFakeAdapter()
   api.replyWith({ status: 200, data: productsResponse })
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
 
 afterEach(() => {
   api.restore()
-  vi.restoreAllMocks()
-  localStorage.clear()
 })
 
 const replyWithPages = (pageCount: number, total: number, data = productsResponse.data) =>
@@ -37,12 +32,7 @@ const replyWithPages = (pageCount: number, total: number, data = productsRespons
   })
 
 const renderProducts = async (path = '/products', store = setupStore()) => {
-  const dependencies = { store, queryClient: createTestQueryClient() }
-  const router = createMemoryRouter(routes, {
-    initialEntries: [path],
-    getContext: createGetContext(dependencies),
-  })
-  render(<App {...dependencies} router={router} />)
+  const { router } = renderApp(path, { store })
   await screen.findByRole('heading', { level: 1, name: 'Products' })
   return router
 }
@@ -237,7 +227,8 @@ describe('Products layout', () => {
 
     fireEvent.click(layoutButton('List view'))
 
-    // Zaraz po wejściu na stronę subskrypcja store może jeszcze czekać, więc zmiana nie jest natychmiastowa
+    // Zaraz po wejściu na stronę subskrypcja store może jeszcze czekać, więc zmiana nie jest
+    // natychmiastowa
     await waitFor(() => expect(isList()).toBe(true))
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(2)
     expect(api.requests).toHaveLength(1)
