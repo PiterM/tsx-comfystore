@@ -34,7 +34,7 @@ the commit.
 | 2.2  | Header, navigation and theme                    | 2.1, 0.1           | done   |
 | 2.3  | Toasts, error pages and loading states          | 2.1, 3.1           | done   |
 | 3.1  | Basic components                                | 2.1, 0.1           | done   |
-| 3.2  | Form controls                                   | 3.1                | todo   |
+| 3.2  | Form controls                                   | 3.1                | done   |
 | 4.1  | Product cards and grid                          | 3.1                | todo   |
 | 4.2  | Home page with carousel                         | 4.1, 2.3           | todo   |
 | 4.3  | About page                                      | 3.1                | todo   |
@@ -436,6 +436,12 @@ test environment.
   caller through `className`. A class merging library was not added.
 - Component tests read the mockup files and compare class lists, so a changed mockup or
   component shows up as a failing test.
+- Form fields look as the v3 mockups render them, including browser defaults that v4 removes:
+  white text inputs and `#efefef` selects in the light theme.
+- Form fields take only an initial value (`defaultValue`), except where the caller controls a
+  native input or select. `FormRange` keeps state only for its value label.
+- Error text under inputs is `red-700`, and `red-300` in dark mode (`red-400` was below 4.5:1 on
+  the page background). Only `FormInput` shows errors.
 
 # Change log
 
@@ -572,6 +578,27 @@ Left for later tasks:
 the buttons, the card and the section title matched the mockup elements pixel for pixel, normal
 and hovered, in both themes. On the dark theme the elements of `login.html` were compared on the
 background of the other pages (Q5). Keyboard focus keeps the browser default, as in the mockups.
+
+## UI building blocks: form controls (task 3.2)
+
+`FormInput`, `FormSelect`, `FormRange` and `FormCheckbox` in `src/components/ui/`, shared classes
+in `fieldClasses.ts`, `ChevronDownIcon` in `src/components/icons/`. No page uses them yet.
+
+- The mockup labels are not bound to their fields; the components bind them with `useId`.
+- The price label of the range is a `<label>` instead of a `<span>`; the slider also reads the
+  formatted value to screen readers (`aria-valuetext`).
+- On the cart amount select `py-2` wins over `py-1.5` in the mockup, so `py-1.5` was dropped.
+- In headless Chromium the fields matched the mockups pixel for pixel, normal, hovered and
+  focused, in both themes. Tab, arrow keys and Space work. Firefox and Safari were not checked.
+- `formatValue` is typed as `typeof formatPrice`: the base ESLint `no-unused-vars` rule rejects
+  parameter names in function types, and no rule or dependency was changed.
+
+Left for later tasks:
+
+- 5.1: give the filter form a `key` from the URL, otherwise fields keep old values after
+  navigation. The slider rounds its value to `step`, so the price from the URL has to match it.
+- 6.2: use `compact` on the cart amount select.
+- 7.1: move focus to the first invalid field after a failed submit, so its error is read.
 
 ## TypeScript 6
 
