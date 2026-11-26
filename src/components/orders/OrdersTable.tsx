@@ -1,4 +1,5 @@
 import type { Order } from '../../api/types'
+import { formatDateParts } from '../../utils/formatDate'
 import { entryDelay } from '../ui/entryDelay'
 import PageContainer from '../ui/PageContainer'
 import { ORDER_FIELDS, orderValues } from './orderFields'
@@ -16,14 +17,14 @@ const wrapping = (value: string | number, nowrap: boolean) => {
 }
 
 // Data łamie się tylko po godzinie, nie na przykład między miesiącem a dniem
-const DateParts = ({ date }: { date: string }) => {
-  const [time, day] = date.split(' - ')
-  if (!day) return date
+const BreakableDate = ({ value }: { value: string }) => {
+  const parts = formatDateParts(value)
+  if (!parts) return null
 
   return (
     <>
-      <span className="whitespace-nowrap">{time} -</span>{' '}
-      <span className="whitespace-nowrap">{day}</span>
+      <span className="whitespace-nowrap">{parts.time} -</span>{' '}
+      <span className="whitespace-nowrap">{parts.day}</span>
     </>
   )
 }
@@ -59,7 +60,11 @@ const OrdersTable = ({ orders }: OrdersTableProps) => (
                   key={key}
                   className={`${CELL} font-sans ${className} ${wrapping(values[key], nowrap)}`}
                 >
-                  {key === 'date' ? <DateParts date={values.date} /> : values[key]}
+                  {key === 'date' ? (
+                    <BreakableDate value={order.attributes.createdAt} />
+                  ) : (
+                    values[key]
+                  )}
                 </td>
               ))}
             </tr>

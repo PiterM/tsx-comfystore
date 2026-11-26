@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate } from './formatDate'
+import { formatDate, formatDateParts } from './formatDate'
 
 // Daty budowane z czasu lokalnego, żeby test nie zależał od strefy czasowej
 const localIso = (...parts: [number, number, number, number, number]) =>
@@ -17,5 +17,18 @@ describe('formatDate', () => {
 
   it.each(['', 'not a date'])('returns an empty string for %j', (value) => {
     expect(formatDate(value)).toBe('')
+  })
+})
+
+describe('formatDateParts', () => {
+  it('gives the time and the day separately', () => {
+    expect(formatDateParts(localIso(2026, 10, 22, 22, 49))).toEqual({
+      time: '10:49 pm',
+      day: 'Nov 22nd, 2026',
+    })
+  })
+
+  it.each(['', 'not a date'])('returns null for %j', (value) => {
+    expect(formatDateParts(value)).toBeNull()
   })
 })
