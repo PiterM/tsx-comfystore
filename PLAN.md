@@ -43,7 +43,7 @@ the commit.
 | 6.1  | Product detail and add to cart                  | 3.2, 2.3           | done   |
 | 6.2  | Cart page                                       | 6.1                | done   |
 | 7.1  | Registration and login                          | 2.3, 3.2, 1.4      | done   |
-| 7.2  | Guest user and logout                           | 7.1                | todo   |
+| 7.2  | Guest user and logout                           | 7.1                | done   |
 | 7.3  | Route guards and session expiry                 | 7.1, 6.2, 2.2      | todo   |
 | 8.1  | Checkout                                        | 7.3, 6.2           | todo   |
 | 8.2  | Order history                                   | 8.1                | todo   |
@@ -456,6 +456,8 @@ test environment.
 - Color swatches have a dashed focus outline, so focus does not look like a second selection.
 - Login and register show the server message only for 400 and for no connection; other failures
   get a generic text. The forms use `noValidate`, so errors appear under the fields.
+- **Guest User** uses the project's own test account (Q2), the only password in the code
+  (`GUEST_ACCOUNT` in `src/config.ts`). Anyone with the repository can log in to it.
 - Pages are loaded on demand (agreed, `SPEC.md` 5.1). `lazy` is written as a function: with the
   object form React Router 8.5.3 deletes loaded keys from the shared `routes` array, so a second
   router (in tests) got routes without components.
@@ -794,6 +796,23 @@ Left for later tasks:
 - 7.2: add **Guest User** as a second submit button; add the logout action. Until then **Logout**
   shows an error screen.
 - 7.3: `guestOnly` (a logged-in user can still open both pages).
+
+## Accounts: guest user and logout (task 7.2)
+
+`GUEST_ACCOUNT` in `src/config.ts`, `src/router/actions/logout.ts`, the guest button in
+`AuthForm`. The account data was moved out of `CLAUDE.md`, where it had not been committed.
+
+- **Guest User** is a second submit button after **Login**, so Enter still logs in with the typed
+  values. A rejected guest login says "Guest login is not available right now".
+- Logout ends the session, removes cached `['orders']` and goes home. The listener from task 1.4
+  switches to the anonymous cart and preferences.
+- The `/logout` route got an empty component, which removes a router warning.
+- In headless Chromium `login.html` now matches including **Guest User**. One live guest login,
+  agreed with the user, then reload and logout.
+
+Left for later tasks:
+
+- 7.3: `guestOnly` and `requireAuth`.
 
 ## TypeScript 6
 

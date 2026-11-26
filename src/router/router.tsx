@@ -11,6 +11,7 @@ import RootLayout from '../layouts/RootLayout'
 import { addToCartAction } from './actions/addToCart'
 import { cartAction } from './actions/cart'
 import { loginAction } from './actions/login'
+import { logoutAction } from './actions/logout'
 import { registerAction } from './actions/register'
 import { createGetContext } from './context'
 import type { AppDependencies } from './context'
@@ -85,7 +86,13 @@ export const routes: RouteObject[] = [
         ],
       },
       // Wylogowanie to tylko akcja (POST); wejście pod ten adres niczego nie zmienia
-      { path: 'logout', loader: () => redirect('/') },
+      {
+        path: 'logout',
+        action: logoutAction,
+        loader: () => redirect('/'),
+        // Bez komponentu router ostrzega w konsoli
+        Component: () => null,
+      },
     ],
   },
 ]

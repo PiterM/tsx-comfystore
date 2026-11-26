@@ -361,6 +361,7 @@ Storing the JWT in `localStorage` is acceptable because the app runs only locall
 - Top bar when logged in: `Hello, <username>` and **Logout**.
 - Top bar when logged out (not in the mockups): links **Login** and **Register**, styled like
   the Logout button.
+- **Logout** shows a toast and goes to the home page.
 - Navigation: Home, About, Products, Cart, Checkout, Orders. **Checkout and Orders are shown
   only to logged-in users.** The active item has the mockup indicator.
 - Cart icon with the badge, shown also for 0.
@@ -454,8 +455,8 @@ Static content from the mockup.
 - Pressing Enter submits the form.
 - Login success: store the session, redirect to `redirectTo` or `/`.
 - Register success: toast and redirect to `/login`, as in the mockup flow.
-- **Guest User** logs in with a shared demo account from `src/config.ts` (see Q2). The account
-  is shared, so its order history contains other people's orders.
+- **Guest User** logs in with `GUEST_ACCOUNT` from `src/config.ts`, a test account created for
+  this project (Q2). Anyone who has the code can log in to it and see its orders.
 
 ### 9.10 Pagination rules
 
@@ -551,11 +552,11 @@ The status of each step is tracked in `PLAN.md`. Verification, plan updates and 
 
 Each has a proposed default, to be confirmed before the first step that depends on it.
 
-| #   | Question                                                                         | Default                                                                                                                     |
-| --- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Q1  | Should product and order data also be copied into Redux?                         | **Decided:** no. They live only in React Query; Redux holds user and cart.                                                  |
-| Q2  | Which account does **Guest User** use?                                           | `test@test.com` / `secret`, a common demo account for this API. **Not verified**; the mockups show its name as "demo user". |
-| Q3  | After **Add to bag**, stay or go to the cart (the mockup link goes to the cart)? | **Decided:** stay and show a toast.                                                                                         |
-| Q4  | Should theme and layout switches show a toast?                                   | **Decided:** no.                                                                                                            |
-| Q5  | Keep the light background behind the login/register card in dark mode?           | **Decided:** no. The background is dark, unlike the mockup.                                                                 |
-| Q6  | Keep the lorem ipsum on Home and About?                                          | **Decided:** yes, as in the mockup.                                                                                         |
+| #   | Question                                                                         | Default                                                                                                                          |
+| --- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | Should product and order data also be copied into Redux?                         | **Decided:** no. They live only in React Query; Redux holds user and cart.                                                       |
+| Q2  | Which account does **Guest User** use?                                           | **Decided:** the test account created for this project, kept in `src/config.ts`. The header shows its username, not "demo user". |
+| Q3  | After **Add to bag**, stay or go to the cart (the mockup link goes to the cart)? | **Decided:** stay and show a toast.                                                                                              |
+| Q4  | Should theme and layout switches show a toast?                                   | **Decided:** no.                                                                                                                 |
+| Q5  | Keep the light background behind the login/register card in dark mode?           | **Decided:** no. The background is dark, unlike the mockup.                                                                      |
+| Q6  | Keep the lorem ipsum on Home and About?                                          | **Decided:** yes, as in the mockup.                                                                                              |

@@ -13,3 +13,12 @@ export const PRICE_FILTER_STEP_CENTS = 100
 
 export const MAX_AMOUNT_PER_LINE = 12
 export const MAX_AMOUNT_ON_PRODUCT_PAGE = 10
+
+// Publiczne konto gościa dla przycisku "Guest User" (SPEC.md, Q2): konto testowe założone na
+// potrzeby projektu. To jedyne hasło dozwolone w kodzie (AGENTS.md). Każdy, kto ma kod, może się
+// na nie zalogować i zobaczyć jego zamówienia, więc nie należy tam wpisywać prawdziwych danych.
+export const GUEST_ACCOUNT = {
+  username: 'comfytest-c0468f4c',
+  email: 'comfytest-c0468f4c@example.com',
+  password: 't-PpA5B3Nz7tN1',
+}

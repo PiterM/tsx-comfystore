@@ -2,7 +2,7 @@ import { replace } from 'react-router'
 import type { ActionFunctionArgs } from 'react-router'
 import { toast } from 'react-toastify'
 import { login } from '../../api/auth'
-import { MAX_AMOUNT_PER_LINE } from '../../config'
+import { GUEST_ACCOUNT, MAX_AMOUNT_PER_LINE } from '../../config'
 import { selectCartItems } from '../../store/cartSlice'
 import { isCartMergeCapped } from '../../store/persistence'
 import { loginSucceeded, selectUser } from '../../store/userSlice'
@@ -14,13 +14,18 @@ import { reportAuthError } from './reportAuthError'
 
 export const loginAction = async ({ context, request }: ActionFunctionArgs) => {
   const form = await request.formData()
-  const email = readText(form, 'email').trim()
+  // Przycisk "Guest User" loguje na stałe konto, więc pola formularza nie mają znaczenia
+  const isGuest = form.get('intent') === 'guest'
+  const email = isGuest ? GUEST_ACCOUNT.email : readText(form, 'email').trim()
   // Hasła nie przycinamy: spacje mogą być jego częścią
-  const password = readText(form, 'password')
+  const password = isGuest ? GUEST_ACCOUNT.password : readText(form, 'password')
   const errors = collectErrors({ email: emailError(email), password: passwordError(password) })
   if (errors) return { errors }
 
-  const session = await login({ identifier: email, password }).catch(reportAuthError)
+  const session = await login({ identifier: email, password }).catch((error: unknown) =>
+    // Gość niczego nie wpisał, więc komunikat o złym haśle nic by mu nie powiedział
+    reportAuthError(error, isGuest ? 'Guest login is not available right now' : undefined)
+  )
   if (!session) return null
 
   const { store } = context.get(appContext)

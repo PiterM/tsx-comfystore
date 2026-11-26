@@ -11,10 +11,12 @@ type AuthFormProps = {
   // Wynik akcji; nowy obiekt po każdej nieudanej walidacji przenosi fokus na błędne pole
   result: unknown
   footer: { text: string; to: string; label: string }
+  // Drugi przycisk wysyłający: logowanie na konto gościa
+  withGuest?: boolean
 }
 
 // Wspólny układ logowania i rejestracji; przycisk wysyłający nazywa się jak strona
-const AuthForm = ({ title, children, result, footer }: AuthFormProps) => {
+const AuthForm = ({ title, children, result, footer, withGuest = false }: AuthFormProps) => {
   const form = useRef<HTMLFormElement>(null)
   const navigation = useNavigation()
   const isSubmitting = navigation.formData !== undefined
@@ -34,6 +36,19 @@ const AuthForm = ({ title, children, result, footer }: AuthFormProps) => {
         <Button type="submit" className="w-full" disabled={isSubmitting}>
           {title}
         </Button>
+        {/* Po przycisku strony, żeby Enter wysyłał zwykłe logowanie */}
+        {withGuest && (
+          <Button
+            type="submit"
+            name="intent"
+            value="guest"
+            variant="outline"
+            className="mt-3 w-full"
+            disabled={isSubmitting}
+          >
+            Guest User
+          </Button>
+        )}
       </Form>
       <p className="mt-4 text-center font-sans text-surface">
         {footer.text}{' '}

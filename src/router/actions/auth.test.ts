@@ -1,6 +1,6 @@
 import { toast } from 'react-toastify'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { API_BASE_URL } from '../../config'
+import { API_BASE_URL, GUEST_ACCOUNT } from '../../config'
 import { itemAdded, selectCartItems } from '../../store/cartSlice'
 import { setupPersistentStore } from '../../store/persistence'
 import { selectToken, selectUser } from '../../store/userSlice'
@@ -151,6 +151,34 @@ describe('login action', () => {
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(message)
     }
   )
+})
+
+describe('guest login', () => {
+  it('logs in with the guest account without checking the fields', async () => {
+    const { store, login } = setup()
+
+    const result = await login({ intent: 'guest', email: '', password: '' })
+
+    expect(JSON.parse(api.lastRequest().data as string)).toEqual({
+      identifier: GUEST_ACCOUNT.email,
+      password: GUEST_ACCOUNT.password,
+    })
+    expect(selectToken(store.getState())).toBe('fake-token')
+    expect(location(result)).toBe('/')
+    expect(toast.success).toHaveBeenCalledExactlyOnceWith('You are now logged in')
+  })
+
+  it.each([
+    [apiError(400, 'Invalid identifier or password'), 'Guest login is not available right now'],
+    [apiError(500, 'Internal details'), 'Something went wrong. Please try again'],
+    ['network-error' as const, 'Cannot reach the server'],
+  ])('explains a failure without blaming the user', async (reply, message) => {
+    api.replyWith(reply)
+
+    await expect(setup().login({ intent: 'guest' })).resolves.toBeNull()
+
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith(message)
+  })
 })
 
 describe('register action', () => {

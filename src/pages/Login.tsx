@@ -10,6 +10,7 @@ const Login = () => {
     <AuthForm
       title="Login"
       result={result}
+      withGuest
       footer={{ text: 'Not a member yet?', to: '/register', label: 'Register' }}
     >
       <FormInput

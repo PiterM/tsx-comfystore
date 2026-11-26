@@ -6,6 +6,7 @@ import loginMockup from '../../.docs/ui/html_mockup/login.html?raw'
 import registerMockup from '../../.docs/ui/html_mockup/register.html?raw'
 import { apiClient } from '../api/client'
 import App from '../App'
+import { GUEST_ACCOUNT } from '../config'
 import { createGetContext } from '../router/context'
 import { routes } from '../router/router'
 import { setupStore } from '../store/store'
@@ -60,8 +61,7 @@ describe('Login page', () => {
     expect(field('Password')).toHaveAttribute('autocomplete', 'current-password')
     expect(button('Login')).toHaveAttribute('type', 'submit')
     expect(screen.getByRole('link', { name: 'Register' })).toHaveAttribute('href', '/register')
-    // Konto gościa dochodzi w zadaniu 7.2
-    expect(screen.queryByRole('button', { name: 'Guest User' })).not.toBeInTheDocument()
+    expect(button('Guest User')).toHaveAttribute('type', 'submit')
   })
 
   it('shows errors under the fields and focuses the first invalid one', async () => {
@@ -104,6 +104,25 @@ describe('Login page', () => {
     await screen.findByRole('heading', { level: 1, name: 'We love comfy' })
   })
 
+  it('has the Login button first, so Enter does not log in as a guest', async () => {
+    await renderAt('/login')
+    const form = field('Email').closest('form') as HTMLFormElement
+
+    expect(form.querySelector('button[type="submit"]')).toBe(button('Login'))
+  })
+
+  it('logs in as the guest with empty fields', async () => {
+    api.replyWith({ status: 200, data: { ...session, ...productsResponse } })
+    await renderAt('/login')
+
+    fireEvent.click(button('Guest User'))
+
+    expect(await screen.findByText('Hello, jane')).toBeInTheDocument()
+    const sent = api.requests.find((request) => request.url === '/auth/local')
+    expect(JSON.parse(sent?.data as string)).toMatchObject({ identifier: GUEST_ACCOUNT.email })
+    expect(screen.queryByText('Email is required')).not.toBeInTheDocument()
+  })
+
   it('keeps the typed values and shows the API error', async () => {
     api.replyWith({ status: 400, data: { error: { message: 'Invalid identifier or password' } } })
     await renderAt('/login')
@@ -132,6 +151,7 @@ describe('Login page', () => {
     fireEvent.click(button('Login'))
 
     await waitFor(() => expect(button('Login')).toBeDisabled())
+    expect(button('Guest User')).toBeDisabled()
     fireEvent.click(button('Login'))
     expect(requests).toHaveLength(1)
 
@@ -195,6 +215,9 @@ describe('login and register match the mockups', () => {
     const fields = Array.from(form.children).filter((child) => child.querySelector('input'))
     expect(fields.map(classes)).toEqual(expectedFields)
     expect(classes(button(name))).toEqual(classes(find(mockup, 'button', name)))
+    if (path === '/login') {
+      expect(classes(button('Guest User'))).toEqual(classes(find(mockup, 'button', 'Guest User')))
+    }
     expect(classes(text)).toEqual(classes(find(mockup, 'body > div > p')))
     expect(text.textContent).toBe(find(mockup, 'body > div > p').textContent)
   })
