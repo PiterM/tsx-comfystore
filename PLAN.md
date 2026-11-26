@@ -324,7 +324,10 @@ the commit.
 
 - **Description:** Points of the code review that the user chose: first 10 (unused type, stale and
   overlong comments), 11 (one helper that renders the app in tests) and 13 (outdated documents).
-- **Result:** `src/test/renderApp.tsx`, updated tests, `SPEC.md` and this plan.
+  Then 2-9: split storage from persistence, share duplicated logic and markup, simplify the
+  checkout action, move the filter focus handling to a hook.
+- **Result:** `src/test/renderApp.tsx`, the refactored sources, updated tests, `SPEC.md` and this
+  plan.
 - **Done when:** No behaviour changes; the same tests with the same assertions pass.
 - **Verification:** Base checks; compare the assertions before and after.
 - **Depends on:** 8.2
@@ -425,7 +428,7 @@ consent before it is sent (next: 9.3).
 - `AuthLayout` sets the text color itself, because the daisyUI theme would otherwise tint it.
 - Prettier reads `src/index.css` (`tailwindStylesheet`), so it sorts classes with the project's
   own colors correctly.
-- The theme script in `index.html` repeats the storage rules of `persistence.ts`, because it must
+- The theme script in `index.html` repeats the storage rules of `storage.ts`, because it must
   run before the app. A test compares both on the same stored data. A shared module was rejected:
   it would load too late or need a build plugin.
 - `RootLayout` sets `data-theme` on `<html>`, so it also covers the pages without a header.
@@ -909,7 +912,20 @@ Points 10, 11 and 13 of the review. No behaviour changes.
 - 13: `SPEC.md` no longer calls itself an unimplemented draft, section 4.2 matches the files, and the
   departures from the mockups are listed in the new section 3.6, which section 15 now refers to.
 
-The other points of the review (2-9, 12, 14-16) are not decided yet.
+Points 2-9, also without behaviour changes:
+
+- 2: `src/store/storage.ts` reads, writes and validates `localStorage`; `persistence.ts` keeps the
+  initial state and the listener. The theme script now mirrors `storage.ts`.
+- 3, 4: `isValidAmount`, `range`, `calculateLineTotal` and `parsePositiveInt` replace repeated
+  code; `parsePage.ts` and `parseProductId.ts` are gone.
+- 5, 6: `EmptyBag` for the three empty views; `CARD_SURFACE` for `Card` and the product cards.
+- 7: the checkout action calls `placeOrder`, with `try`/`catch`.
+- 8: `formatDateParts` gives the orders table the time and the day, so it no longer splits text.
+- 9: `useRestoreFieldFocus` holds the focus handling of the filters.
+- The committed and the refactored production builds gave identical screenshots with a mocked
+  API (10 states, both themes, 390, 640 and 1280 px, Chromium).
+
+Points 12, 14, 15 and 16 are not done.
 
 ## TypeScript 6
 

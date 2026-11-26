@@ -161,14 +161,15 @@ Components never call `axios` directly.
 src/
 ├── api/          client.ts, auth.ts, products.ts, orders.ts, types.ts, isRejectedToken.ts
 ├── queries/      queryClient.ts, products.ts, orders.ts
-├── store/        store.ts, hooks.ts, userSlice.ts, cartSlice.ts, persistence.ts
+├── store/        store.ts, hooks.ts, userSlice.ts, cartSlice.ts, storage.ts, persistence.ts
 ├── router/       router.tsx, context.ts, endSession.ts, middleware/, loaders/, actions/
 ├── layouts/      RootLayout.tsx, MainLayout.tsx, AuthLayout.tsx
 ├── pages/        one file per route
 ├── components/   ui/, layout/, products/, cart/, orders/, auth/, errors/, icons/
 ├── utils/        authValidation.ts, cartTotals.ts, formatDate.ts, formatPrice.ts,
-│                 formatProductCount.ts, forms.ts, isRecord.ts, pagination.ts, parsePage.ts,
-│                 parseProductId.ts, productFilters.ts, safeRedirect.ts, toastsReady.ts
+│                 formatProductCount.ts, forms.ts, isRecord.ts, isValidAmount.ts, pagination.ts,
+│                 parsePositiveInt.ts, productFilters.ts, range.ts, safeRedirect.ts,
+│                 toastsReady.ts
 ├── config.ts     API base URL, tax rate, shipping fee, limits, guest account
 ├── test/         setup.ts, renderApp.tsx, renderWithProviders.tsx, fakeAdapter.ts, mockup.ts,
 │                 fixtures/
@@ -363,6 +364,7 @@ Storing the JWT in `localStorage` is acceptable because the app runs only locall
 | `FormRange`, `FormCheckbox`                 | filters                                  |                                                        |
 | `Card`                                      | filters, totals, auth, orders            |                                                        |
 | `EmptyState`                                | cart, checkout, products, orders, errors | icon, title, text, action                              |
+| `EmptyBag`                                  | cart, checkout, orders                   | empty state with **Browse Products**                   |
 | `ProductCard`, `ProductListItem`            | home, products                           |                                                        |
 | `ProductGrid`, `ProductList`                | home, products                           |                                                        |
 | `ProductFilters`, `LayoutToggle`            | products                                 |                                                        |
