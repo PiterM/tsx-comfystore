@@ -998,6 +998,12 @@ Added `@typescript-eslint/eslint-plugin` 8 and `eslint-plugin-react-hooks` 7 wit
 rules; `STACK.md` lists them. The existing code had no findings; a temporary broken file confirmed
 the rules are active. The workaround type in `FormRange` is gone. No installed version changed.
 
+## Unused Tailwind config removed (review point 16, approved)
+
+Tailwind v4 never loaded `tailwind.config.js`: the theme is in `src/index.css`. The file and its
+entries in `STACK.md` are gone. The built CSS is byte for byte the same, and Prettier still sorts
+classes (it reads `src/index.css`).
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

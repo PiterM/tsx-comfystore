@@ -95,7 +95,6 @@ project-root/
 ├── .prettierignore
 ├── index.html
 ├── package.json
-├── tailwind.config.js
 ├── tsconfig.json
 ├── tsconfig.app.json
 ├── tsconfig.node.json
@@ -410,26 +409,6 @@ package-lock.json
 
 ---
 
-### `tailwind.config.js`
-
-```js
-/** @type {import('tailwindcss').Config} */
-export default {
-  content: ['./index.html', './src/**/*.{ts,tsx}'],
-  theme: {
-    extend: {},
-  },
-  plugins: [],
-}
-```
-
-> `plugins` stays empty here deliberately — in Tailwind CSS v4, daisyUI
-> is registered via the `@plugin "daisyui"` directive in `src/index.css`
-> (CSS-first config), not via `require('daisyui')` in this file the way
-> Tailwind v3 setups did it.
-
----
-
 ### `src/index.css`
 
 ```css
@@ -635,7 +614,7 @@ echo "npx lint-staged" > .husky/pre-commit
 # 13. Replace generated config/source files with the versions from
 #     Section 5 above (tsconfig.json, tsconfig.app.json, tsconfig.node.json,
 #     vite.config.ts, .eslintrc.cjs, .prettierrc, .prettierignore,
-#     tailwind.config.js, src/index.css, src/App.tsx,
+#     src/index.css, src/App.tsx,
 #     src/App.test.tsx, src/main.tsx, src/vite-env.d.ts,
 #     src/test/setup.ts, .lintstagedrc.json), removing any default Vite
 #     boilerplate (logo assets, counter demo, default App.css)
