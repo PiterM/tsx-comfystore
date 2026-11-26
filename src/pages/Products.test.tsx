@@ -237,7 +237,8 @@ describe('Products layout', () => {
 
     fireEvent.click(layoutButton('List view'))
 
-    expect(isList()).toBe(true)
+    // Zaraz po wejściu na stronę subskrypcja store może jeszcze czekać, więc zmiana nie jest natychmiastowa
+    await waitFor(() => expect(isList()).toBe(true))
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(2)
     expect(api.requests).toHaveLength(1)
   })

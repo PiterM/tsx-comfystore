@@ -71,7 +71,8 @@ describe('Login page', () => {
     fireEvent.click(button('Login'))
 
     await screen.findByText('Password is required')
-    expect(field('Password')).toHaveFocus()
+    // Fokus przenosi efekt, który React uruchamia po narysowaniu błędu
+    await waitFor(() => expect(field('Password')).toHaveFocus())
     expect(field('Password')).toHaveAccessibleDescription('Password is required')
     expect(field('Email')).toBeValid()
     expect(api.requests).toHaveLength(0)
@@ -183,7 +184,7 @@ describe('Register page', () => {
     await screen.findByText('Username is required')
     expect(screen.getByText('Email is required')).toBeInTheDocument()
     expect(screen.getByText('Password is required')).toBeInTheDocument()
-    expect(field('Username')).toHaveFocus()
+    await waitFor(() => expect(field('Username')).toHaveFocus())
   })
 
   it('creates the account and goes to the login page', async () => {

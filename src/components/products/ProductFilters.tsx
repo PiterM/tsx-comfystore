@@ -36,17 +36,19 @@ type ProductFiltersProps = {
 const ProductFilters = ({ filters, companies, categories }: ProductFiltersProps) => {
   const { key } = useLocation()
   const fields = useRef<HTMLDivElement>(null)
-  // Nazwa pola, z którego wysłano formularz (np. klawiszem Enter)
-  const submittedFrom = useRef<string | null>(null)
+  // Pole, z którego wysłano formularz (np. klawiszem Enter), i adres, pod którym to było
+  const submitted = useRef<{ name: string; key: string } | null>(null)
 
   // Nowe pola gubią fokus, więc po wysłaniu wraca do tego samego pola
   useEffect(() => {
-    const name = submittedFrom.current
-    submittedFrom.current = null
+    const sent = submitted.current
+    // Efekt poprzedniego rysowania może ruszyć dopiero po wysłaniu; czekamy na nowy adres
+    if (!sent || sent.key === key) return
+    submitted.current = null
     // Jeśli użytkownik przeszedł już gdzie indziej, nie zabieramy mu fokusu
-    if (!name || document.activeElement !== document.body) return
+    if (document.activeElement !== document.body) return
 
-    const field = fields.current?.querySelector<HTMLElement>(`[name="${name}"]`)
+    const field = fields.current?.querySelector<HTMLElement>(`[name="${sent.name}"]`)
     field?.focus()
     if (field instanceof HTMLInputElement && field.type === 'text') {
       field.setSelectionRange(field.value.length, field.value.length)
@@ -55,9 +57,8 @@ const ProductFilters = ({ filters, companies, categories }: ProductFiltersProps)
 
   const rememberField = () => {
     const active = document.activeElement
-    submittedFrom.current = fields.current?.contains(active)
-      ? (active?.getAttribute('name') ?? null)
-      : null
+    const name = fields.current?.contains(active) ? active?.getAttribute('name') : null
+    submitted.current = name ? { name, key } : null
   }
 
   return (
