@@ -1,11 +1,9 @@
 import type { ComponentProps } from 'react'
+import { CARD_SURFACE } from './cardClasses'
 
-// Tło, ramka i cień kart z makiet; odstępy wewnętrzne zależą od miejsca użycia
+// Odstępy wewnętrzne zależą od miejsca użycia
 const Card = ({ className = '', ...props }: ComponentProps<'div'>) => (
-  <div
-    className={`rounded-lg border border-surface/15 bg-white shadow-card dark:border-surface/20 dark:bg-accent ${className}`}
-    {...props}
-  />
+  <div className={`${CARD_SURFACE} ${className}`} {...props} />
 )
 
 export default Card

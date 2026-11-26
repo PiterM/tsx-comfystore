@@ -1,11 +1,9 @@
 import { Form, useActionData, useNavigation } from 'react-router'
 import OrderSummary from '../components/cart/OrderSummary'
-import BagIcon from '../components/icons/BagIcon'
 import PageSkeleton from '../components/layout/PageSkeleton'
 import Button from '../components/ui/Button'
-import ButtonLink from '../components/ui/ButtonLink'
-import EmptyState from '../components/ui/EmptyState'
 import FormInput from '../components/ui/FormInput'
+import EmptyBag from '../components/ui/EmptyBag'
 import PageContainer from '../components/ui/PageContainer'
 import SectionTitle from '../components/ui/SectionTitle'
 import { useFocusFirstError } from '../components/ui/useFocusFirstError'
@@ -24,16 +22,9 @@ const Checkout = () => {
     if (isSubmitting) return <PageSkeleton />
 
     return (
-      <EmptyState
-        headingAs="h1"
-        icon={<BagIcon className="h-7 w-7" />}
+      <EmptyBag
         title="Your Cart Is Empty"
         text="Add a few products to your cart before checking out."
-        action={
-          <ButtonLink to="/products" className="mt-6">
-            Browse Products
-          </ButtonLink>
-        }
       />
     )
   }

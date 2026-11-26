@@ -1,8 +1,7 @@
 import CartItemRow from '../components/cart/CartItemRow'
 import OrderSummary from '../components/cart/OrderSummary'
-import BagIcon from '../components/icons/BagIcon'
 import ButtonLink from '../components/ui/ButtonLink'
-import EmptyState from '../components/ui/EmptyState'
+import EmptyBag from '../components/ui/EmptyBag'
 import PageContainer from '../components/ui/PageContainer'
 import SectionTitle from '../components/ui/SectionTitle'
 import { selectCartItems } from '../store/cartSlice'
@@ -13,16 +12,9 @@ const Cart = () => {
 
   if (items.length === 0) {
     return (
-      <EmptyState
-        headingAs="h1"
-        icon={<BagIcon className="h-7 w-7" />}
+      <EmptyBag
         title="Your Cart Is Empty"
         text="Looks like you haven't added anything to your cart yet."
-        action={
-          <ButtonLink to="/products" className="mt-6">
-            Browse Products
-          </ButtonLink>
-        }
       />
     )
   }

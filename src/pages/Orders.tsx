@@ -1,9 +1,7 @@
 import { useLoaderData } from 'react-router'
-import BagIcon from '../components/icons/BagIcon'
 import OrderCards from '../components/orders/OrderCards'
 import OrdersTable from '../components/orders/OrdersTable'
-import ButtonLink from '../components/ui/ButtonLink'
-import EmptyState from '../components/ui/EmptyState'
+import EmptyBag from '../components/ui/EmptyBag'
 import PageContainer from '../components/ui/PageContainer'
 import Pagination from '../components/ui/Pagination'
 import SectionTitle from '../components/ui/SectionTitle'
@@ -19,19 +17,7 @@ const Orders = () => {
 
   // Tego widoku nie ma w makietach (SPEC.md 9.8)
   if (total === 0) {
-    return (
-      <EmptyState
-        headingAs="h1"
-        icon={<BagIcon className="h-7 w-7" />}
-        title="No Orders Yet"
-        text="Orders you place will show up here."
-        action={
-          <ButtonLink to="/products" className="mt-6">
-            Browse Products
-          </ButtonLink>
-        }
-      />
-    )
+    return <EmptyBag title="No Orders Yet" text="Orders you place will show up here." />
   }
 
   return (
