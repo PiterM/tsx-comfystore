@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import type { KeyboardEvent } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import MenuIcon from '../icons/MenuIcon'
 import CartBadge from './CartBadge'
@@ -28,14 +29,23 @@ const NavBar = () => {
   const setOpen = (isOpen: boolean) => setMenu({ isOpen, locationKey: key })
 
   const menuButton = useRef<HTMLButtonElement>(null)
-  // Menu znika razem z klikniętym linkiem, więc fokus wraca na przycisk, który je otworzył
-  const closeAfterLink = () => {
+  // Po linku i po "Escape" menu znika razem z elementem, który miał fokus, więc fokus wraca na
+  // przycisk, który je otworzył
+  const closeToButton = () => {
     setOpen(false)
     menuButton.current?.focus()
   }
 
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && menu.isOpen) closeToButton()
+  }
+
   return (
-    <div className="border-b border-surface/20 bg-primary dark:border-surface/10 dark:bg-accent">
+    <div
+      // Obejmuje przycisk i menu, więc "Escape" działa, gdy fokus jest w nagłówku
+      onKeyDown={handleKeyDown}
+      className="border-b border-surface/20 bg-primary dark:border-surface/10 dark:bg-accent"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex h-16 items-center justify-between">
           <Logo />
@@ -71,7 +81,7 @@ const NavBar = () => {
           </div>
         </div>
       </div>
-      {menu.isOpen && <MobileMenu id={MOBILE_MENU_ID} onNavigate={closeAfterLink} />}
+      {menu.isOpen && <MobileMenu id={MOBILE_MENU_ID} onNavigate={closeToButton} />}
     </div>
   )
 }

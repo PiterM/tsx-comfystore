@@ -207,6 +207,41 @@ describe('Header mobile menu', () => {
     expect(menuButton()).toHaveFocus()
   })
 
+  it.each([
+    ['on the menu button', () => menuButton()],
+    [
+      'on a link of the menu',
+      () => within(mobileNav() as HTMLElement).getByRole('link', { name: 'About' }),
+    ],
+  ])('closes on Escape with the focus %s and gives the focus to the button', (_where, target) => {
+    renderWithProviders(<Header />)
+    fireEvent.click(menuButton())
+    const focused = target()
+    focused.focus()
+
+    fireEvent.keyDown(focused, { key: 'Escape' })
+
+    expect(mobileNav()).not.toBeInTheDocument()
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'false')
+    expect(menuButton()).toHaveFocus()
+  })
+
+  it('ignores other keys, and Escape while closed', () => {
+    renderWithProviders(<Header />)
+    const toggle = screen.getByRole('button', { name: /^Switch to/ })
+    toggle.focus()
+
+    fireEvent.keyDown(toggle, { key: 'Escape' })
+
+    // Zamknięte menu nie zabiera fokusu
+    expect(toggle).toHaveFocus()
+
+    fireEvent.click(menuButton())
+    fireEvent.keyDown(menuButton(), { key: 'Tab' })
+
+    expect(mobileNav()).toBeInTheDocument()
+  })
+
   it('does not reopen when going back to the page where it was open', async () => {
     const { router } = renderWithProviders(<Header />)
     fireEvent.click(menuButton())

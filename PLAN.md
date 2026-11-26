@@ -990,6 +990,10 @@ The user capitalised the button: "Place your order". Tests look for the new text
 lists it as a departure from `checkout.html`, and the comparison script changes the mockup text the
 same way.
 
+## Mobile menu closes on Escape (decided after 9.2)
+
+`NavBar` closes the menu on `Escape` and gives the focus back to the menu button (`SPEC.md` 9.1).
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

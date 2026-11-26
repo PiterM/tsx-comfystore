@@ -405,8 +405,9 @@ Storing the JWT in `localStorage` is acceptable because the app runs only locall
   only to logged-in users.** The active item has the mockup indicator.
 - Cart icon with the badge, shown also for 0.
 - Below `lg`: hamburger menu. It closes as soon as one of its links is tapped, without waiting
-  for the next page to load, and after any other navigation. After a tapped link the focus returns
-  to the menu button.
+  for the next page to load, and after any other navigation. `Escape` closes it while the focus is
+  in the navigation bar or the menu. After a tapped link and after `Escape` the focus returns to
+  the menu button.
 
 ### 9.2 Home
 
