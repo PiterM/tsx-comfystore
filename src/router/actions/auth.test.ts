@@ -205,6 +205,17 @@ describe('register action', () => {
     expect(api.requests).toHaveLength(0)
   })
 
+  it('registers once for submissions made while the first is running', async () => {
+    const { register } = setup()
+
+    const results = await Promise.all([register(), register()])
+
+    expect(api.requests).toHaveLength(1)
+    expect(results.map(location)).toEqual(['/login', '/login'])
+    expect(toast.success).toHaveBeenCalledOnce()
+    expect(toast.error).not.toHaveBeenCalled()
+  })
+
   it('shows the message of a rejected registration', async () => {
     api.replyWith(apiError(400, 'Email or Username are already taken'))
 
