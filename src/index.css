@@ -58,3 +58,74 @@ html {
 html[data-theme='dracula'] {
   background-color: var(--color-tertiary);
 }
+
+/* Szkielety i pasek postępu. Animowane są tylko transform i opacity (DESIGN.md).
+   Nazwy omijają klasy daisyUI "skeleton" i "progress". */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-neutral) 40%, transparent),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+html[data-theme='dracula'] .shimmer::after {
+  opacity: 0.2;
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Opóźnienie chroni przed mignięciem, gdy dane są już w pamięci podręcznej */
+.pending-bar {
+  animation: pending-appear 0s linear 150ms both;
+}
+
+.pending-bar > div {
+  animation: pending-slide 1s ease-in-out infinite;
+}
+
+@keyframes pending-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pending-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer::after {
+    display: none;
+  }
+
+  .pending-bar > div {
+    width: 100%;
+    animation: none;
+  }
+}
+
+/* react-toastify ma własną czcionkę; toasty mają używać tej z aplikacji */
+.Toastify__toast-container {
+  --toastify-font-family: var(--font-sans);
+}

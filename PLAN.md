@@ -32,7 +32,7 @@ the commit.
 | 1.5  | Query layer and test utilities                  | 0.2, 1.2, 1.3      | done   |
 | 2.1  | Router, layouts and providers                   | 1.4, 1.5           | done   |
 | 2.2  | Header, navigation and theme                    | 2.1, 0.1           | done   |
-| 2.3  | Toasts, error pages and loading states          | 2.1, 3.1           | todo   |
+| 2.3  | Toasts, error pages and loading states          | 2.1, 3.1           | done   |
 | 3.1  | Basic components                                | 2.1, 0.1           | todo   |
 | 3.2  | Form controls                                   | 3.1                | todo   |
 | 4.1  | Product cards and grid                          | 3.1                | todo   |
@@ -425,6 +425,12 @@ test environment.
 - daisyUI root styles are overridden in `index.css`: light `color-scheme`, mockup page color on
   `<html>`, default scrollbar.
 - The mobile menu closes on every navigation, including back and forward.
+- A pathless route under `MainLayout` holds the error boundary and the first-load skeleton, so
+  both appear inside `<main>` and the header stays.
+- Error views show fixed texts, never the error message. API errors other than 404, 5xx and no
+  response get the generic view.
+- "Try again" reruns the loaders of the current address with `useRevalidator`.
+- The skeleton class is `shimmer`, because daisyUI already styles `skeleton` and `progress`.
 
 # Change log
 
@@ -534,6 +540,26 @@ Left for later tasks:
 
 - 7.2: the **Logout** button already posts to `/logout`, which has no action until then, so
   pressing it shows the router's error screen. Logging in through the UI arrives in 7.1.
+
+## App shell: toasts, errors and loading (task 2.3)
+
+`src/components/errors/`, `AppToasts`, `PageSkeleton` and `PendingBar` in
+`src/components/layout/`, error boundaries and fallbacks in the router, toast container in
+`App.tsx`, shimmer, progress bar and toast font in `src/index.css`. Task 3.1 was not done yet,
+so `EmptyState`, `Button`, `ButtonLink` (primary variant only) and `Skeleton` were added to
+`src/components/ui/`.
+
+Checked in a headless browser in both themes at 390 and 1280 px. Real pages have no loaders
+yet, so errors and delays were injected into the served modules. With the texts of
+`cart-empty.html` the empty state differed from the mockup only inside the icon.
+
+Left for later tasks:
+
+- 3.1: add `Card`, `PageContainer`, `SectionTitle` and the `outline` and `link` button variants.
+- 4.2: the mobile menu stays open until the next page has loaded; decide whether to close it
+  on tap.
+- 6.1: throw a 404 for a non-numeric product id; `ProductError` then shows "Product not found".
+- 7.3: until then an expired session (401, 403) shows the generic error view.
 
 ## TypeScript 6
 

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
+import { toast } from 'react-toastify'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { createGetContext } from './router/context'
@@ -59,10 +60,6 @@ describe('App routes', () => {
   })
 
   it('throws a 404 for an unknown address', async () => {
-    // Widoki błędów powstaną w zadaniu 2.3; do tego czasu router pokazuje własny
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-    vi.spyOn(console, 'warn').mockImplementation(() => {})
-
     const router = renderApp('/no-such-page')
 
     await waitFor(() =>
@@ -108,5 +105,24 @@ describe('header and theme', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }))
 
     expect(document.documentElement).toHaveAttribute('data-theme', 'dracula')
+  })
+})
+
+describe('toasts', () => {
+  it('shows notifications beside the router, in the app theme', async () => {
+    renderApp('/')
+    await heading('Home')
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }))
+
+    act(() => {
+      toast.success('Saved')
+    })
+
+    const message = await screen.findByRole('alert')
+    expect(message).toHaveTextContent('Saved')
+    expect(message.closest('.Toastify__toast')).toHaveClass('Toastify__toast-theme--dark')
+    const container = message.closest<HTMLElement>('.Toastify__toast-container')
+    expect(container).toHaveClass('Toastify__toast-container--top-right')
+    expect(container).toHaveStyle({ zIndex: '500' })
   })
 })
