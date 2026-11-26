@@ -386,7 +386,8 @@ Static content from the mockup.
   `?search=&company=&category=&order=&price=&shipping=on&page=`. `price` is in cents. Defaults:
   `all`, `all`, `a-z`, `100000`, no shipping, page 1. The form reflects the URL after reload
   and back/forward.
-- Invalid URL values fall back to defaults.
+- Invalid URL values fall back to defaults, also a company or category that `meta` does not
+  list. The price is in whole dollars; cents in the address are rounded down.
 - **Reset** goes to `/products` with no parameters.
 - Count line: `21 products`; `product` for 0 and 1 (mockup: `0 product`).
 - Layout toggle: grid or list, stored per user, not part of the URL.

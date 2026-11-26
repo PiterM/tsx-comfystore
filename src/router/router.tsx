@@ -11,6 +11,7 @@ import RootLayout from '../layouts/RootLayout'
 import { createGetContext } from './context'
 import type { AppDependencies } from './context'
 import { homeLoader } from './loaders/home'
+import { productsLoader } from './loaders/products'
 
 // Kod strony jest pobierany dopiero przy wejściu na nią. Loadery zostają w głównym pliku,
 // więc dane ładują się równolegle z kodem, a nie dopiero po nim.
@@ -37,7 +38,11 @@ export const routes: RouteObject[] = [
             children: [
               { index: true, loader: homeLoader, lazy: page(() => import('../pages/Home')) },
               { path: 'about', lazy: page(() => import('../pages/About')) },
-              { path: 'products', lazy: page(() => import('../pages/Products')) },
+              {
+                path: 'products',
+                loader: productsLoader,
+                lazy: page(() => import('../pages/Products')),
+              },
               {
                 path: 'products/:productId',
                 lazy: page(() => import('../pages/ProductDetail')),

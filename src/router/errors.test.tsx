@@ -40,6 +40,10 @@ const failing = (path: string, error: unknown) =>
     },
   })
 
+// Testy stanów routera podstawiają loader bez danych, więc prawdziwa strona produktów odpada
+const withProductsLoader = (loader: () => unknown) =>
+  withRoute(routes, 'products', { loader, Component: () => <h1>Products</h1> })
+
 const Broken = () => {
   throw new Error('secret render details')
 }
@@ -112,7 +116,7 @@ describe('failed loading', () => {
         throw new ApiError('Cannot reach the server', null)
       })
       .mockImplementationOnce(() => retry.promise)
-    renderApp('/products', withRoute(routes, 'products', { loader }))
+    renderApp('/products', withProductsLoader(loader))
     await heading('Cannot reach the server')
 
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
@@ -181,7 +185,10 @@ describe('render errors', () => {
 describe('loading states', () => {
   it('shows a skeleton below the header during the first load', async () => {
     const load = deferred()
-    renderApp('/products', withRoute(routes, 'products', { loader: () => load.promise }))
+    renderApp(
+      '/products',
+      withProductsLoader(() => load.promise)
+    )
 
     expect(inMain().getByRole('status')).toHaveTextContent('Loading')
     expect(screen.getByRole('banner')).toBeInTheDocument()
@@ -194,7 +201,10 @@ describe('loading states', () => {
 
   it('shows a progress bar over the old page while the next one loads', async () => {
     const load = deferred()
-    const router = renderApp('/', withRoute(routes, 'products', { loader: () => load.promise }))
+    const router = renderApp(
+      '/',
+      withProductsLoader(() => load.promise)
+    )
     await heading(HOME)
     expect(progressBar()).not.toBeInTheDocument()
 

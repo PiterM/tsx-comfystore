@@ -38,7 +38,7 @@ the commit.
 | 4.1  | Product cards and grid                          | 3.1                | done   |
 | 4.2  | Home page with carousel                         | 4.1, 2.3           | done   |
 | 4.3  | About page                                      | 3.1                | done   |
-| 5.1  | Filters and product loader                      | 3.2, 4.1           | todo   |
+| 5.1  | Filters and product loader                      | 3.2, 4.1           | done   |
 | 5.2  | Grid and list layouts, pagination, empty result | 5.1                | todo   |
 | 6.1  | Product detail and add to cart                  | 3.2, 2.3           | todo   |
 | 6.2  | Cart page                                       | 6.1                | todo   |
@@ -447,6 +447,9 @@ test environment.
 - The carousel also pauses while keyboard focus is inside (agreed, `SPEC.md` 9.2), because the
   focused slide would otherwise move away. Focus left by a mouse click does not pause it.
 - Home and About keep the lorem ipsum (Q6).
+- The filter fields are uncontrolled and recreated on every navigation (`key={location.key}`), so
+  they always show the address. Focus returns to the field a search was sent from.
+- The products page has a visually hidden `h1` "Products"; the mockup has no heading.
 - Pages are loaded on demand (agreed, `SPEC.md` 5.1). `lazy` is written as a function: with the
   object form React Router 8.5.3 deletes loaded keys from the shared `routes` array, so a second
   router (in tests) got routes without components.
@@ -680,6 +683,27 @@ Left for later tasks:
 
 - `vendor` has about 30 kB left below Vite's 500 kB warning. A new library needed from the start
   counts against it.
+
+## Products: filters and loader (task 5.1)
+
+`src/pages/Products.tsx`, `src/components/products/ProductFilters.tsx`, the loader in
+`src/router/loaders/products.ts`. `parseProductFilters` now rounds the price down to whole
+dollars. Three router tests in `errors.test.tsx` use a stub products page, as their loaders
+return no data.
+
+- The loader asks a second time when the address names a company or category that `meta` does not
+  list. The address itself is not rewritten.
+- In headless Chromium the filter card, the count line and the grid matched
+  `products.html` and `products-filtered-chairs.html` pixel for pixel at 390, 768 and 1280 px in
+  both themes, with the mockup data. The count row is 12 px lower until the layout toggle exists.
+- Search, Enter, reload, back, forward, Reset and invalid values were checked with the live API
+  (public reads only).
+
+Left for later tasks:
+
+- 5.2: put the layout toggle at the right of the count row; replace the empty grid with the
+  "No products found" state; only the first 10 products are reachable until pagination. A `page`
+  above `pageCount` returns no products.
 
 ## TypeScript 6
 

@@ -53,6 +53,14 @@ describe('parseProductFilters', () => {
     expect(parse('price=0').price).toBe(0)
   })
 
+  it.each([
+    ['12345', 12300],
+    ['99999', 99900],
+    ['99', 0],
+  ])('rounds the price %s down to whole dollars, like the slider', (price, expected) => {
+    expect(parse(`price=${price}`).price).toBe(expected)
+  })
+
   it.each(['', 'abc', '0', '-2', '1.5', '9007199254740993'])('rejects the page %j', (page) => {
     expect(parse(`page=${page}`).page).toBe(1)
   })
