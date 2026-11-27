@@ -89,7 +89,7 @@ export const defaultPreferences = (): Preferences => ({
 const parseLine = (value: unknown): NewCartItem | null => {
   if (!isRecord(value)) return null
 
-  const { productID, title, company, image, price, productColor, amount } = value
+  const { productID, title, company, image, price, productColor, colorId, amount } = value
   if (typeof productID !== 'number' || !Number.isSafeInteger(productID) || productID < 1) {
     return null
   }
@@ -100,7 +100,10 @@ const parseLine = (value: unknown): NewCartItem | null => {
   if (typeof productColor !== 'string' || !productColor) return null
   if (typeof amount !== 'number') return null
 
-  return { productID, title, company, image, price, productColor, amount }
+  const line = { productID, title, company, image, price, productColor, amount }
+  // Starsze pozycje nie mają numeru koloru; błędny też pomijamy, link otworzy kolor domyślny
+  const isColorNumber = typeof colorId === 'number' && Number.isSafeInteger(colorId) && colorId > 0
+  return isColorNumber ? { ...line, colorId } : line
 }
 
 // Reducer koszyka daje te same reguły co przy dodawaniu: cartID, scalanie i limit ilości

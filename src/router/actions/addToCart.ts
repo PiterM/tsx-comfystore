@@ -34,8 +34,9 @@ export const addToCartAction = async ({ context, params, request }: ActionFuncti
   )
   const wanted = (line?.amount ?? 0) + amount
 
+  const colorId = colors.indexOf(color) + 1
   store.dispatch(
-    itemAdded({ productID: id, title, company, image, price, productColor: color, amount })
+    itemAdded({ productID: id, title, company, image, price, productColor: color, colorId, amount })
   )
 
   if (wanted > MAX_AMOUNT_PER_LINE) {

@@ -41,6 +41,8 @@ export type CartItem = {
   image: string
   price: string // centy
   productColor: string
+  // Numer koloru w produkcie od 1, do adresu; pozycje zapisane wcześniej go nie mają
+  colorId?: number
   amount: number
 }
 

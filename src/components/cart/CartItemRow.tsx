@@ -19,7 +19,7 @@ type CartItemRowProps = {
 }
 
 const CartItemRow = ({ item, index, onRemove }: CartItemRowProps) => {
-  const { cartID, productID, title, company, image, productColor, amount } = item
+  const { cartID, productID, title, company, image, productColor, colorId, amount } = item
   const fetcher = useFetcher()
 
   return (
@@ -30,10 +30,7 @@ const CartItemRow = ({ item, index, onRemove }: CartItemRowProps) => {
       {/* Strona produktu otwiera się z kolorem tej pozycji. "sm:self-start": link, a więc i obrys
           fokusu, ma wysokość zdjęcia, a nie całego wiersza. */}
       <Link
-        to={{
-          pathname: `/products/${productID}`,
-          search: `?${new URLSearchParams({ color: productColor })}`,
-        }}
+        to={colorId ? `/products/${productID}/${colorId}` : `/products/${productID}`}
         className="shrink-0 rounded-lg sm:self-start"
       >
         <img src={image} alt={title} className="h-28 w-full rounded-lg object-cover sm:w-28" />

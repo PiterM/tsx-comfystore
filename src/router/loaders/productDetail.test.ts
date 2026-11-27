@@ -26,7 +26,13 @@ const setup = () => {
     const request = new Request(`http://localhost/products/${productId}`)
     const url = new URL(request.url)
     const params = { productId }
-    return productDetailLoader({ context, request, params, url, pattern: '/products/:productId' })
+    return productDetailLoader({
+      context,
+      request,
+      params,
+      url,
+      pattern: '/products/:productId/:colorId?',
+    })
   }
 }
 

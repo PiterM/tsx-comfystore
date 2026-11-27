@@ -54,12 +54,23 @@ export const routes: RouteObject[] = [
                 lazy: page(() => import('../pages/Products')),
               },
               {
-                path: 'products/:productId',
+                // "colorId" to numer koloru produktu od 1; bez niego wybrany jest pierwszy
+                path: 'products/:productId/:colorId?',
                 loader: productDetailLoader,
                 action: addToCartAction,
-                // Dodanie do koszyka nie zmienia produktu, więc po akcji nie ładujemy go ponownie
-                shouldRevalidate: ({ formMethod, defaultShouldRevalidate }) =>
-                  !formMethod && defaultShouldRevalidate,
+                // Ani dodanie do koszyka, ani zmiana koloru w adresie nie zmieniają produktu, więc
+                // nie ładujemy go wtedy ponownie
+                shouldRevalidate: ({
+                  currentParams,
+                  nextParams,
+                  formMethod,
+                  defaultShouldRevalidate,
+                }) => {
+                  const isColorChange =
+                    currentParams.productId === nextParams.productId &&
+                    currentParams.colorId !== nextParams.colorId
+                  return !formMethod && !isColorChange && defaultShouldRevalidate
+                },
                 lazy: page(() => import('../pages/ProductDetail')),
                 ErrorBoundary: ProductError,
               },

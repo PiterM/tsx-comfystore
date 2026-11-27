@@ -24,8 +24,13 @@ export const cartSlice = createSlice({
         if (!isValidAmount(payload.amount)) return
 
         const line = state.items.find((item) => item.cartID === payload.cartID)
-        if (line) line.amount = capAmount(line.amount + payload.amount)
-        else state.items.push({ ...payload, amount: capAmount(payload.amount) })
+        if (!line) {
+          state.items.push({ ...payload, amount: capAmount(payload.amount) })
+          return
+        }
+        line.amount = capAmount(line.amount + payload.amount)
+        // Nowszy numer koloru wygrywa; pozycja zapisana wcześniej dostaje go tutaj
+        if (payload.colorId) line.colorId = payload.colorId
       },
       // cartID powstaje tutaj, żeby zawsze zawierał kolor
       prepare: (item: NewCartItem) => ({

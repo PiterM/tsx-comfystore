@@ -1,4 +1,4 @@
-import { Link, useFetcher, useLoaderData, useSearchParams } from 'react-router'
+import { Link, useFetcher, useLoaderData, useNavigate, useParams } from 'react-router'
 import ColorPicker from '../components/products/ColorPicker'
 import Button from '../components/ui/Button'
 import FormSelect from '../components/ui/FormSelect'
@@ -6,6 +6,7 @@ import PageContainer from '../components/ui/PageContainer'
 import { MAX_AMOUNT_ON_PRODUCT_PAGE } from '../config'
 import type { productDetailLoader } from '../router/loaders/productDetail'
 import { formatPrice } from '../utils/formatPrice'
+import { parsePositiveInt } from '../utils/parsePositiveInt'
 import { range } from '../utils/range'
 import { useDocumentTitle } from '../components/ui/useDocumentTitle'
 
@@ -17,11 +18,19 @@ const ProductDetail = () => {
   const { id, attributes } = useLoaderData<typeof productDetailLoader>()
   // Fetcher: dodanie do koszyka nie jest nawigacją, więc nie rusza historii ani przewinięcia
   const fetcher = useFetcher()
-  // Kolor z linku w koszyku (SPEC.md 9.5)
-  const [params] = useSearchParams()
-  const linkedColor = params.get('color')
   const { title, company, image, price, description, colors } = attributes
   useDocumentTitle(title)
+
+  // Wybrany kolor jest w adresie jako numer od 1 (SPEC.md 9.5); brak i błędny oznaczają pierwszy
+  const { colorId } = useParams()
+  const selectedColor = colors[(parsePositiveInt(colorId) ?? 1) - 1] ?? colors[0] ?? ''
+  const navigate = useNavigate()
+  const selectColor = (color: string) =>
+    // Zmiana koloru nie dodaje wpisu w historii i nie przewija strony
+    void navigate(`/products/${id}/${colors.indexOf(color) + 1}`, {
+      replace: true,
+      preventScrollReset: true,
+    })
 
   return (
     <>
@@ -53,9 +62,9 @@ const ProductDetail = () => {
             {description}
           </p>
 
-          {/* "key": inny produkt lub inny kolor w adresie zaczyna od nowa, z ilością 1 */}
-          <fetcher.Form key={`${id}-${linkedColor}`} method="post">
-            <ColorPicker colors={colors} initialColor={linkedColor} />
+          {/* "key": inny produkt zaczyna od nowa, z ilością 1 */}
+          <fetcher.Form key={id} method="post">
+            <ColorPicker colors={colors} selected={selectedColor} onSelect={selectColor} />
             <FormSelect label="Amount" name="amount" className="mt-6 max-w-[160px]">
               {AMOUNTS.map((amount) => (
                 <option key={amount} value={amount}>

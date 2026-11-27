@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import mockup from '../../.docs/ui/html_mockup/product-detail.html?raw'
 import { selectCartItems } from '../store/cartSlice'
@@ -22,14 +22,17 @@ afterEach(() => {
 })
 
 const renderDetail = (path = '/products/1') => {
-  const { router, store } = renderApp(path)
-  return { router, items: () => selectCartItems(store.getState()) }
+  const { router, store, queryClient } = renderApp(path)
+  return { router, queryClient, items: () => selectCartItems(store.getState()) }
 }
 
 const title = (name = 'Reclining Sectional Sofa') =>
   screen.findByRole('heading', { level: 1, name })
 const amount = () => screen.getByLabelText<HTMLSelectElement>('Amount')
 const swatch = (color: string) => screen.getByRole('button', { name: `Color ${color}` })
+// Router zmienia adres, zanim React narysuje stronę od nowa, więc czekamy na to, co widać
+const chosen = (color: string) =>
+  waitFor(() => expect(swatch(color)).toHaveAttribute('aria-pressed', 'true'))
 const addToBag = () => fireEvent.click(screen.getByRole('button', { name: 'Add to bag' }))
 const badge = (name: string) => screen.findByRole('link', { name })
 
@@ -48,9 +51,9 @@ describe('Product detail page', () => {
     expect(swatch('#FF6B6B')).toHaveAttribute('aria-pressed', 'true')
   })
 
-  // Link z koszyka podaje kolor pozycji w adresie
-  it('selects the color named in the address', async () => {
-    const { items } = renderDetail('/products/1?color=%234ECDC4')
+  // Numer koloru w adresie to jego miejsce na liście, od 1
+  it('selects the color numbered in the address and adds it to the bag', async () => {
+    const { router, items } = renderDetail('/products/1/2')
     await title()
 
     expect(swatch('#4ECDC4')).toHaveAttribute('aria-pressed', 'true')
@@ -59,24 +62,75 @@ describe('Product detail page', () => {
     addToBag()
 
     await badge('Cart, 1 item')
-    expect(items()).toMatchObject([{ productColor: '#4ECDC4' }])
+    expect(items()).toMatchObject([{ productColor: '#4ECDC4', colorId: 2 }])
+    expect(router.state.location.pathname).toBe('/products/1/2')
   })
 
-  it.each(['%23000000', 'red', ''])(
-    'selects the first color when the address names %j, which the product does not have',
-    async (color) => {
-      renderDetail(`/products/1?color=${color}`)
+  it.each(['0', '3', '-1', '1.5', 'abc'])(
+    'selects the first color at /products/1/%s and leaves the address',
+    async (colorId) => {
+      const { router } = renderDetail(`/products/1/${colorId}`)
       await title()
 
       expect(swatch('#FF6B6B')).toHaveAttribute('aria-pressed', 'true')
+      expect(router.state.location.pathname).toBe(`/products/1/${colorId}`)
     }
   )
+
+  it('puts the clicked color into the address, the first one too', async () => {
+    const { router } = renderDetail()
+    await title()
+
+    fireEvent.click(swatch('#4ECDC4'))
+
+    await chosen('#4ECDC4')
+    expect(router.state.location.pathname).toBe('/products/1/2')
+
+    fireEvent.click(swatch('#FF6B6B'))
+
+    await chosen('#FF6B6B')
+    expect(router.state.location.pathname).toBe('/products/1/1')
+  })
+
+  it('keeps the amount, the focus and the scroll position when the color changes', async () => {
+    const { router, queryClient } = renderDetail()
+    await title()
+    fireEvent.change(amount(), { target: { value: '5' } })
+    swatch('#4ECDC4').focus()
+    vi.mocked(window.scrollTo).mockClear()
+    // Nawet przeterminowany produkt nie jest pobierany ponownie z powodu koloru
+    await act(() => queryClient.invalidateQueries())
+
+    fireEvent.click(swatch('#4ECDC4'))
+
+    await chosen('#4ECDC4')
+    expect(router.state.location.pathname).toBe('/products/1/2')
+    expect(amount().value).toBe('5')
+    expect(swatch('#4ECDC4')).toHaveFocus()
+    expect(window.scrollTo).not.toHaveBeenCalled()
+    expect(api.requests).toHaveLength(1)
+  })
+
+  // "Wstecz" ma wracać na poprzednią stronę, a nie przez kolejne kolory
+  it('does not add a history entry for a color', async () => {
+    const { router } = renderDetail('/about')
+    await act(() => router.navigate('/products/1'))
+    await title()
+    fireEvent.click(swatch('#4ECDC4'))
+    await chosen('#4ECDC4')
+    fireEvent.click(swatch('#FF6B6B'))
+    await chosen('#FF6B6B')
+
+    await act(() => router.navigate(-1))
+
+    expect(router.state.location.pathname).toBe('/about')
+  })
 
   it('follows the color when only the address changes', async () => {
     const { router } = renderDetail()
     await title()
 
-    await act(() => router.navigate('/products/1?color=%234ECDC4'))
+    await act(() => router.navigate('/products/1/2'))
 
     expect(swatch('#4ECDC4')).toHaveAttribute('aria-pressed', 'true')
   })
@@ -106,6 +160,7 @@ describe('Product detail page', () => {
     const { router, items } = renderDetail()
     await title()
     fireEvent.click(swatch('#4ECDC4'))
+    await chosen('#4ECDC4')
     fireEvent.change(amount(), { target: { value: '3' } })
 
     addToBag()
@@ -113,7 +168,7 @@ describe('Product detail page', () => {
     await badge('Cart, 3 items')
     expect(await screen.findByText('Item added to your cart')).toBeInTheDocument()
     expect(items()).toMatchObject([{ productColor: '#4ECDC4', amount: 3 }])
-    expect(router.state.location.pathname).toBe('/products/1')
+    expect(router.state.location.pathname).toBe('/products/1/2')
     expect(api.requests).toHaveLength(1)
 
     addToBag()

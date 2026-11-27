@@ -40,6 +40,15 @@ describe('itemAdded', () => {
     expect(amounts(storeWith(sofa, { ...sofa, amount: 3 }))).toEqual([5])
   })
 
+  // Pozycje zapisane wcześniej nie mają numeru koloru; ponowne dodanie go uzupełnia
+  it('fills in a missing color number and keeps a known one', () => {
+    const numbers = (...items: (typeof sofa & { colorId?: number })[]) =>
+      selectCartItems(storeWith(...items).getState()).map((item) => item.colorId)
+
+    expect(numbers(sofa, { ...sofa, colorId: 3 })).toEqual([3])
+    expect(numbers({ ...sofa, colorId: 3 }, sofa)).toEqual([3])
+  })
+
   it('keeps another color or product on its own line', () => {
     const store = storeWith(sofa, { ...sofa, productColor: '#000000' }, { ...sofa, productID: 8 })
 

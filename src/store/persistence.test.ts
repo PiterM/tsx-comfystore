@@ -334,6 +334,18 @@ describe('broken or foreign data', () => {
     expect(titles(setupPersistentStore())).toEqual(['Chair'])
   })
 
+  it('keeps the color number of a stored line', () => {
+    seed('carts', { anonymous: [{ ...line(sofa), colorId: 3 }] })
+
+    expect(selectCartItems(setupPersistentStore().getState())[0]?.colorId).toBe(3)
+  })
+
+  it.each(['3', 0, -1, 1.5, null])('drops a color number %j but keeps the line', (colorId) => {
+    seed('carts', { anonymous: [{ ...line(sofa), colorId }] })
+
+    expect(selectCartItems(setupPersistentStore().getState())).toStrictEqual([line(sofa)])
+  })
+
   it('repairs identifiers, duplicates, amounts and extra fields of stored lines', () => {
     seed('carts', {
       anonymous: [

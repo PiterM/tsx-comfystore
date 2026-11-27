@@ -19,6 +19,7 @@ const table: NewCartItem = {
   image: 'https://example.com/table.jpg',
   price: '4599',
   productColor: '#dc2626',
+  colorId: 2,
   amount: 9,
 }
 const stool: NewCartItem = {
@@ -65,13 +66,18 @@ describe('Cart page', () => {
     expect(row('Bar Stool Set').getByText('$65.98')).toBeInTheDocument()
   })
 
-  it('links the image to the product, with the color of the line', async () => {
+  it('links the image to the product, with the color number of the line', async () => {
     renderCart()
     await title()
 
     expect(row('Console Table').getByRole('link', { name: 'Console Table' })).toHaveAttribute(
       'href',
-      '/products/19?color=%23dc2626'
+      '/products/19/2'
+    )
+    // Pozycja zapisana wcześniej nie ma numeru koloru
+    expect(row('Bar Stool Set').getByRole('link', { name: 'Bar Stool Set' })).toHaveAttribute(
+      'href',
+      '/products/18'
     )
   })
 

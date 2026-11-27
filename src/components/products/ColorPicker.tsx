@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
 
 // Ramka "ring" jak w makiecie oznacza wybór. Fokus ma obrys przerywany, żeby nie wyglądał
 // jak drugi wybrany kolor.
@@ -7,14 +7,12 @@ const SWATCH =
 
 type ColorPickerProps = {
   colors: string[]
-  // Wybrany na początku, np. z adresu strony; nieznany oznacza pierwszy z listy
-  initialColor?: string | null
+  selected: string
+  onSelect: (color: string) => void
 }
 
 // Wybrany kolor trafia do formularza jako pole "color"
-const ColorPicker = ({ colors, initialColor }: ColorPickerProps) => {
-  const isOffered = colors.some((color) => color === initialColor)
-  const [selected, setSelected] = useState((isOffered ? initialColor : colors[0]) ?? '')
+const ColorPicker = ({ colors, selected, onSelect }: ColorPickerProps) => {
   const labelId = useId()
 
   return (
@@ -34,7 +32,7 @@ const ColorPicker = ({ colors, initialColor }: ColorPickerProps) => {
             aria-pressed={color === selected}
             className={`${SWATCH} ${color === selected ? 'ring-accent dark:ring-secondary' : 'ring-transparent'}`}
             style={{ backgroundColor: color }}
-            onClick={() => setSelected(color)}
+            onClick={() => onSelect(color)}
           />
         ))}
       </div>

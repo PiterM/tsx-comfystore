@@ -32,7 +32,13 @@ const setup = () => {
     const request = new Request(`http://localhost/products/${productId}`, { method: 'POST', body })
     const url = new URL(request.url)
     const params = { productId }
-    return addToCartAction({ context, request, params, url, pattern: '/products/:productId' })
+    return addToCartAction({
+      context,
+      request,
+      params,
+      url,
+      pattern: '/products/:productId/:colorId?',
+    })
   }
 
   return { add, items: () => selectCartItems(store.getState()) }
@@ -54,6 +60,7 @@ describe('add to cart action', () => {
         image: 'https://example.com/sofa.jpg',
         price: '12999',
         productColor: '#4ECDC4',
+        colorId: 2,
         amount: 3,
       },
     ])

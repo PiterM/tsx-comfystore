@@ -42,6 +42,7 @@ the commit.
 | 5.2  | Grid and list layouts, pagination, empty result | 5.1                | done   |
 | 6.1  | Product detail and add to cart                  | 3.2, 2.3           | done   |
 | 6.2  | Cart page                                       | 6.1                | done   |
+| 6.3  | Product color in the address                    | 6.2                | done   |
 | 7.1  | Registration and login                          | 2.3, 3.2, 1.4      | done   |
 | 7.2  | Guest user and logout                           | 7.1                | done   |
 | 7.3  | Route guards and session expiry                 | 7.1, 6.2, 2.2      | done   |
@@ -263,6 +264,19 @@ the commit.
 - **Verification:** Integration test: add, change, remove; compare both cart mockups.
 - **Depends on:** 6.1
 - **Risks:** The `py-2` / `py-1.5` class conflict on the select. The checkout guard arrives in 7.3.
+
+#### 6.3 Product color in the address
+
+- **Description:** Route `products/:productId/:colorId?`, where `colorId` is the position of the
+  color (from 1). Clicking a color changes the address; cart lines link to it. Requested by the
+  user before 9.3; replaces `?color=`.
+- **Result:** Router, product page, `ColorPicker`, `colorId` on cart lines.
+- **Done when:** Without `colorId` the first color is selected; a color click keeps scroll, amount
+  and history; the cart link opens the color of the line.
+- **Verification:** Tests; browser check with a mocked API; comparison of the product and cart
+  mockups.
+- **Depends on:** 6.2
+- **Risks:** Cart lines stored earlier have no `colorId`.
 
 ### Stage 7: Accounts and access
 
@@ -1003,6 +1017,18 @@ the rules are active. The workaround type in `FormRange` is gone. No installed v
 Tailwind v4 never loaded `tailwind.config.js`: the theme is in `src/index.css`. The file and its
 entries in `STACK.md` are gone. The built CSS is byte for byte the same, and Prettier still sorts
 classes (it reads `src/index.css`).
+
+## Product color in the address (task 6.3)
+
+Route `products/:productId/:colorId?` (`SPEC.md` 9.5, 9.6); it replaces `?color=`. `ColorPicker` is
+controlled by the page, which reads the color from the address. Cart lines got an optional
+`colorId`; orders therefore send it inside `cartItems`.
+
+- All 21 products have 5 colors (checked with public reads); the code uses the list length.
+- A color click replaces the history entry and the product loader does not run for it.
+- A test now waits for the selection after a click: it appears after the router navigation.
+- Checked in Chromium with a mocked API: keyboard and mouse choice, reload, invalid numbers, the
+  way from the cart to the product and back. Product and cart mockups still match.
 
 ## TypeScript 6
 

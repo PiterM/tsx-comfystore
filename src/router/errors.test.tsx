@@ -117,7 +117,7 @@ describe('failed loading', () => {
 
   it('says that a missing product was not found and offers the catalogue', async () => {
     renderApp('/products/999', {
-      tree: failing('products/:productId', new ApiError('Not Found', 404)),
+      tree: failing('products/:productId/:colorId?', new ApiError('Not Found', 404)),
     })
 
     await heading('Product not found')
@@ -129,7 +129,9 @@ describe('failed loading', () => {
   })
 
   it('treats other product errors like those of any page', async () => {
-    renderApp('/products/1', { tree: failing('products/:productId', new ApiError('Oops', 500)) })
+    renderApp('/products/1', {
+      tree: failing('products/:productId/:colorId?', new ApiError('Oops', 500)),
+    })
 
     await heading('Something went wrong')
   })

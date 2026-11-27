@@ -48,17 +48,17 @@ The UI language is English, as in the mockups. Code comments are in Polish (`STA
 
 ### 3.2 Page to mockup map
 
-| Route                  | Mockup files                                                                             |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
-| `/`                    | `index.html`                                                                             |
-| `/about`               | `about.html`                                                                             |
-| `/products`            | `products.html`, `products-list.html`, `products-filtered-*.html`, `products-empty.html` |
-| `/products/:productId` | `product-detail.html`, `product-detail-2.html`                                           |
-| `/cart`                | `cart.html`, `cart-empty.html`                                                           |
-| `/checkout`            | `checkout.html`, `checkout-empty.html`                                                   |
-| `/orders`              | `orders.html`, `orders-all-page1.html`, `orders-all-page3.html`                          |
-| `/login`               | `login.html`                                                                             |
-| `/register`            | `register.html`                                                                          |
+| Route                            | Mockup files                                                                             |
+| -------------------------------- | ---------------------------------------------------------------------------------------- |
+| `/`                              | `index.html`                                                                             |
+| `/about`                         | `about.html`                                                                             |
+| `/products`                      | `products.html`, `products-list.html`, `products-filtered-*.html`, `products-empty.html` |
+| `/products/:productId/:colorId?` | `product-detail.html`, `product-detail-2.html`                                           |
+| `/cart`                          | `cart.html`, `cart-empty.html`                                                           |
+| `/checkout`                      | `checkout.html`, `checkout-empty.html`                                                   |
+| `/orders`                        | `orders.html`, `orders-all-page1.html`, `orders-all-page3.html`                          |
+| `/login`                         | `login.html`                                                                             |
+| `/register`                      | `register.html`                                                                          |
 
 ### 3.3 Tailwind v3 (mockups) to v4 (project)
 
@@ -206,19 +206,19 @@ Tests sit next to the code they cover (`*.test.ts(x)`). Tests of the whole appli
 
 ### 5.1 Route tree
 
-| Path                   | Layout  | Loader                   | Action                     | Middleware    |
-| ---------------------- | ------- | ------------------------ | -------------------------- | ------------- |
-| `/`                    | Main    | featured products        |                            |               |
-| `/about`               | Main    |                          |                            |               |
-| `/products`            | Main    | filtered, paged products |                            |               |
-| `/products/:productId` | Main    | one product              | add to cart                |               |
-| `/cart`                | Main    |                          | update amount, remove item |               |
-| `/checkout`            | Main    |                          | place order                | `requireAuth` |
-| `/orders`              | Main    | orders page              |                            | `requireAuth` |
-| `/login`               | Auth    |                          | login, guest login         | `guestOnly`   |
-| `/register`            | Auth    |                          | register                   | `guestOnly`   |
-| `/logout`              | (no UI) |                          | logout (POST only)         |               |
-| `*`                    | Main    | throws 404               |                            |               |
+| Path                             | Layout  | Loader                   | Action                     | Middleware    |
+| -------------------------------- | ------- | ------------------------ | -------------------------- | ------------- |
+| `/`                              | Main    | featured products        |                            |               |
+| `/about`                         | Main    |                          |                            |               |
+| `/products`                      | Main    | filtered, paged products |                            |               |
+| `/products/:productId/:colorId?` | Main    | one product              | add to cart                |               |
+| `/cart`                          | Main    |                          | update amount, remove item |               |
+| `/checkout`                      | Main    |                          | place order                | `requireAuth` |
+| `/orders`                        | Main    | orders page              |                            | `requireAuth` |
+| `/login`                         | Auth    |                          | login, guest login         | `guestOnly`   |
+| `/register`                      | Auth    |                          | register                   | `guestOnly`   |
+| `/logout`                        | (no UI) |                          | logout (POST only)         |               |
+| `*`                              | Main    | throws 404               |                            |               |
 
 - `RootLayout`: scroll restoration, global pending indicator, root `ErrorBoundary`.
 - `MainLayout`: header + `<main>` + nested `ErrorBoundary`, so errors keep the navigation.
@@ -283,6 +283,7 @@ type CartItem = {
   image: string
   price: string // cents
   productColor: string
+  colorId?: number // position of the color in the product, from 1; missing on older cart lines
   amount: number
 }
 
@@ -442,15 +443,20 @@ Static content from the mockup.
 ### 9.5 Product detail
 
 - Breadcrumb Home / Products, image, title, company, price, description.
-- Color picker from `attributes.colors`, first color selected. `?color=` selects another one of
-  the product's colors; any other value is ignored.
+- Color picker from `attributes.colors`. The address names the selected color:
+  `/products/:productId/:colorId`, where `colorId` is its position from 1. Without it, or with
+  any other value, the first color is selected and the address stays.
+- Clicking a color puts its number into the address. It replaces the history entry, keeps the
+  scroll position and the chosen amount, and loads nothing.
 - Amount 1–10, **Add to bag**.
 - Adding stays on the page and shows a toast (Q3).
 
 ### 9.6 Cart
 
 - Lines with image, title, company, color, amount select, **Remove**, line total.
-- The image links to the product page with the color of the line selected.
+- The image links to the product page with the color of the line selected
+  (`/products/:productId/:colorId`). A line stored without `colorId` links to the product without
+  it; adding the same product and color again fills it in.
 - After **Remove** the focus moves to **Remove** of the next line (of the previous one after the
   last line), or to **Browse Products** when the cart becomes empty.
 - Totals card and **PROCEED TO CHECKOUT**. Logged-out users go through `requireAuth`.
