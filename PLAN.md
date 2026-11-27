@@ -51,7 +51,7 @@ the commit.
 | 8.3  | Code review follow-up                           | 8.2                | done   |
 | 9.1  | Visual and responsive pass                      | 4.2, 4.3, 5.2, 8.2 | done   |
 | 9.2  | Accessibility pass                              | 9.1                | done   |
-| 9.3  | Acceptance of version 1                         | 9.2                | todo   |
+| 9.3  | Acceptance of version 1                         | 9.2                | done   |
 
 ### Stage 0: Preparation
 
@@ -390,7 +390,7 @@ test environment.
 ### Decisions needed from the user
 
 All open questions of `SPEC.md` section 16 are decided. Every live write request still needs
-consent before it is sent (next: 9.3).
+consent before it is sent.
 
 ## Decisions
 
@@ -1066,6 +1066,29 @@ Removed `scripts/screenshots.mjs` and `scripts/mockup-states.mjs`. The mockups a
 source of truth: `SPEC.md` (2, 3, 10, 12, 13, 15), `AGENTS.md` (1, 3, 6), `CLAUDE.md` and
 `STACK.md` (Definition of Done) now take the application as built as the reference for its look.
 The mockup folder itself stays.
+
+## Acceptance of version 1 (task 9.3)
+
+Version `1.0.0` (`package.json`, `package-lock.json`). Every criterion of `SPEC.md` 15 was checked
+on the production build (`npm run preview`) in headless Chromium.
+
+| Criterion                                                | Result | How it was checked                          |
+| -------------------------------------------------------- | ------ | ------------------------------------------- |
+| Pages in both themes and widths, choices of 3.6          | pass   | mocked API                                  |
+| A new user registers, logs in, orders and sees the order | pass   | live API, one new account and one order     |
+| Guest login works                                        | pass   | live API, one login                         |
+| Checkout and Orders unreachable and hidden if logged out | pass   | mocked API                                  |
+| Session, theme, layout, cart survive reload; per user    | pass   | mocked API, two users and anonymous         |
+| A visited products page makes no request for 5 minutes   | pass   | mocked API and clock; one request after 5.5 |
+| Every action of section 11 shows its toast               | pass   | mocked API, including the failures          |
+| `test:run`, `typecheck`, `lint`, `prettier`, `build`     | pass   | 637 tests                                   |
+
+- Layout: 15 page states and the mobile menu in both themes; no horizontal scrolling, measured
+  every 8 px from 320 to 1280 px; screenshots at 390, 768 and 1280 px were looked through.
+- The live run did not repeat the logout of the new account and its empty cart after the order: a
+  mistake in the check script ended its browser first. Both passed with the mocked API.
+- Not checked: Firefox, Safari, real devices, a screen reader.
+- Outside section 15: **Logout** is not disabled while submitting, unlike section 5.3 says.
 
 ## TypeScript 6
 
