@@ -13,6 +13,7 @@ AI agent working in this repository.
 | `PLAN.md`      | delivery steps, their status, change log, decisions               |
 | `.docs/api.md` | backend API notes                                                 |
 | `DESIGN.md`    | design guidance for new elements                                  |
+| `PRODUCT.md`   | audience and brand; `SPEC.md` still decides behaviour             |
 
 - An explicit instruction from the user overrides every document.
 - On **how to work**, this file wins over the others. In particular, it replaces the
