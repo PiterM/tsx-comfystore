@@ -1,9 +1,10 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { redirect } from 'react-router'
 import type { ActionFunction } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { setupStore } from '../../store/store'
 import { itemAdded } from '../../store/cartSlice'
-import { selectTheme } from '../../store/userSlice'
+import { loggedOut, selectTheme } from '../../store/userSlice'
 import type { UserState } from '../../store/userSlice'
 import { user } from '../../test/fixtures/auth'
 import { renderWithProviders } from '../../test/renderWithProviders'
@@ -95,6 +96,44 @@ describe('Header top bar', () => {
 
     expect(router.state.navigation.state).toBe('loading')
     expect(screen.getByRole('button', { name: 'Logout' })).toBeEnabled()
+  })
+
+  // Przycisk Logout znika, więc fokus przechodzi na to, co pojawia się w jego miejscu
+  it('moves the focus to Login after logging out', async () => {
+    const store = setupStore({ user: loggedIn })
+    const action = () => {
+      store.dispatch(loggedOut())
+      return redirect('/')
+    }
+    renderWithProviders(<Header />, {
+      store,
+      path: '/about',
+      routes: [{ path: '/logout', action, element: null }],
+    })
+    const logout = screen.getByRole('button', { name: 'Logout' })
+    logout.focus()
+
+    fireEvent.click(logout)
+
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Login' })).toHaveFocus())
+  })
+
+  it('leaves the focus alone when the session ends without Logout', () => {
+    const { store } = renderWithProviders(<Header />, { preloadedState: { user: loggedIn } })
+    const toggle = screen.getByRole('button', { name: /^Switch to/ })
+    toggle.focus()
+
+    act(() => {
+      store.dispatch(loggedOut())
+    })
+
+    expect(toggle).toHaveFocus()
+  })
+
+  it('takes no focus when a logged-out user opens the page', () => {
+    renderWithProviders(<Header />)
+
+    expect(document.body).toHaveFocus()
   })
 })
 

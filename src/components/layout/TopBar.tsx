@@ -1,6 +1,7 @@
 import { Form, Link, useNavigation } from 'react-router'
 import { useAppSelector } from '../../store/hooks'
 import { selectUser } from '../../store/userSlice'
+import { useFocusAfterLogout } from './useFocusAfterLogout'
 
 // Styl przycisku Logout z makiet; linki Login i Register wyglądają tak samo (SPEC.md 9.1)
 const ACTION_CLASSES =
@@ -10,6 +11,7 @@ const TopBar = () => {
   const user = useAppSelector(selectUser)
   // Tylko własne wysłanie: inne trwające nawigacje nie blokują wylogowania
   const isLoggingOut = useNavigation().formAction === '/logout'
+  const { loginLink, rememberLogout } = useFocusAfterLogout(user !== null)
 
   return (
     <div className="bg-accent text-sm text-primary/80">
@@ -18,7 +20,7 @@ const TopBar = () => {
           <>
             {/* truncate: długa nazwa użytkownika nie może rozepchnąć strony na telefonie */}
             <span className="min-w-0 truncate font-sans">Hello, {user.username}</span>
-            <Form method="post" action="/logout" className="flex">
+            <Form method="post" action="/logout" onSubmit={rememberLogout} className="flex">
               <button type="submit" className={ACTION_CLASSES} disabled={isLoggingOut}>
                 Logout
               </button>
@@ -26,7 +28,7 @@ const TopBar = () => {
           </>
         ) : (
           <>
-            <Link to="/login" className={ACTION_CLASSES}>
+            <Link ref={loginLink} to="/login" className={ACTION_CLASSES}>
               Login
             </Link>
             <Link to="/register" className={ACTION_CLASSES}>

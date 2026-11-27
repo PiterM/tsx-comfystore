@@ -344,7 +344,8 @@ Storing the JWT in `localStorage` is acceptable because the app runs only locall
 - Top bar when logged in: `Hello, <username>` and **Logout**.
 - Top bar when logged out: links **Login** and **Register**, styled like
   the Logout button.
-- **Logout** shows a toast and goes to the home page.
+- **Logout** shows a toast and goes to the home page. The focus moves to the **Login** link of the
+  top bar, which takes the place of the button.
 - Navigation: Home, About, Products, Cart, Checkout, Orders. **Checkout and Orders are shown
   only to logged-in users.** The active item has an indicator.
 - Cart icon with the badge, shown also for 0.

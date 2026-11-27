@@ -1097,6 +1097,12 @@ navigations leave it enabled. The logout action does not wait for anything, so i
 **Login** and **Register** replace the button before the disabled state is drawn (checked in
 Chromium). The test holds the action open; the rule matters if logging out ever waits.
 
+## Focus after logging out
+
+The **Logout** button disappears on logout and took the focus with it. `useFocusAfterLogout` in
+`src/components/layout/` now moves it to the **Login** link (`SPEC.md` 9.1, 12). A session that
+ends in another way leaves the focus where it is.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,
