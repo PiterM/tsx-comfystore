@@ -1090,6 +1090,13 @@ on the production build (`npm run preview`) in headless Chromium.
 - Not checked: Firefox, Safari, real devices, a screen reader.
 - Outside section 15: **Logout** is not disabled while submitting, unlike section 5.3 says.
 
+## Logout disabled while submitting (found in 9.3)
+
+`TopBar` disables **Logout** while its own form is being sent, as `SPEC.md` 5.3 asks; other
+navigations leave it enabled. The logout action does not wait for anything, so in the app
+**Login** and **Register** replace the button before the disabled state is drawn (checked in
+Chromium). The test holds the action open; the rule matters if logging out ever waits.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

@@ -1,4 +1,4 @@
-import { Form, Link } from 'react-router'
+import { Form, Link, useNavigation } from 'react-router'
 import { useAppSelector } from '../../store/hooks'
 import { selectUser } from '../../store/userSlice'
 
@@ -8,6 +8,8 @@ const ACTION_CLASSES =
 
 const TopBar = () => {
   const user = useAppSelector(selectUser)
+  // Tylko własne wysłanie: inne trwające nawigacje nie blokują wylogowania
+  const isLoggingOut = useNavigation().formAction === '/logout'
 
   return (
     <div className="bg-accent text-sm text-primary/80">
@@ -17,7 +19,7 @@ const TopBar = () => {
             {/* truncate: długa nazwa użytkownika nie może rozepchnąć strony na telefonie */}
             <span className="min-w-0 truncate font-sans">Hello, {user.username}</span>
             <Form method="post" action="/logout" className="flex">
-              <button type="submit" className={ACTION_CLASSES}>
+              <button type="submit" className={ACTION_CLASSES} disabled={isLoggingOut}>
                 Logout
               </button>
             </Form>

@@ -67,6 +67,35 @@ describe('Header top bar', () => {
     await waitFor(() => expect(action).toHaveBeenCalled())
     expect(action.mock.calls[0]?.[0].request.method).toBe('POST')
   })
+
+  it('disables Logout while logging out, so it is sent once', async () => {
+    // Akcja, która nie kończy się w trakcie testu
+    const action = vi.fn<ActionFunction>(() => new Promise(() => {}))
+    renderWithProviders(<Header />, {
+      preloadedState: { user: loggedIn },
+      routes: [{ path: '/logout', action, element: null }],
+    })
+    const logout = screen.getByRole('button', { name: 'Logout' })
+    expect(logout).toBeEnabled()
+
+    fireEvent.click(logout)
+
+    await waitFor(() => expect(logout).toBeDisabled())
+    fireEvent.click(logout)
+    expect(action).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps Logout enabled while another page is loading', () => {
+    const { router } = renderWithProviders(<Header />, {
+      preloadedState: { user: loggedIn },
+      routes: [{ path: '/about', loader: () => new Promise(() => {}), element: null }],
+    })
+
+    fireEvent.click(within(mainNav()).getByRole('link', { name: 'About' }))
+
+    expect(router.state.navigation.state).toBe('loading')
+    expect(screen.getByRole('button', { name: 'Logout' })).toBeEnabled()
+  })
 })
 
 describe('Header navigation', () => {
