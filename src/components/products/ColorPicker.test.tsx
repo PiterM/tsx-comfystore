@@ -30,3 +30,18 @@ describe('ColorPicker', () => {
     expect(swatch('#00ff00')).toHaveAttribute('type', 'button')
   })
 })
+
+// jsdom nie liczy układu strony, więc sprawdzamy klasy, od których zależy wygląd
+describe('ColorPicker focus', () => {
+  it('has a dashed focus outline, so focus does not look like a second selection', () => {
+    render(<ColorPicker colors={COLORS} selected="#ff0000" onSelect={() => {}} />)
+
+    for (const color of COLORS) {
+      expect(swatch(color)).toHaveClass(
+        'focus-visible:outline-2',
+        'focus-visible:outline-dashed',
+        'focus-visible:outline-offset-4'
+      )
+    }
+  })
+})

@@ -54,3 +54,12 @@ describe('ProductGrid', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 })
+
+// jsdom nie liczy układu strony, więc sprawdzamy klasy, od których zależy wygląd
+describe('ProductGrid layout', () => {
+  it('wraps a very long title instead of cutting it off', () => {
+    renderWithProviders(<ProductGrid products={[sofa]} />)
+
+    expect(screen.getByRole('heading', { level: 3 })).toHaveClass('wrap-break-word')
+  })
+})

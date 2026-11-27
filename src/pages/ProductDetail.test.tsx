@@ -199,3 +199,13 @@ describe('Product detail page', () => {
     expect(api.requests).toHaveLength(requests)
   })
 })
+
+// jsdom nie liczy układu strony, więc sprawdzamy klasy, od których zależy wygląd
+describe('Product detail layout', () => {
+  it('wraps a very long title or company name', async () => {
+    renderDetail()
+
+    expect(await title()).toHaveClass('wrap-break-word')
+    expect(screen.getByText('Artifex')).toHaveClass('wrap-break-word')
+  })
+})

@@ -185,3 +185,53 @@ describe('Orders page', () => {
     expect(texts(cell.querySelectorAll('.whitespace-nowrap'))).toEqual([`${time} -`, day])
   })
 })
+
+// jsdom nie liczy układu strony, więc sprawdzamy klasy, od których zależy wygląd
+describe('Orders layout', () => {
+  const renderLoaded = async () => {
+    renderOrders()
+    await title()
+  }
+
+  it('does not let the table scroll vertically while its rows animate in', async () => {
+    await renderLoaded()
+
+    // "overflow-x-auto" włącza też przewijanie w pionie, a wiersze wjeżdżają od 16 px niżej
+    expect(table().parentElement).toHaveClass('overflow-x-auto', 'overflow-y-hidden')
+  })
+
+  it('has narrow cells below "md", so the table needs no horizontal scrollbar', async () => {
+    await renderLoaded()
+    const headers = within(table()).getAllByRole('columnheader')
+    const cells = within(bodyRows()[0] as HTMLElement).getAllByRole('cell')
+
+    expect([...headers, ...cells]).toHaveLength(10)
+    for (const cell of [...headers, ...cells]) {
+      expect(cell).toHaveClass('px-3', 'md:px-4')
+      expect(cell).not.toHaveClass('px-4')
+    }
+  })
+
+  it('keeps only the product count and the cost on one line', async () => {
+    await renderLoaded()
+    const oneLine = (elements: HTMLElement[]) =>
+      elements.map((element) => element.classList.contains('whitespace-nowrap'))
+
+    expect(oneLine(within(bodyRows()[0] as HTMLElement).getAllByRole('cell'))).toEqual([
+      false,
+      false,
+      true,
+      true,
+      false,
+    ])
+    expect(oneLine(within(table()).getAllByRole('columnheader'))).not.toContain(true)
+  })
+
+  it('wraps a very long word on a card instead of letting it out', async () => {
+    await renderLoaded()
+    const values = Array.from(cards()[0]?.querySelectorAll('dd') ?? [])
+
+    expect(values).toHaveLength(5)
+    for (const value of values) expect(value).toHaveClass('min-w-0', 'wrap-break-word')
+  })
+})

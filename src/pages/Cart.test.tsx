@@ -190,3 +190,24 @@ describe('Cart page', () => {
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1)
   })
 })
+
+// jsdom nie liczy układu strony, więc sprawdzamy klasy, od których zależy wygląd
+describe('Cart line layout', () => {
+  it('wraps a very long title or company name instead of widening the line', async () => {
+    renderCart()
+    await title()
+    const heading = screen.getByRole('heading', { level: 3, name: 'Console Table' })
+
+    expect(heading).toHaveClass('wrap-break-word')
+    expect(row('Console Table').getByText('Luxora')).toHaveClass('wrap-break-word')
+    expect(heading.parentElement).toHaveClass('min-w-0')
+  })
+
+  it('keeps the image link as high as the image, so its focus outline fits it', async () => {
+    renderCart()
+    await title()
+    const link = row('Console Table').getByRole('link', { name: 'Console Table' })
+
+    expect(link).toHaveClass('shrink-0', 'sm:self-start')
+  })
+})

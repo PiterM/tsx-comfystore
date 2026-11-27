@@ -29,3 +29,15 @@ describe('ProductList', () => {
     ])
   })
 })
+
+// jsdom nie liczy układu strony, więc sprawdzamy klasy, od których zależy wygląd
+describe('ProductList layout', () => {
+  it('wraps a very long title or company name instead of pushing the price out', () => {
+    renderWithProviders(<ProductList products={[sofa]} />)
+    const heading = screen.getByRole('heading', { level: 3 })
+
+    expect(heading).toHaveClass('wrap-break-word')
+    expect(screen.getByText('Artifex')).toHaveClass('wrap-break-word')
+    expect(heading.parentElement).toHaveClass('min-w-0')
+  })
+})

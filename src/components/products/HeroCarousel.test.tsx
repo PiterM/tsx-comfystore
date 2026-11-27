@@ -212,3 +212,15 @@ describe('HeroCarousel with few products', () => {
     expect(screen.queryByRole('region', { name: 'Featured products' })).not.toBeInTheDocument()
   })
 })
+
+// jsdom nie liczy układu strony, więc sprawdzamy klasy, od których zależy wygląd
+describe('HeroCarousel focus', () => {
+  it('draws the focus outline inside a slide, because the carousel clips the outside', () => {
+    renderCarousel()
+
+    expect(slides()).toHaveLength(5)
+    for (const slide of slides()) {
+      expect(slide).toHaveClass('focus-visible:outline-2', 'focus-visible:-outline-offset-2')
+    }
+  })
+})

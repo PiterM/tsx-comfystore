@@ -1051,6 +1051,14 @@ the orders table, wrapping of long words (order cards, cart lines, product cards
 product page), the focus outlines of swatches and slides, and the height of the cart image link.
 `scripts/screenshots.mjs` and the documents that name the mockups are unchanged.
 
+## Layout tests without mockups (user request)
+
+Added 11 tests for what only the removed mockup tests protected: the orders table (no vertical
+scrollbar, narrow cells, which columns stay on one line), wrapping of long words, the focus
+outlines of swatches and slides, and the height of the cart image link. jsdom has no layout, so
+they assert the classes the layout depends on. Checked by breaking each behaviour in a copy of the
+project: every one makes a test fail. The cut off long username never had a test.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,
