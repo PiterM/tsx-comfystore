@@ -1,7 +1,5 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import ordersPage3 from '../../../.docs/ui/html_mockup/orders-all-page3.html?raw'
-import { classes, find } from '../../test/mockup'
 import { renderWithProviders } from '../../test/renderWithProviders'
 import Pagination from './Pagination'
 
@@ -55,21 +53,5 @@ describe('Pagination', () => {
     expect(link(disabled)).toHaveAttribute('aria-disabled', 'true')
     expect(link(enabled)).not.toHaveAttribute('aria-disabled')
     expect(router.state.location.key).toBe(key)
-  })
-})
-
-describe('Pagination matches the mockup', () => {
-  it('has the classes of the orders pagination', () => {
-    renderPagination(3, 140)
-    const expected = find(ordersPage3, 'main > div:last-child')
-    // <nav> nadaje znaczenie, a klasy kontenera z makiety są na jego dziecku
-    const container = nav().firstElementChild as Element
-    const row = (element: Element) => element.firstElementChild as Element
-
-    expect(classes(container)).toEqual(classes(expected))
-    expect(classes(row(container))).toEqual(classes(row(expected)))
-    expect(Array.from(row(container).children, classes)).toEqual(
-      Array.from(row(expected).children, classes)
-    )
   })
 })

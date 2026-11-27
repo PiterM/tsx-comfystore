@@ -1,13 +1,9 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import emptyMockup from '../../.docs/ui/html_mockup/cart-empty.html?raw'
-import mockup from '../../.docs/ui/html_mockup/cart.html?raw'
 import type { NewCartItem } from '../store/cartSlice'
 import { itemAdded, selectCartItems } from '../store/cartSlice'
 import { setupPersistentStore } from '../store/persistence'
 import { setupStore } from '../store/store'
-import { classes, find, shape } from '../test/mockup'
-import type { Shape } from '../test/mockup'
 import { renderApp, setupAppTests } from '../test/renderApp'
 
 setupAppTests()
@@ -192,75 +188,5 @@ describe('Cart page', () => {
     await title()
     expect(amount('Bar Stool Set').value).toBe('4')
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1)
-  })
-})
-
-const children = (node: Shape | undefined) => node?.children ?? []
-const withClasses = (node: Shape, ...extra: string[]) => {
-  node.classes = [...(node.classes ?? []), ...extra].sort()
-}
-
-describe('Cart matches the mockup', () => {
-  const sections = async () => {
-    renderCart()
-    await title()
-    return Array.from(screen.getByRole('main').children)
-  }
-
-  it('has the classes of the heading and the layout', async () => {
-    const [heading, layout] = await sections()
-    const expected = find(mockup, 'main > div:last-child')
-
-    expect(shape(heading as Element)).toEqual(shape(find(mockup, 'main > div:first-child')))
-    expect(classes(layout as Element)).toEqual(classes(expected))
-    expect(Array.from(layout?.children ?? [], classes)).toEqual(
-      Array.from(expected.children, classes)
-    )
-  })
-
-  it('has the classes of a line', async () => {
-    const [, layout] = await sections()
-    const line = layout?.firstElementChild?.firstElementChild as Element
-    const expected = find(mockup, 'main .animate-entry')
-    const [imageLink, text, controls, sum] = Array.from(line.children)
-    const [expectedImage, expectedText, expectedControls, expectedSum] = Array.from(
-      expected.children
-    )
-
-    expect(classes(line)).toEqual(classes(expected))
-    // W makiecie zdjęcie nie jest linkiem. Link nie może zmienić rozmiaru ani układu zdjęcia.
-    expect(classes(imageLink as Element)).toEqual(
-      ['rounded-lg', 'shrink-0', 'sm:self-start'].sort()
-    )
-    expect(classes(imageLink?.firstElementChild as Element)).toEqual(
-      classes(expectedImage as Element)
-    )
-    const column = shape(expectedText as Element)
-    // Długie słowo w tytule lub nazwie firmy ma się zawinąć, a nie rozepchnąć wiersz
-    withClasses(column, 'min-w-0')
-    withClasses(children(column)[0] as Shape, 'wrap-break-word')
-    withClasses(children(column)[1] as Shape, 'wrap-break-word')
-    expect(shape(text as Element)).toEqual(column)
-    expect(classes(controls as Element)).toEqual(classes(expectedControls as Element))
-    expect(classes(sum as Element)).toEqual(classes(expectedSum as Element))
-    expect(classes(row('Console Table').getByRole('button', { name: 'Remove' }))).toEqual(
-      classes(find(mockup, 'button', 'Remove'))
-    )
-  })
-
-  it('has the structure and classes of the totals and the button', async () => {
-    const [, layout] = await sections()
-    const side = layout?.lastElementChild as Element
-
-    expect(shape(side)).toEqual(shape(find(mockup, 'main > div:last-child > div:last-child')))
-  })
-
-  it('has the structure of the empty cart, with the title as the page heading', async () => {
-    renderCart([])
-    await emptyTitle()
-    const expected = shape(find(emptyMockup, 'main > div'))
-    ;(children(expected)[1] as Shape).tag = 'h1'
-
-    expect(shape(screen.getByRole('main').firstElementChild as Element)).toEqual(expected)
   })
 })

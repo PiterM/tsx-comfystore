@@ -1,8 +1,6 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import type { RouteObject } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import emptyMockup from '../../.docs/ui/html_mockup/checkout-empty.html?raw'
-import mockup from '../../.docs/ui/html_mockup/checkout.html?raw'
 import { ApiError, apiClient } from '../api/client'
 import { routes } from '../router/router'
 import { itemAdded, selectCartItems } from '../store/cartSlice'
@@ -11,8 +9,6 @@ import { loginSucceeded } from '../store/userSlice'
 import { installFakeAdapter } from '../test/fakeAdapter'
 import { user } from '../test/fixtures/auth'
 import { ordersResponse } from '../test/fixtures/orders'
-import { classes, find, shape } from '../test/mockup'
-import type { Shape } from '../test/mockup'
 import { renderApp, setupAppTests } from '../test/renderApp'
 
 setupAppTests()
@@ -242,60 +238,5 @@ describe('Checkout page', () => {
     expect(router.state.location.search).toBe('?redirectTo=%2Fcheckout')
     expect(await screen.findByText('Session expired')).toBeInTheDocument()
     expect(store.getState().user.token).toBeNull()
-  })
-})
-
-const children = (node: Shape | undefined) => node?.children ?? []
-
-describe('Checkout matches the mockup', () => {
-  const sections = async () => {
-    renderCheckout()
-    await title()
-    return Array.from(screen.getByRole('main').children)
-  }
-
-  it('has the classes of the heading and the layout', async () => {
-    const [heading, layout] = await sections()
-    const expected = find(mockup, 'main > div:last-child')
-
-    expect(shape(heading as Element)).toEqual(shape(find(mockup, 'main > div:first-child')))
-    expect(classes(layout as Element)).toEqual(classes(expected))
-    expect(Array.from(layout?.children ?? [], classes)).toEqual(
-      Array.from(expected.children, classes)
-    )
-  })
-
-  it('has the classes of the form', async () => {
-    const [, layout] = await sections()
-    const column = layout?.firstElementChild as Element
-    const expected = shape(find(mockup, 'main > div:last-child > div:first-child'))
-    // Zamierzone różnice pól: białe tło i nazwa klasy fokusu w Tailwind v4
-    const form = children(expected)[1]
-    for (const wrapper of children(form).slice(0, 2)) {
-      const input = children(wrapper)[1] as Shape
-      input.classes = (input.classes ?? [])
-        .map((name) => (name === 'focus:outline-none' ? 'focus:outline-hidden' : name))
-        .concat('bg-white')
-        .sort()
-    }
-
-    expect(shape(column)).toEqual(expected)
-  })
-
-  it('has the structure and classes of the totals', async () => {
-    const [, layout] = await sections()
-
-    expect(shape(layout?.lastElementChild as Element)).toEqual(
-      shape(find(mockup, 'main > div:last-child > div:last-child'))
-    )
-  })
-
-  it('has the structure of the empty checkout, with the title as the page heading', async () => {
-    renderCheckout({ withItem: false })
-    await title('Your Cart Is Empty')
-    const expected = shape(find(emptyMockup, 'main > div'))
-    ;(children(expected)[1] as Shape).tag = 'h1'
-
-    expect(shape(screen.getByRole('main').firstElementChild as Element)).toEqual(expected)
   })
 })

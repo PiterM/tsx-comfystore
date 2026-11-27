@@ -1,12 +1,9 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import emptyMockup from '../../.docs/ui/html_mockup/products-empty.html?raw'
-import mockup from '../../.docs/ui/html_mockup/products-filtered-chairs.html?raw'
 import { setupPersistentStore } from '../store/persistence'
 import { setupStore } from '../store/store'
 import { installFakeAdapter } from '../test/fakeAdapter'
 import { productsResponse } from '../test/fixtures/products'
-import { classes, find, shape } from '../test/mockup'
 import { renderApp, setupAppTests } from '../test/renderApp'
 
 setupAppTests()
@@ -305,51 +302,5 @@ describe('Products without results', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Reset filters' }))
 
     await waitFor(() => expect(router.state.location.search).toBe(''))
-  })
-
-  it('looks like the mockup', async () => {
-    await renderProducts('/products?search=zzz')
-    const empty = screen.getByRole('main').lastElementChild as Element
-
-    expect(shape(empty)).toEqual(shape(find(emptyMockup, 'main > div:last-child')))
-  })
-})
-
-const containers = () => Array.from(screen.getByRole('main').children)
-const inMockup = (selector: string) => find(mockup, `main > ${selector}`)
-
-describe('Products page matches the mockup', () => {
-  it('has the classes of the filter card, its fields and buttons', async () => {
-    await renderProducts()
-    const [, filters] = containers()
-    const card = filters?.firstElementChild as Element
-    const form = card.querySelector('form') as Element
-    const expected = inMockup('div:first-child > div')
-
-    expect(classes(filters as Element)).toEqual(classes(inMockup('div:first-child')))
-    // Karta i siatka to w makiecie jeden element, tutaj karta i formularz
-    expect([...classes(card), ...classes(form)].sort()).toEqual(classes(expected))
-
-    const [fields, buttons] = Array.from(form.children)
-    const wrappers = [...Array.from(fields?.children ?? []), buttons as Element]
-    expect(wrappers.map(classes)).toEqual(Array.from(expected.children).map(classes))
-    expect(classes(screen.getByRole('button', { name: 'Search' }))).toEqual(
-      classes(find(mockup, 'button', 'Search'))
-    )
-    expect(classes(screen.getByRole('link', { name: 'Reset' }))).toEqual(
-      classes(find(mockup, 'button', 'Reset'))
-    )
-  })
-
-  it('has the classes of the count line, the divider and the grid', async () => {
-    await renderProducts()
-    const [, , count, divider, grid] = containers()
-
-    expect(classes(count as Element)).toEqual(classes(inMockup('div:nth-child(2)')))
-    expect(classes(count?.firstElementChild as Element)).toEqual(
-      classes(inMockup('div:nth-child(2) > p'))
-    )
-    expect(classes(divider as Element)).toEqual(classes(inMockup('div:nth-child(3)')))
-    expect(classes(grid as Element)).toEqual(classes(inMockup('div:nth-child(4)')))
   })
 })

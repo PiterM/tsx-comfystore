@@ -1,11 +1,8 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import mockup from '../../.docs/ui/html_mockup/product-detail.html?raw'
 import { selectCartItems } from '../store/cartSlice'
 import { installFakeAdapter } from '../test/fakeAdapter'
 import { barStool, sofa } from '../test/fixtures/products'
-import { classes, find, shape } from '../test/mockup'
-import type { Shape } from '../test/mockup'
 import { renderApp, setupAppTests } from '../test/renderApp'
 
 setupAppTests()
@@ -200,72 +197,5 @@ describe('Product detail page', () => {
     await title('Product not found')
     expect(screen.getByRole('banner')).toBeInTheDocument()
     expect(api.requests).toHaveLength(requests)
-  })
-})
-
-const children = (node: Shape | undefined) => node?.children ?? []
-
-// Zamierzone różnice względem makiety
-const SWATCH_FOCUS = [
-  'focus-visible:outline-2',
-  'focus-visible:outline-dashed',
-  'focus-visible:outline-offset-4',
-  'focus-visible:outline-accent',
-  'dark:focus-visible:outline-secondary',
-]
-
-describe('Product detail matches the mockup', () => {
-  it('has the classes of the breadcrumb', async () => {
-    renderDetail()
-    await title()
-    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' })
-    const expected = find(mockup, 'main > div:first-child')
-
-    expect(shape(breadcrumb.firstElementChild as Element)).toEqual(shape(expected))
-  })
-
-  it('has the classes of the image and the description column', async () => {
-    renderDetail()
-    await title()
-    const layout = screen.getByRole('img', { name: sofa.attributes.title }).parentElement as Element
-    const expected = find(mockup, 'main > div:last-child')
-
-    expect(classes(layout)).toEqual(classes(expected))
-    const [image, column] = Array.from(layout.children)
-    const [expectedImage, expectedColumn] = Array.from(expected.children)
-    expect(classes(image as Element)).toEqual(classes(expectedImage as Element))
-    // Tytuł, firma, cena i opis stoją przed formularzem
-    const [heading = [], company = [], ...texts] = Array.from(
-      expectedColumn?.children ?? [],
-      classes
-    ).slice(0, 4)
-    // Bardzo długie słowo w tytule lub nazwie firmy ma się zawinąć, jak na kartach produktów
-    expect(Array.from(column?.children ?? [], classes).slice(0, 4)).toEqual([
-      [...heading, 'wrap-break-word'].sort(),
-      [...company, 'wrap-break-word'].sort(),
-      ...texts,
-    ])
-  })
-
-  it('has the classes of the colors and the button', async () => {
-    renderDetail()
-    await title()
-    const colors = screen.getByText('Colors').parentElement as Element
-    const expected = shape(find(mockup, 'p', 'Colors').parentElement as Element)
-    const [selected, other] = children(children(expected)[1])
-
-    const [label, row] = Array.from(colors.children)
-    expect(classes(colors)).toEqual(expected.classes)
-    expect(classes(label as Element)).toEqual(children(expected)[0]?.classes)
-    expect(classes(row as Element)).toEqual(children(expected)[1]?.classes)
-    // W makiecie próbki to <span>, tutaj przyciski z ramką fokusu
-    expect(classes(swatch('#FF6B6B'))).toEqual(
-      [...(selected?.classes ?? []), ...SWATCH_FOCUS].sort()
-    )
-    expect(classes(swatch('#4ECDC4'))).toEqual([...(other?.classes ?? []), ...SWATCH_FOCUS].sort())
-    expect(classes(screen.getByRole('button', { name: 'Add to bag' }))).toEqual(
-      classes(find(mockup, 'a', 'Add to bag'))
-    )
-    expect(amount().closest('.mt-6')?.className).toBe('mt-6 max-w-[160px]')
   })
 })

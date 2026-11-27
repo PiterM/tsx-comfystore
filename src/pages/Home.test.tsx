@@ -1,10 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import mockup from '../../.docs/ui/html_mockup/index.html?raw'
 import { installFakeAdapter } from '../test/fakeAdapter'
 import { featuredProducts, productsResponse } from '../test/fixtures/products'
-import { find, shape } from '../test/mockup'
-import type { Shape } from '../test/mockup'
 import { renderApp, setupAppTests } from '../test/renderApp'
 
 setupAppTests()
@@ -70,58 +67,5 @@ describe('Home page', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'Something went wrong' })
     expect(screen.getByRole('banner')).toBeInTheDocument()
-  })
-})
-
-// Zamierzone różnice względem makiety
-const SLIDE_FOCUS = [
-  'focus-visible:outline-2',
-  'focus-visible:-outline-offset-2',
-  'focus-visible:outline-secondary',
-]
-
-const children = (node: Shape | undefined) => node?.children ?? []
-
-const portedHero = () => {
-  const hero = shape(find(mockup, 'main > section:first-of-type'))
-  const track = children(children(children(hero)[1])[0])[0]
-  // Karuzela przycina obraz, więc domyślna ramka fokusu byłaby niewidoczna
-  for (const slide of children(track)) {
-    slide.classes = [...(slide.classes ?? []), ...SLIDE_FOCUS].sort()
-  }
-  return hero
-}
-
-const portedFeatured = () => {
-  const featured = shape(find(mockup, 'main > section:last-of-type'))
-  // Te same różnice co w karcie produktu (zadanie 4.1)
-  for (const card of children(children(featured)[2])) {
-    card.classes = card.classes?.filter((name) => name !== 'hover:-translate-y-0.5')
-    const heading = children(children(card)[1])[0] as Shape
-    heading.classes = [...(heading.classes ?? []), 'wrap-break-word'].sort()
-  }
-  return featured
-}
-
-describe('Home page matches the mockup', () => {
-  const sections = async () => {
-    renderApp()
-    await title()
-    return Array.from(screen.getByRole('main').querySelectorAll(':scope > section'))
-  }
-
-  it('has the structure and classes of the hero and the carousel', async () => {
-    const [hero] = await sections()
-
-    expect(shape(hero as Element)).toEqual(portedHero())
-    expect(hero?.firstElementChild?.textContent).toBe(
-      find(mockup, 'main > section:first-of-type > div').textContent?.replace(/\n\s*/g, '')
-    )
-  })
-
-  it('has the structure and classes of the featured products', async () => {
-    const [, featured] = await sections()
-
-    expect(shape(featured as Element)).toEqual(portedFeatured())
   })
 })

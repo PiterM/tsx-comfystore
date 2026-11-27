@@ -456,8 +456,8 @@ consent before it is sent (next: 9.3).
 - The skeleton class is `shimmer`, because daisyUI already styles `skeleton` and `progress`.
 - UI components add only the shared mockup classes; spacing, width and text size come from the
   caller through `className`. A class merging library was not added.
-- Component tests read the mockup files and compare class lists, so a changed mockup or
-  component shows up as a failing test.
+- The mockups no longer matter for the project (user), so the tests that compared class lists with
+  the mockup files were removed. This replaces the earlier decision to keep such tests.
 - Form fields look as the v3 mockups render them, including browser defaults that v4 removes:
   white text inputs and `#efefef` selects in the light theme.
 - Form fields take only an initial value (`defaultValue`), except where the caller controls a
@@ -1041,6 +1041,15 @@ Chromium with visible scrollbars and 10 mocked orders: before, about 1.1 s; afte
 
 `useKeepSubmitterFocus` takes React's `SubmitEvent` instead of the deprecated `FormEvent`, so the
 cast of `nativeEvent` is gone. No behaviour change: the production build is byte for byte the same.
+
+## Mockup tests removed (user request)
+
+Removed the 49 tests that read `.docs/ui/html_mockup/` and their helper `src/test/mockup.ts`; two
+behaviour tests of the orders table stayed. The tests no longer need the mockup files. Without the
+removed assertions no test notices if these are lost: `overflow-y-hidden` and the narrower cells of
+the orders table, wrapping of long words (order cards, cart lines, product cards, list rows,
+product page), the focus outlines of swatches and slides, and the height of the cart image link.
+`scripts/screenshots.mjs` and the documents that name the mockups are unchanged.
 
 ## TypeScript 6
 

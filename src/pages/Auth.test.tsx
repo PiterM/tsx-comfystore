@@ -1,12 +1,9 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import loginMockup from '../../.docs/ui/html_mockup/login.html?raw'
-import registerMockup from '../../.docs/ui/html_mockup/register.html?raw'
 import { ApiError, apiClient } from '../api/client'
 import { GUEST_ACCOUNT } from '../config'
 import { installFakeAdapter } from '../test/fakeAdapter'
 import { productsResponse } from '../test/fixtures/products'
-import { classes, find } from '../test/mockup'
 import { renderApp, setupAppTests } from '../test/renderApp'
 
 setupAppTests()
@@ -202,28 +199,5 @@ describe('Register page', () => {
     expect(await screen.findByText('Account created. You can log in now')).toBeInTheDocument()
     expect(store.getState().user.user).toBeNull()
     expect(field('Email').value).toBe('')
-  })
-})
-
-describe('login and register match the mockups', () => {
-  it.each([
-    ['/login' as const, loginMockup, 'Login'],
-    ['/register' as const, registerMockup, 'Register'],
-  ])('has the classes of %s', async (path, mockup, name) => {
-    await renderAt(path)
-    const heading = screen.getByRole('heading', { level: 1 })
-    const form = heading.nextElementSibling as HTMLFormElement
-    const text = form.nextElementSibling as Element
-
-    expect(classes(heading)).toEqual(classes(find(mockup, 'h1')))
-    const expectedFields = Array.from(find(mockup, 'form').children, classes)
-    const fields = Array.from(form.children).filter((child) => child.querySelector('input'))
-    expect(fields.map(classes)).toEqual(expectedFields)
-    expect(classes(button(name))).toEqual(classes(find(mockup, 'button', name)))
-    if (path === '/login') {
-      expect(classes(button('Guest User'))).toEqual(classes(find(mockup, 'button', 'Guest User')))
-    }
-    expect(classes(text)).toEqual(classes(find(mockup, 'body > div > p')))
-    expect(text.textContent).toBe(find(mockup, 'body > div > p').textContent)
   })
 })

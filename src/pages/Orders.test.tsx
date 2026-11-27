@@ -1,7 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import pagedMockup from '../../.docs/ui/html_mockup/orders-all-page1.html?raw'
-import mockup from '../../.docs/ui/html_mockup/orders.html?raw'
 import type { CartItem, Order } from '../api/types'
 import { itemAdded } from '../store/cartSlice'
 import { setupStore } from '../store/store'
@@ -9,7 +7,6 @@ import { loginSucceeded, selectToken } from '../store/userSlice'
 import { installFakeAdapter } from '../test/fakeAdapter'
 import { user } from '../test/fixtures/auth'
 import { order, ordersPageOf } from '../test/fixtures/orders'
-import { classes, find, shape } from '../test/mockup'
 import { formatDate } from '../utils/formatDate'
 import { renderApp, setupAppTests } from '../test/renderApp'
 
@@ -154,51 +151,6 @@ describe('Orders page', () => {
     expect(router.state.location.search).toBe('?redirectTo=%2Forders%3Fpage%3D2')
     expect(selectToken(store.getState())).toBeNull()
   })
-})
-
-const containers = () => Array.from(screen.getByRole('main').children)
-
-// Zamierzone różnice względem makiety, żeby tabela nie miała poziomego suwaka (SPEC.md 9.8):
-// tekst się zawija (bez zawijania zostają liczby), a poniżej "md" odstępy komórek są mniejsze.
-// Kolejność jak kolumn.
-const WRAPPING = [[], [], ['whitespace-nowrap'], ['whitespace-nowrap'], []]
-
-const expectedCell = (cell: Element, extra: string[] = []) =>
-  [
-    ...classes(cell).filter((name) => name !== 'whitespace-nowrap' && name !== 'px-4'),
-    'px-3',
-    'md:px-4',
-    ...extra,
-  ].sort()
-
-describe('Orders page matches the mockup', () => {
-  it('has the structure of the heading and the table', async () => {
-    renderOrders()
-    await title()
-    const [heading, tableBox] = containers()
-
-    expect(shape(heading as Element)).toEqual(shape(find(mockup, 'main > div:nth-child(1)')))
-
-    // "scope" i teksty nie wchodzą do porównania, tylko znaczniki i klasy
-    const expected = find(mockup, 'main > div:nth-child(2)')
-    // Dodane "overflow-y-hidden": wiersze wjeżdżają od 16 px niżej, a kontener z "overflow-x-auto"
-    // przewija też w pionie, więc w czasie animacji migał pionowy suwak (SPEC.md 9.8)
-    expect(classes(tableBox as Element)).toEqual([...classes(expected), 'overflow-y-hidden'].sort())
-    const parts = (box: Element, selector: string) => Array.from(box.querySelectorAll(selector))
-    for (const selector of ['table', 'thead', 'tr']) {
-      expect(parts(tableBox as Element, selector).map(classes)).toEqual(
-        parts(expected, selector).map(classes)
-      )
-    }
-    expect(parts(tableBox as Element, 'th').map(classes)).toEqual(
-      parts(expected, 'th').map((cell) => expectedCell(cell))
-    )
-    expect(parts(tableBox as Element, 'td').map(classes)).toEqual(
-      parts(expected, 'td').map((cell, index) =>
-        expectedCell(cell, WRAPPING[index % WRAPPING.length])
-      )
-    )
-  })
 
   // Przecięcie zwykłego słowa wygląda źle, ale bardzo długie rozepchnęłoby tabelę
   it('lets only a word too long for a column be cut', async () => {
@@ -231,48 +183,5 @@ describe('Orders page matches the mockup', () => {
     const [time, day] = formatDate(order.attributes.createdAt).split(' - ')
 
     expect(texts(cell.querySelectorAll('.whitespace-nowrap'))).toEqual([`${time} -`, day])
-  })
-
-  it('has the classes of the cards', async () => {
-    renderOrders()
-    await title()
-    const [, , list] = containers()
-    const expected = find(mockup, 'main > div:nth-child(3)')
-
-    expect(classes(list as Element)).toEqual(classes(expected))
-    Array.from(list?.children ?? []).forEach((card, index) => {
-      const expectedCard = expected.children[index] as Element
-      const details = card.firstElementChild as Element
-      // W makiecie karta to same <div>, tutaj w środku jest lista opisów, która przejmuje odstępy
-      expect([...classes(card), ...classes(details)].sort()).toEqual(classes(expectedCard))
-      Array.from(details.children).forEach((row, field) => {
-        const expectedRow = expectedCard.children[field] as Element
-        expect(classes(row)).toEqual(classes(expectedRow))
-        const [label, value] = Array.from(row.children, classes)
-        const [expectedLabel, expectedValue = []] = Array.from(expectedRow.children, classes)
-        expect(label).toEqual(expectedLabel)
-        // Długi adres bez spacji ma się zawinąć, a nie rozepchnąć kartę
-        expect(value).toEqual([...expectedValue, 'min-w-0', 'wrap-break-word'].sort())
-      })
-    })
-  })
-
-  it('has the space under a list without pagination', async () => {
-    renderOrders()
-    await title()
-
-    expect(classes(containers().at(-1) as Element)).toEqual(
-      classes(find(mockup, 'main > div:last-child'))
-    )
-  })
-
-  it('has the structure of the pagination', async () => {
-    api.replyWith({ status: 200, data: ordersPageOf(10, { pageCount: 140, total: 1396 }) })
-    renderOrders()
-    await title()
-
-    expect(shape(pagination()?.firstElementChild as Element)).toEqual(
-      shape(find(pagedMockup, 'main > div:last-child'))
-    )
   })
 })

@@ -186,7 +186,7 @@ src/
 │                 parsePositiveInt.ts, productFilters.ts, range.ts, safeRedirect.ts,
 │                 toastsReady.ts
 ├── config.ts     API base URL, tax rate, shipping fee, limits, guest account
-├── test/         setup.ts, renderApp.tsx, renderWithProviders.tsx, fakeAdapter.ts, mockup.ts,
+├── test/         setup.ts, renderApp.tsx, renderWithProviders.tsx, fakeAdapter.ts,
 │                 fixtures/
 ├── App.tsx       providers + RouterProvider
 ├── setupApp.ts   creates and connects the store, the query client and the API token
