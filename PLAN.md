@@ -1262,6 +1262,12 @@ tint instead of the solid gold tag (`tagMark.ts`, `SPEC.md` 3.6). The current pa
 focus outline stays, 1 px in the darker gold, so the keyboard position remains visible. The logo,
 the top bar, the header icons and the product tags keep the solid mark.
 
+## Quieter home page ground in the dark theme (user request)
+
+`--color-hero` of the dark theme is `#393733` instead of `#454136`: barely warm and close to the page
+(`#333333`). The light theme is unchanged. `themeContrast.test.ts` holds it to a smaller difference
+than in the light theme.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

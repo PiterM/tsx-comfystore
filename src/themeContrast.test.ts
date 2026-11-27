@@ -105,15 +105,16 @@ describe('text colors', () => {
   })
 })
 
-// Nagłówek strony głównej ma być ciepły, ale stonowany: ledwo odcina się od tła strony
+// Nagłówek strony głównej ma być ciepły, ale stonowany: ledwo odcina się od tła strony.
+// W ciemnym motywie jeszcze słabiej niż w jasnym.
 describe('hero', () => {
   it.each([
-    ['light', "[data-theme='winter']", '@theme', 'primary', 'tertiary'],
-    ['dark', "[data-theme='dracula']", "[data-theme='dracula']", 'tertiary', 'primary'],
-  ])('stays quiet and readable in the %s theme', (_theme, ring, block, page, text) => {
+    ['light', "[data-theme='winter']", '@theme', 'primary', 'tertiary', 1.4],
+    ['dark', "[data-theme='dracula']", "[data-theme='dracula']", 'tertiary', 'primary', 1.15],
+  ])('stays quiet and readable in the %s theme', (_theme, ring, block, page, text, most) => {
     const hero = cssColor(block, '--color-hero')
 
-    expect(contrast(hero, token(page))).toBeLessThan(1.4)
+    expect(contrast(hero, token(page))).toBeLessThan(most)
     expect(contrast(token(text), hero)).toBeGreaterThanOrEqual(MIN_CONTRAST)
     expect(contrast(cssColor(ring, '--focus-ring'), hero)).toBeGreaterThanOrEqual(MIN_MARK_CONTRAST)
   })

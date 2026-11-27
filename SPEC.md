@@ -60,7 +60,7 @@ are the palette of `DESIGN.md`.
 | `surface`   | warm gray of borders and tints                                  | `#8b8680`                 |
 | `accent`    | charcoal: dark cards, dark text on a tag, dark buttons in light | `#1a1a1a`                 |
 | `rack`      | charcoal of the top bar                                         | `#1a1a1a`                 |
-| `hero`      | quiet sand ground of the home page rack                         | `#ece2c9`, dark `#454136` |
+| `hero`      | quiet sand ground of the home page rack                         | `#ece2c9`, dark `#393733` |
 
 Headings and text use one font, Archivo (Google Fonts), with tabular figures; the fonts named by
 `DESIGN.md` are not used. Text selection is gold, and the keyboard focus ring is charcoal in the
