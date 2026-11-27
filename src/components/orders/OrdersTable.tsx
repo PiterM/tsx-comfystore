@@ -33,9 +33,11 @@ type OrdersTableProps = {
   orders: Order[]
 }
 
-// Od szerokości "sm"; na węższych ekranach te same dane pokazują karty
+// Od szerokości "sm"; na węższych ekranach te same dane pokazują karty.
+// "overflow-y-hidden": "overflow-x-auto" włącza przewijanie także w pionie, a wiersze w czasie
+// animacji wejścia są 16 px niżej, więc migałby pionowy suwak.
 const OrdersTable = ({ orders }: OrdersTableProps) => (
-  <PageContainer className="hidden overflow-x-auto sm:block">
+  <PageContainer className="hidden overflow-x-auto overflow-y-hidden sm:block">
     <table className="min-w-full">
       <thead>
         <tr className="border-b border-surface/20 text-left font-sans text-xs font-medium tracking-wider text-surface uppercase dark:text-surface/90">

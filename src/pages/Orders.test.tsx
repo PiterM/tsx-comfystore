@@ -181,7 +181,9 @@ describe('Orders page matches the mockup', () => {
 
     // "scope" i teksty nie wchodzą do porównania, tylko znaczniki i klasy
     const expected = find(mockup, 'main > div:nth-child(2)')
-    expect(classes(tableBox as Element)).toEqual(classes(expected))
+    // Dodane "overflow-y-hidden": wiersze wjeżdżają od 16 px niżej, a kontener z "overflow-x-auto"
+    // przewija też w pionie, więc w czasie animacji migał pionowy suwak (SPEC.md 9.8)
+    expect(classes(tableBox as Element)).toEqual([...classes(expected), 'overflow-y-hidden'].sort())
     const parts = (box: Element, selector: string) => Array.from(box.querySelectorAll(selector))
     for (const selector of ['table', 'thead', 'tr']) {
       expect(parts(tableBox as Element, selector).map(classes)).toEqual(

@@ -1030,6 +1030,13 @@ controlled by the page, which reads the color from the address. Cart lines got a
 - Checked in Chromium with a mocked API: keyboard and mouse choice, reload, invalid numbers, the
   way from the cart to the product and back. Product and cart mockups still match.
 
+## Scrollbar flashing on the orders table (bug)
+
+Reported by the user: with many orders a vertical scrollbar showed for a moment while the table
+loaded. `overflow-x-auto` also makes the box scroll vertically, and rows animate in from 16 px
+lower. Fixed with `overflow-y-hidden` in `OrdersTable`. The mockup has the same flaw. Measured in
+Chromium with visible scrollbars and 10 mocked orders: before, about 1.1 s; after, no frame.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

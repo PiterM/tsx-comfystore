@@ -497,6 +497,7 @@ Static content from the mockup.
 - Unlike the mockups, the table has no horizontal scrollbar: names, addresses and the date
   (after the time) wrap, and below `md` the cells are narrower. Product count and cost stay on one
   line. Only a word longer than 20 characters is cut.
+- No vertical scrollbar appears on the table while its rows animate in.
 - Newest first. This is the order of the API, which ignores a `sort` parameter.
 - `?page=N` pagination. A page past the last one shows the first.
 - No orders (not in the mockups): `EmptyState` with **Browse Products**.
