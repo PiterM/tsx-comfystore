@@ -59,7 +59,8 @@ const HeroCarousel = ({ products }: HeroCarouselProps) => {
       role="region"
       aria-roledescription="carousel"
       aria-label="Featured products"
-      className="relative overflow-hidden rounded-2xl bg-accent"
+      // Kobaltowy obrys fokusu ginąłby na zdjęciach, więc tutaj jest żółty
+      className="relative overflow-hidden rounded-2xl bg-accent [--focus-ring:var(--color-secondary)]"
       onPointerEnter={handlePointerEnter}
       onPointerLeave={() => setHovered(false)}
       onFocus={handleFocus}

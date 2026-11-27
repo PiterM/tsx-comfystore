@@ -5,7 +5,6 @@ import { calculateLineTotal } from '../../utils/cartTotals'
 import { formatPrice } from '../../utils/formatPrice'
 import { range } from '../../utils/range'
 import Button from '../ui/Button'
-import { entryDelay } from '../ui/entryDelay'
 import FormSelect from '../ui/FormSelect'
 import ColorDot from './ColorDot'
 
@@ -13,20 +12,15 @@ const AMOUNTS = range(MAX_AMOUNT_PER_LINE)
 
 type CartItemRowProps = {
   item: CartItem
-  // Pozycja na liście, od niej zależy opóźnienie animacji
-  index: number
   onRemove: () => void
 }
 
-const CartItemRow = ({ item, index, onRemove }: CartItemRowProps) => {
+const CartItemRow = ({ item, onRemove }: CartItemRowProps) => {
   const { cartID, productID, title, company, image, productColor, colorId, amount } = item
   const fetcher = useFetcher()
 
   return (
-    <div
-      style={entryDelay(index)}
-      className="animate-entry flex flex-col gap-4 border-b border-surface/20 py-5 sm:flex-row"
-    >
+    <div className="animate-entry flex flex-col gap-4 border-b border-surface/20 py-5 sm:flex-row">
       {/* Strona produktu otwiera się z kolorem tej pozycji. "sm:self-start": link, a więc i obrys
           fokusu, ma wysokość zdjęcia, a nie całego wiersza. */}
       <Link

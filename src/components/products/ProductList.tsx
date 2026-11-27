@@ -9,8 +9,8 @@ type ProductListProps = {
 
 const ProductList = ({ products, className = '' }: ProductListProps) => (
   <div className={`space-y-4 ${className}`}>
-    {products.map((product, index) => (
-      <ProductListItem key={product.id} product={product} index={index} />
+    {products.map((product) => (
+      <ProductListItem key={product.id} product={product} />
     ))}
   </div>
 )

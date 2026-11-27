@@ -1,6 +1,5 @@
 import type { Order } from '../../api/types'
 import { formatDateParts } from '../../utils/formatDate'
-import { entryDelay } from '../ui/entryDelay'
 import PageContainer from '../ui/PageContainer'
 import { ORDER_FIELDS, orderValues } from './orderFields'
 
@@ -34,8 +33,8 @@ type OrdersTableProps = {
 }
 
 // Od szerokości "sm"; na węższych ekranach te same dane pokazują karty.
-// "overflow-y-hidden": "overflow-x-auto" włącza przewijanie także w pionie, a wiersze w czasie
-// animacji wejścia są 16 px niżej, więc migałby pionowy suwak.
+// "overflow-y-hidden": "overflow-x-auto" włącza przewijanie także w pionie, którego tabela
+// nie potrzebuje i które nie może migać pionowym suwakiem (SPEC.md 9.8).
 const OrdersTable = ({ orders }: OrdersTableProps) => (
   <PageContainer className="hidden overflow-x-auto overflow-y-hidden sm:block">
     <table className="min-w-full">
@@ -54,7 +53,6 @@ const OrdersTable = ({ orders }: OrdersTableProps) => (
           return (
             <tr
               key={order.id}
-              style={entryDelay(index)}
               className={`animate-entry ${index % 2 ? 'bg-surface/5 dark:bg-surface/10' : ''}`}
             >
               {ORDER_FIELDS.map(({ key, className, nowrap }) => (

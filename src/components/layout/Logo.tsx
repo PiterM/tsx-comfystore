@@ -1,12 +1,13 @@
 import { Link } from 'react-router'
+import { TAG_HOVER } from '../ui/tagMark'
 
 const Logo = () => (
   <Link
     to="/"
     aria-label="ComfyStore home"
-    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent font-display text-xl font-bold text-primary dark:bg-secondary dark:text-accent"
+    className={`shrink-0 px-1.5 py-1 font-display text-xl font-extrabold tracking-tight text-accent dark:text-primary ${TAG_HOVER}`}
   >
-    C
+    ComfyStore
   </Link>
 )
 

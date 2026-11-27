@@ -31,12 +31,7 @@ const Cart = () => {
       <PageContainer className="grid grid-cols-1 gap-8 py-8 lg:grid-cols-3">
         <div className="lg:col-span-2">
           {items.map((item, index) => (
-            <CartItemRow
-              key={item.cartID}
-              item={item}
-              index={index}
-              onRemove={() => rememberRemoval(index)}
-            />
+            <CartItemRow key={item.cartID} item={item} onRemove={() => rememberRemoval(index)} />
           ))}
         </div>
         <div>

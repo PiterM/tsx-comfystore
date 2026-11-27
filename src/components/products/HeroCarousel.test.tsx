@@ -223,4 +223,10 @@ describe('HeroCarousel focus', () => {
       expect(slide).toHaveClass('focus-visible:outline-2', 'focus-visible:-outline-offset-2')
     }
   })
+
+  it('uses the yellow focus ring, which shows on photos and on the dark ground', () => {
+    renderCarousel()
+
+    expect(region()).toHaveClass('[--focus-ring:var(--color-secondary)]')
+  })
 })

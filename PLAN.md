@@ -395,7 +395,7 @@ consent before it is sent.
 ## Redesign: Open Storage
 
 A new look for the whole application, home page first. The brief was confirmed by the user on
-2026-11-27; `PRODUCT.md` holds the audience and the brand. No task is started.
+2026-11-27; `PRODUCT.md` holds the audience and the brand. Task 10.1 is done (next: 10.2).
 
 **Direction** (design seed `seed:e2233f4054446429`): a furniture store as an open museum storage.
 
@@ -421,7 +421,7 @@ tasks the application looks mixed.
 
 | Task | Name                                     | Depends on | Status |
 | ---- | ---------------------------------------- | ---------- | ------ |
-| 10.1 | Colors, fonts and header                 | -          | todo   |
+| 10.1 | Colors, fonts and header                 | -          | done   |
 | 10.2 | Home page: department racks              | 10.1       | todo   |
 | 10.3 | Product list and product page            | 10.1       | todo   |
 | 10.4 | Cart and checkout                        | 10.3       | todo   |
@@ -508,6 +508,10 @@ tasks the application looks mixed.
 
 ## Decisions
 
+- Redesign font: Archivo for headings and text (user). The entry animation is a short fade of the
+  whole list, without the stagger (user).
+- The redesign keeps the token names of version 1 and changes their values. Renaming them was
+  rejected: it would touch every page before its turn.
 - The redesign direction is "Open Storage" (user). It was chosen over a department directory and a
   conventional store layout.
 - The demo store is shown as fictional through its texts alone, without a separate notice (user).
@@ -1221,6 +1225,25 @@ Chromium). The test holds the action open; the rule matters if logging out ever 
 The **Logout** button disappears on logout and took the focus with it. `useFocusAfterLogout` in
 `src/components/layout/` now moves it to the **Login** link (`SPEC.md` 9.1, 12). A session that
 ends in another way leaves the focus where it is.
+
+## Redesign: colors, fonts and header (task 10.1)
+
+- New palette for both themes under the old token names, plus `--color-rack` and `--focus-ring`
+  (`src/index.css`, `SPEC.md` 3.2). Archivo replaces Playfair Display and Inter (`index.html`),
+  with tabular figures. The favicon follows.
+- `src/components/ui/tagMark.ts` holds the tag mark: hover, keyboard focus and the current page.
+- Header: cobalt top bar, the store name as the logo, tag navigation also in the mobile menu, cobalt
+  cart badge.
+- A global focus ring replaces the browser's own. The carousel takes the yellow one, because cobalt
+  was weak on photos.
+- The entry animation is a 200 ms fade of the whole list; `entryDelay.ts` and the `index` props it
+  needed are removed. The two tests of the stagger now check that there is none.
+- `themeContrast.test.ts` checks the new colors; the check of gold text on the dark bar is replaced
+  by checks of text on the rack, of tags and of the focus ring.
+- Not redesigned yet: buttons, cards, form fields and page layouts. They only take the new colors.
+- Checked in headless Chromium with a mocked API: contrast of 1602 texts on 15 page states in both
+  themes, no horizontal scrolling from 320 to 1280 px, header hover states, focus ring colors.
+- Not checked: Firefox, Safari, real devices, a screen reader.
 
 ## TypeScript 6
 

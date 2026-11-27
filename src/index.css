@@ -8,38 +8,46 @@
 /* Wariant "dark:" z mockupów działa po ustawieniu motywu dracula na <html> */
 @custom-variant dark (&:where([data-theme='dracula'], [data-theme='dracula'] *));
 
-/* Tokeny przeniesione 1:1 z konfiguracji Tailwind w mockupach */
+/*
+  Paleta "otwartego magazynu" (PLAN.md, zadanie 10.1). Nazwy zostały z pierwszej wersji, więc
+  strony czekające na przebudowę dostają nowe kolory bez zmian w kodzie:
+  primary - ściana (tło strony, jasny tekst), secondary - żółta metka, tertiary - tusz i ciemna
+  ściana, neutral - biel, surface - szarość (ramki, tła), accent - ciemna karta i ciemne
+  przyciski, rack - kobaltowy regał.
+*/
 @theme {
-  --color-primary: #f5f0e8;
-  --color-secondary: #c9a84c;
-  --color-tertiary: #333333;
+  --color-primary: #eef0ee;
+  --color-secondary: #f2c531;
+  --color-tertiary: #101217;
   --color-neutral: #ffffff;
-  --color-surface: #8b8680;
-  --color-accent: #1a1a1a;
+  --color-surface: #8a9099;
+  --color-accent: #1b1e26;
+  --color-rack: #1f3fb5;
 
-  --font-display: 'Playfair Display', serif;
-  --font-sans: 'Inter', sans-serif;
+  --font-display: 'Archivo', sans-serif;
+  --font-sans: 'Archivo', sans-serif;
 
   --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.06);
 }
 
 /*
   Motywy daisyUI definiują własne kolory o tych samych nazwach.
-  Reguła poza warstwami (@layer) ma wyższy priorytet, więc przywraca paletę z mockupów.
+  Reguła poza warstwami (@layer) ma wyższy priorytet, więc przywraca naszą paletę.
 */
 :root,
 [data-theme] {
-  --color-primary: #f5f0e8;
-  --color-secondary: #c9a84c;
+  --color-primary: #eef0ee;
+  --color-secondary: #f2c531;
   --color-neutral: #ffffff;
-  --color-accent: #1a1a1a;
+  --color-accent: #1b1e26;
 }
 
 /*
-  Szary "surface" i złoty "secondary" z makiet są jako tekst za słabo widoczne (WCAG AA wymaga
-  4,5:1), więc tekst ma ich ciemniejsze odcienie na jasnym tle i jaśniejszy szary na ciemnym
-  (SPEC.md 3.6). "--text-color-*" zmienia tylko klasy "text-*": tła i ramki zostają jak w
-  makietach. "inline" sprawia, że kolor wybiera się przy elemencie, a nie raz dla całej strony.
+  Szarość "surface" i żółć "secondary" są jako tekst za słabo widoczne (WCAG AA wymaga 4,5:1),
+  więc tekst ma własne odcienie: ciemniejszą szarość i kobalt na jasnym tle, jaśniejszą szarość
+  i żółć na ciemnym (SPEC.md 3.6). "--text-color-*" zmienia tylko klasy "text-*": tła i ramki
+  zostają przy kolorach bazowych. "inline" sprawia, że kolor wybiera się przy elemencie, a nie
+  raz dla całej strony.
 */
 @theme inline {
   --text-color-surface: var(--text-surface);
@@ -48,38 +56,55 @@
 
 :root,
 [data-theme='winter'] {
-  --text-surface: #6a6661;
-  --text-secondary: #7d682f;
+  --text-surface: #4a5057;
+  --text-secondary: #1f3fb5;
+  --focus-ring: #1f3fb5;
 }
 
+/* "Magazyn po godzinach": regał przygasa */
 [data-theme='dracula'] {
-  --text-surface: #aaa6a2;
-  --text-secondary: #c9a84c;
+  --text-surface: #a9afba;
+  --text-secondary: #f2c531;
+  --focus-ring: #f2c531;
+  --color-rack: #263a86;
 }
 
-/* Ciemne pasy także w jasnym motywie (górny pasek nagłówka): tam złoty z makiet jest czytelny */
-.bg-accent {
-  --text-secondary: #c9a84c;
+/* Na kobalcie kobaltowy obrys byłby niewidoczny */
+.bg-rack {
+  --focus-ring: #f2c531;
 }
 
-/* Mockupy nie ustawiają color-scheme, a motyw dracula włącza ciemny (SPEC.md, sekcja 3.3) */
+/* Motyw dracula włącza ciemny color-scheme, który zmienia wygląd kontrolek (SPEC.md 3.3) */
 :root,
 [data-theme] {
   color-scheme: light;
 }
 
-/* Tailwind v4 nie daje już przyciskom kursora "pointer", który widać w mockupach */
 @layer base {
+  /* Tailwind v4 nie daje już przyciskom kursora "pointer" */
   button:not(:disabled) {
     cursor: pointer;
   }
+
+  /* Własne obrysy i pierścienie komponentów są w wyższej warstwie, więc je zastępują */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-secondary);
+    color: var(--color-accent);
+  }
 }
 
-/* daisyUI nadaje <html> własne tło i kolor paska przewijania; mockupy tego nie mają.
+/* daisyUI nadaje <html> własne tło i kolor paska przewijania, których tu nie chcemy.
    Tło jest widoczne np. przy "przeciągnięciu" strony poza krawędź. */
 html {
   background-color: var(--color-primary);
   scrollbar-color: auto;
+  /* Równe cyfry: ceny i liczby stoją w kolumnach */
+  font-variant-numeric: tabular-nums;
 }
 
 html[data-theme='dracula'] {
@@ -157,21 +182,14 @@ html[data-theme='dracula'] .shimmer::after {
   --toastify-font-family: var(--font-sans);
 }
 
-/* Animacja wejścia list, przeniesiona z mockupów. "both" trzyma "transform" po zakończeniu,
-   przez co mockupy w Tailwind v3 nie unoszą kart po najechaniu. W v4 przesunięcie to osobna
-   właściwość i by zadziałało, więc elementom z tą klasą go nie nadajemy. */
+/* Listy pojawiają się krótko i w całości, żeby nie opóźniać przeglądania (SPEC.md 3.1) */
 .animate-entry {
-  animation: fadeInUp 420ms ease-out both;
+  animation: fade-in 200ms ease-out both;
 }
 
-@keyframes fadeInUp {
+@keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 

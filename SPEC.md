@@ -40,14 +40,30 @@ The UI language is English. Code comments are in Polish (`STACK.md`).
 - Icons are own components in `src/components/icons/`; `react-icons` is used for the error views.
 - Product images come from `attributes.image`.
 - Home and About keep their placeholder paragraphs (Q6).
-- Keep the `animate-entry` animation (420 ms, ease-out, 80 ms stagger) and disable it under
-  `prefers-reduced-motion`.
+- Lists fade in with `animate-entry`: 200 ms, ease-out, the whole list at once, so that browsing is
+  not delayed. It is disabled under `prefers-reduced-motion`.
 - There is no footer.
 - Responsive layout uses the `sm`, `md` and `lg` breakpoints.
 
 ### 3.2 Design tokens
 
-Colors, fonts and `shadow-card` are defined in `src/index.css`.
+Colors, fonts and `shadow-card` are defined in `src/index.css`. The look is the "Open Storage"
+direction (`PLAN.md`, stage 10), applied task by task.
+
+| Token       | Role                                                  | Color                     |
+| ----------- | ----------------------------------------------------- | ------------------------- |
+| `primary`   | wall: light page background, light text               | `#eef0ee`                 |
+| `secondary` | tag: the yellow mark                                  | `#f2c531`                 |
+| `tertiary`  | ink; dark page background                             | `#101217`                 |
+| `neutral`   | white                                                 | `#ffffff`                 |
+| `surface`   | gray of borders and tints                             | `#8a9099`                 |
+| `accent`    | dark cards, dark text on a tag, dark buttons in light | `#1b1e26`                 |
+| `rack`      | cobalt racking                                        | `#1f3fb5`, dark `#263a86` |
+
+The token names come from the first version and were kept, so pages that are not redesigned yet get
+the new colors without changes. Headings and text use one font, Archivo (Google Fonts), with tabular
+figures. Text selection is yellow, and the keyboard focus ring is cobalt in the light theme, yellow
+in the dark one, on the rack and on the carousel.
 
 ### 3.3 Tailwind and daisyUI
 
@@ -78,17 +94,19 @@ it depends on.
 
 Easy to lose in a restyle, so they are listed here.
 
-| Where                    | Choice                                                              |
-| ------------------------ | ------------------------------------------------------------------- |
-| `/login`, `/register`    | dark page background in the dark theme (section 3.4, Q5)            |
-| gray and gold text       | own text shades, for a contrast of at least 4.5:1 (section 12)      |
-| checkout button          | reads "Place your order"                                            |
-| orders table             | text wraps and cells are narrower below `md` (section 9.8)          |
-| order cards, cart lines  | a very long word wraps instead of leaving its box                   |
-| product titles           | the same, on cards, list rows and the detail page                   |
-| company names            | the same, on list rows, the detail page and cart lines              |
-| header                   | a very long username is cut off with an ellipsis                    |
-| color swatches, carousel | own keyboard focus outline: dashed on swatches, inset on the slides |
+| Where                    | Choice                                                                |
+| ------------------------ | --------------------------------------------------------------------- |
+| `/login`, `/register`    | dark page background in the dark theme (section 3.4, Q5)              |
+| gray and accent text     | own text shades, for a contrast of at least 4.5:1 (section 12)        |
+| checkout button          | reads "Place your order"                                              |
+| orders table             | text wraps and cells are narrower below `md` (section 9.8)            |
+| order cards, cart lines  | a very long word wraps instead of leaving its box                     |
+| product titles           | the same, on cards, list rows and the detail page                     |
+| company names            | the same, on list rows, the detail page and cart lines                |
+| header                   | a very long username is cut off with an ellipsis                      |
+| color swatches, carousel | own keyboard focus outline: dashed on swatches, inset on the slides   |
+| header                   | hover, keyboard focus and the current page are marked as a yellow tag |
+| header cart badge        | cobalt, so it stays visible on the yellow tag                         |
 
 ## 4. Architecture
 
@@ -341,6 +359,7 @@ Storing the JWT in `localStorage` is acceptable because the app runs only locall
 
 ### 9.1 Header (Main layout)
 
+- The top bar is cobalt. The logo is the name **ComfyStore** and leads home.
 - Top bar when logged in: `Hello, <username>` and **Logout**.
 - Top bar when logged out: links **Login** and **Register**, styled like
   the Logout button.
@@ -511,11 +530,12 @@ a document title per page (`<Page> · ComfyStore`, product title on detail; erro
 heading). The focus is not lost when the focused element is disabled during submitting or removed.
 Decorative separators are hidden from screen readers.
 
-Text has a contrast of at least 4.5:1 (WCAG AA). The base gray (`surface`) and gold (`secondary`)
-are too faint for that, so text uses other shades (`--text-surface` and `--text-secondary` in
-`src/index.css`, checked by `src/themeContrast.test.ts`). Backgrounds and borders keep the base
-colors, as does gold text on the dark top bar. The decorative separators ("/" in the breadcrumb,
-"..." in pagination) stay faded.
+Text has a contrast of at least 4.5:1 (WCAG AA). The base gray (`surface`) and yellow (`secondary`)
+are too faint for that as text, so text uses other shades (`--text-surface` and `--text-secondary` in
+`src/index.css`): `text-secondary` is cobalt in the light theme and yellow in the dark one.
+Backgrounds and borders keep the base colors. The contrast of text, of tags, of text on the rack and
+of the focus ring is checked by `src/themeContrast.test.ts`. The decorative separators ("/" in the
+breadcrumb, "..." in pagination) stay faded.
 
 ## 13. Testing (TDD)
 

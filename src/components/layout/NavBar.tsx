@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import MenuIcon from '../icons/MenuIcon'
+import { TAG_ACTIVE, TAG_HOVER, TAG_ICON } from '../ui/tagMark'
 import CartBadge from './CartBadge'
 import Logo from './Logo'
 import MobileMenu from './MobileMenu'
@@ -10,11 +11,9 @@ import { useNavItems } from './useNavItems'
 
 const MOBILE_MENU_ID = 'mobile-menu'
 
-const LINK_CLASSES = 'px-3 py-2 text-sm font-sans transition-colors border-b-2'
-const IDLE_CLASSES =
-  'border-transparent font-medium text-tertiary/80 hover:text-accent dark:text-primary/70 dark:hover:text-secondary'
-const ACTIVE_CLASSES =
-  'border-accent text-accent font-semibold dark:border-secondary dark:text-secondary'
+const LINK_CLASSES = 'px-3 py-1.5 text-sm font-sans'
+const IDLE_CLASSES = `font-medium text-tertiary dark:text-primary/80 ${TAG_HOVER}`
+const ACTIVE_CLASSES = `font-bold ${TAG_ACTIVE}`
 
 const NavBar = () => {
   const items = useNavItems()
@@ -44,7 +43,7 @@ const NavBar = () => {
     <div
       // Obejmuje przycisk i menu, więc "Escape" działa, gdy fokus jest w nagłówku
       onKeyDown={handleKeyDown}
-      className="border-b border-surface/20 bg-primary dark:border-surface/10 dark:bg-accent"
+      className="border-b border-surface/20 bg-neutral dark:border-surface/10 dark:bg-accent"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex h-16 items-center justify-between">
@@ -64,7 +63,7 @@ const NavBar = () => {
             ))}
           </nav>
 
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-1 sm:gap-2">
             <ThemeToggle />
             <CartBadge />
             <button
@@ -74,7 +73,7 @@ const NavBar = () => {
               aria-expanded={menu.isOpen}
               aria-controls={menu.isOpen ? MOBILE_MENU_ID : undefined}
               onClick={() => setOpen(!menu.isOpen)}
-              className="text-tertiary lg:hidden dark:text-primary"
+              className={`lg:hidden ${TAG_ICON}`}
             >
               <MenuIcon className="h-6 w-6" />
             </button>

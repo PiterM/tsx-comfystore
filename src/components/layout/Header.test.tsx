@@ -144,6 +144,28 @@ describe('Header navigation', () => {
     expect(screen.getByRole('link', { name: 'ComfyStore home' })).toHaveAttribute('href', '/')
   })
 
+  it('shows the name of the store as the logo', () => {
+    renderWithProviders(<Header />)
+
+    expect(screen.getByRole('link', { name: 'ComfyStore home' })).toHaveTextContent('ComfyStore')
+  })
+
+  // jsdom nie liczy stylów, więc sprawdzamy klasy znaku metki (SPEC.md 3.6)
+  it.each([
+    ['the desktop menu', () => mainNav()],
+    ['the mobile menu', () => mobileNav() as HTMLElement],
+  ])('marks the current page and hover with the tag in %s', (_menu, nav) => {
+    renderWithProviders(<Header />, { path: '/about' })
+    fireEvent.click(menuButton())
+
+    const current = within(nav()).getByRole('link', { name: 'About' })
+    const other = within(nav()).getByRole('link', { name: 'Home' })
+
+    expect(current).toHaveClass('bg-secondary', 'text-accent')
+    expect(other).not.toHaveClass('bg-secondary')
+    expect(other).toHaveClass('hover:bg-secondary', 'focus-visible:bg-secondary')
+  })
+
   it('hides Checkout and Orders from a logged-out user', () => {
     renderWithProviders(<Header />)
 

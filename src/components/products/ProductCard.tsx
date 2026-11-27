@@ -2,18 +2,14 @@ import { Link } from 'react-router'
 import type { Product } from '../../api/types'
 import { formatPrice } from '../../utils/formatPrice'
 import { CARD_SURFACE } from '../ui/cardClasses'
-import { entryDelay } from '../ui/entryDelay'
 
 type ProductCardProps = {
   product: Product
-  // Pozycja na liście, od niej zależy opóźnienie animacji
-  index: number
 }
 
-const ProductCard = ({ product: { id, attributes }, index }: ProductCardProps) => (
+const ProductCard = ({ product: { id, attributes } }: ProductCardProps) => (
   <Link
     to={`/products/${id}`}
-    style={entryDelay(index)}
     className={`animate-entry block overflow-hidden transition-all duration-200 hover:shadow-lg ${CARD_SURFACE}`}
   >
     <img

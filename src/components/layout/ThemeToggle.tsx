@@ -2,6 +2,7 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks'
 import { selectTheme, themeToggled } from '../../store/userSlice'
 import MoonIcon from '../icons/MoonIcon'
 import SunIcon from '../icons/SunIcon'
+import { TAG_ICON } from '../ui/tagMark'
 
 const ThemeToggle = () => {
   const dispatch = useAppDispatch()
@@ -13,7 +14,7 @@ const ThemeToggle = () => {
       type="button"
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       onClick={() => dispatch(themeToggled())}
-      className="text-tertiary transition-colors hover:text-accent dark:text-primary dark:hover:text-secondary"
+      className={TAG_ICON}
     >
       <Icon className="h-5 w-5" />
     </button>

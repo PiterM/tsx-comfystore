@@ -37,15 +37,10 @@ describe('ProductGrid', () => {
     expect(screen.getByRole('img')).toHaveAttribute('loading', 'lazy')
   })
 
-  it('starts each entry animation 80 ms after the previous one', () => {
-    const third = { ...sofa, id: 99 }
-    renderWithProviders(<ProductGrid products={[sofa, barStool, third]} />)
+  it('shows all cards at once, without a delay between them', () => {
+    renderWithProviders(<ProductGrid products={[sofa, barStool]} />)
 
-    expect(screen.getAllByRole('link').map((link) => link.style.animationDelay)).toEqual([
-      '0ms',
-      '80ms',
-      '160ms',
-    ])
+    expect(screen.getAllByRole('link').map((link) => link.style.animationDelay)).toEqual(['', ''])
   })
 
   it('renders an empty grid without products', () => {

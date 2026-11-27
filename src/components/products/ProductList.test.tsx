@@ -20,13 +20,10 @@ describe('ProductList', () => {
     expect(screen.getByText('$32.99')).toBeInTheDocument()
   })
 
-  it('staggers the entry animation', () => {
+  it('shows all rows at once, without a delay between them', () => {
     renderWithProviders(<ProductList products={[sofa, barStool]} />)
 
-    expect(screen.getAllByRole('link').map((link) => link.style.animationDelay)).toEqual([
-      '0ms',
-      '80ms',
-    ])
+    expect(screen.getAllByRole('link').map((link) => link.style.animationDelay)).toEqual(['', ''])
   })
 })
 
