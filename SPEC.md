@@ -39,7 +39,7 @@ The UI language is English. Code comments are in Polish (`STACK.md`).
 - Follow the Tailwind classes already used. Do not restyle with daisyUI components.
 - Icons are own components in `src/components/icons/`; `react-icons` is used for the error views.
 - Product images come from `attributes.image`.
-- Home and About keep their placeholder paragraphs (Q6).
+- About keeps its placeholder paragraph until its redesign (Q6).
 - Lists fade in with `animate-entry`: 200 ms, ease-out, the whole list at once, so that browsing is
   not delayed. It is disabled under `prefers-reduced-motion`.
 - There is no footer.
@@ -63,7 +63,7 @@ direction (`PLAN.md`, stage 10), applied task by task.
 The token names come from the first version and were kept, so pages that are not redesigned yet get
 the new colors without changes. Headings and text use one font, Archivo (Google Fonts), with tabular
 figures. Text selection is yellow, and the keyboard focus ring is cobalt in the light theme, yellow
-in the dark one, on the rack and on the carousel.
+in the dark one and on the rack.
 
 ### 3.3 Tailwind and daisyUI
 
@@ -94,19 +94,20 @@ it depends on.
 
 Easy to lose in a restyle, so they are listed here.
 
-| Where                    | Choice                                                                |
-| ------------------------ | --------------------------------------------------------------------- |
-| `/login`, `/register`    | dark page background in the dark theme (section 3.4, Q5)              |
-| gray and accent text     | own text shades, for a contrast of at least 4.5:1 (section 12)        |
-| checkout button          | reads "Place your order"                                              |
-| orders table             | text wraps and cells are narrower below `md` (section 9.8)            |
-| order cards, cart lines  | a very long word wraps instead of leaving its box                     |
-| product titles           | the same, on cards, list rows and the detail page                     |
-| company names            | the same, on list rows, the detail page and cart lines                |
-| header                   | a very long username is cut off with an ellipsis                      |
-| color swatches, carousel | own keyboard focus outline: dashed on swatches, inset on the slides   |
-| header                   | hover, keyboard focus and the current page are marked as a yellow tag |
-| header cart badge        | cobalt, so it stays visible on the yellow tag                         |
+| Where                          | Choice                                                                                       |
+| ------------------------------ | -------------------------------------------------------------------------------------------- |
+| `/login`, `/register`          | dark page background in the dark theme (section 3.4, Q5)                                     |
+| gray and accent text           | own text shades, for a contrast of at least 4.5:1 (section 12)                               |
+| checkout button                | reads "Place your order"                                                                     |
+| orders table                   | text wraps and cells are narrower below `md` (section 9.8)                                   |
+| order cards, cart lines        | a very long word wraps instead of leaving its box                                            |
+| product titles                 | the same, on cards, list rows and the detail page                                            |
+| company names                  | the same, on cards, list rows, the detail page and cart lines                                |
+| header                         | a very long username is cut off with an ellipsis                                             |
+| color swatches                 | own dashed keyboard focus outline                                                            |
+| header                         | hover, keyboard focus and the current page are marked as a yellow tag                        |
+| header cart badge              | cobalt, so it stays visible on the yellow tag                                                |
+| department bays, product cards | the label under the photo is a tag: yellow on hover and keyboard focus, never over the photo |
 
 ## 4. Architecture
 
@@ -342,10 +343,10 @@ Storing the JWT in `localStorage` is acceptable because the app runs only locall
 | `Card`                                      | filters, totals, auth, orders            |                                                        |
 | `EmptyState`                                | cart, checkout, products, orders, errors | icon, title, text, action                              |
 | `EmptyBag`                                  | cart, checkout, orders                   | empty state with **Browse Products**                   |
-| `ProductCard`, `ProductListItem`            | home, products                           |                                                        |
+| `ProductCard`, `ProductListItem`            | home, products                           | the card is a tag: title, company, price, colors       |
 | `ProductGrid`, `ProductList`                | home, products                           |                                                        |
 | `ProductFilters`, `LayoutToggle`            | products                                 |                                                        |
-| `HeroCarousel`                              | home                                     |                                                        |
+| `DepartmentRack`, `DepartmentBay`           | home                                     | one bay per category of the API                        |
 | `ColorPicker`                               | product detail                           |                                                        |
 | `ColorDot`                                  | cart                                     |                                                        |
 | `CartItemRow`                               | cart                                     |                                                        |
@@ -375,12 +376,18 @@ Storing the JWT in `localStorage` is acceptable because the app runs only locall
 
 ### 9.2 Home
 
-- Hero: heading, paragraph, **Our Products** button, carousel.
-- Carousel: 5 slides from the first 5 featured products, each linking to its detail page.
-  Auto-advance every 5 s, previous/next buttons, dots, wraps around. Manual navigation restarts
-  the timer. It pauses while the mouse is over it (a tap on a touch screen does not count) or
-  keyboard focus is inside. No auto-advance under `prefers-reduced-motion`.
-- **Featured Products**: all featured products in a 1/2/3 column grid.
+- A cobalt rack with the heading "Find a piece for your room", the line "Browse by department or
+  start with the featured pieces." and the departments.
+- One bay per category listed by `meta` (without `all`): a photo, the name and the number of
+  products, leading to `/products?category=<name>`. Bays stand side by side from `md` and are low
+  rows below it. All of them are visible without scrolling on a desktop.
+- The photo is of the first product of the department that is not featured, or of the first one if
+  all are. It only decorates (`alt=""`): the name and the count are the link text.
+- Each bay asks for its department with the same query as the product list, so the list opens from
+  the cache. The names show at once; photos and counts follow without moving the layout. An empty
+  department shows `0 product` and no photo. If the request fails, the bay keeps its name and link.
+- **Featured**: all featured products in a 1/2/4 column grid of cards. Hidden when there are none.
+- There is no carousel and no **Add to bag** on this page.
 
 ### 9.3 About
 
@@ -549,7 +556,7 @@ Tests never call the real API.
 | slices, persistence          | every action, per-user separation, cart merge, corrupted storage           |
 | API                          | request parameters, auth header, error normalisation                       |
 | loaders, actions, middleware | redirects, validation, cache use, error responses                          |
-| components                   | variants, interactions (carousel with fake timers), layout classes         |
+| components                   | variants, interactions, layout classes                                     |
 | integration                  | memory router: login, add to cart, checkout, orders, error pages           |
 
 ## 14. Delivery plan
@@ -590,4 +597,4 @@ Each has a proposed default, to be confirmed before the first step that depends 
 | Q3  | After **Add to bag**, stay or go to the cart (the mockup link goes to the cart)? | **Decided:** stay and show a toast.                                                                                              |
 | Q4  | Should theme and layout switches show a toast?                                   | **Decided:** no.                                                                                                                 |
 | Q5  | Keep the light background behind the login/register card in dark mode?           | **Decided:** no. The background is dark, unlike the mockup.                                                                      |
-| Q6  | Keep the lorem ipsum on Home and About?                                          | **Decided:** yes, as in the mockup.                                                                                              |
+| Q6  | Keep the lorem ipsum on Home and About?                                          | **Changed in the redesign:** Home has its own text. About keeps the lorem ipsum until its redesign (`PLAN.md`, task 10.6).       |

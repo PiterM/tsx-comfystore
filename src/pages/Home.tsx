@@ -1,43 +1,35 @@
 import { useLoaderData } from 'react-router'
-import HeroCarousel from '../components/products/HeroCarousel'
+import DepartmentRack from '../components/products/DepartmentRack'
 import ProductGrid from '../components/products/ProductGrid'
-import ButtonLink from '../components/ui/ButtonLink'
 import PageContainer from '../components/ui/PageContainer'
 import SectionTitle from '../components/ui/SectionTitle'
 import type { homeLoader } from '../router/loaders/home'
 import { useDocumentTitle } from '../components/ui/useDocumentTitle'
 
-const CAROUSEL_SIZE = 5
-
 const Home = () => {
   useDocumentTitle('Home')
-  const { data: products } = useLoaderData<typeof homeLoader>()
+  const { data: products, meta } = useLoaderData<typeof homeLoader>()
+  // "all" to pozycja filtra, nie dział
+  const departments = meta.categories.filter((category) => category !== 'all')
 
   return (
     <>
-      <PageContainer
-        as="section"
-        className="grid grid-cols-1 items-center gap-10 py-10 lg:grid-cols-2 lg:py-16"
-      >
-        <div>
-          <h1 className="font-display text-[clamp(2.5rem,5vw,4rem)] leading-tight font-bold text-tertiary dark:text-primary">
-            We are changing the way people shop
+      <section className="bg-rack">
+        <PageContainer className="py-8 lg:py-10">
+          <h1 className="font-display text-3xl font-extrabold tracking-tight text-balance text-primary sm:text-5xl">
+            Find a piece for your room
           </h1>
-          <p className="mt-6 font-sans text-surface lg:max-w-md dark:text-primary/70">
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Magni voluptates voluptatibus
-            et corrupti tempore? Deserunt tenetur eos iure maiores minima!
+          <p className="mt-3 font-sans text-primary sm:text-lg">
+            Browse by department or start with the featured pieces.
           </p>
-          <ButtonLink to="/products" className="mt-8">
-            Our Products
-          </ButtonLink>
-        </div>
-        <HeroCarousel products={products.slice(0, CAROUSEL_SIZE)} />
-      </PageContainer>
+          <DepartmentRack categories={departments} />
+        </PageContainer>
+      </section>
 
       {products.length > 0 && (
-        <PageContainer as="section" className="pb-16">
-          <SectionTitle title="Featured Products" headingAs="h2" />
-          <ProductGrid products={products} className="mt-8" />
+        <PageContainer as="section" className="py-10 lg:py-12">
+          <SectionTitle title="Featured" headingAs="h2" />
+          <ProductGrid products={products} columns={4} className="mt-6" />
         </PageContainer>
       )}
     </>

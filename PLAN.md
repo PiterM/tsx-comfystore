@@ -395,7 +395,7 @@ consent before it is sent.
 ## Redesign: Open Storage
 
 A new look for the whole application, home page first. The brief was confirmed by the user on
-2026-11-27; `PRODUCT.md` holds the audience and the brand. Task 10.1 is done (next: 10.2).
+2026-11-27; `PRODUCT.md` holds the audience and the brand. Tasks 10.1 and 10.2 are done (next: 10.3).
 
 **Direction** (design seed `seed:e2233f4054446429`): a furniture store as an open museum storage.
 
@@ -422,7 +422,7 @@ tasks the application looks mixed.
 | Task | Name                                     | Depends on | Status |
 | ---- | ---------------------------------------- | ---------- | ------ |
 | 10.1 | Colors, fonts and header                 | -          | done   |
-| 10.2 | Home page: department racks              | 10.1       | todo   |
+| 10.2 | Home page: department racks              | 10.1       | done   |
 | 10.3 | Product list and product page            | 10.1       | todo   |
 | 10.4 | Cart and checkout                        | 10.3       | todo   |
 | 10.5 | Login, registration and orders           | 10.1       | todo   |
@@ -1244,6 +1244,26 @@ ends in another way leaves the focus where it is.
 - Checked in headless Chromium with a mocked API: contrast of 1602 texts on 15 page states in both
   themes, no horizontal scrolling from 320 to 1280 px, header hover states, focus ring colors.
 - Not checked: Firefox, Safari, real devices, a screen reader.
+
+## Redesign: home page with department racks (task 10.2)
+
+- `Home.tsx`: a cobalt rack with the new heading and one bay per category (`DepartmentRack`,
+  `DepartmentBay`), then the **Featured** shelf, hidden when empty (`SPEC.md` 9.2).
+- A bay reads its department with `productsListQuery`, the query of the product list. The loader
+  still waits only for the featured products, so the page does not wait for five more requests.
+- The bay photo is of a product that is not featured, so the shelf below does not repeat it.
+- `ProductCard` is a tag (title, company, price, color dots); the product list uses it too.
+  `ProductGrid` takes the number of wide columns.
+- Removed with the carousel: `HeroCarousel` and its tests, `useReducedMotion`, the two chevron
+  icons. The hero button **Our Products** is gone too; the navigation leads to all products.
+- Tests: the fake API adapter can answer by request. The marker of the list layout in
+  `Products.test.tsx` changed, because grid cards now show the company too.
+- Checked in headless Chromium: all bays visible at 1280x720 and 390x844, no movement when the
+  data arrives, a failed and an empty department, no request when a bay is opened, contrast and no
+  horizontal scrolling on the home and products pages in both themes (mocked API); the real
+  catalogue was viewed with read-only requests.
+- Known: the first-load skeleton still has the old shape (task 10.6). On a 320x568 screen the last
+  bay and a half are below the fold.
 
 ## TypeScript 6
 

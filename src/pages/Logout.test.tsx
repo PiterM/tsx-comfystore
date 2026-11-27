@@ -40,7 +40,7 @@ describe('logging out from the header', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Logout' }))
 
     // Przekierowanie kończy się dopiero po pobraniu strony głównej
-    await screen.findByRole('heading', { level: 1, name: 'We are changing the way people shop' })
+    await screen.findByRole('heading', { level: 1, name: 'Find a piece for your room' })
     expect(await screen.findByText('You are now logged out')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Login' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Cart, 0 items' })).toBeInTheDocument()

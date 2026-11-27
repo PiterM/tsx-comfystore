@@ -49,8 +49,8 @@ success beyond learning has been set.
 
 - Product titles, companies, descriptions, prices, colors and images come from the API: 21 products
   with 5 colors each when last checked (November 2026).
-- The text on Home and About is lorem ipsum, kept by an earlier decision (`SPEC.md`, Q6). Replacing
-  it needs that decision to be changed.
+- The text on About is lorem ipsum until its redesign (`SPEC.md`, Q6). The home page has its own
+  short demo text.
 - There are no testimonials, reviews, ratings, company history, delivery terms, contact details or
   own photography. Future work must not invent them.
 

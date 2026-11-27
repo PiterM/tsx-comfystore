@@ -16,7 +16,7 @@ const heading = (name: string) => screen.findByRole('heading', { level: 1, name 
 const setScrollY = (value: number) =>
   Object.defineProperty(window, 'scrollY', { value, configurable: true })
 
-const HOME = 'We are changing the way people shop'
+const HOME = 'Find a piece for your room'
 
 let api: ReturnType<typeof installFakeAdapter>
 

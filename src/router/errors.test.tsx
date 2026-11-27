@@ -49,7 +49,7 @@ const heading = (name: string) => screen.findByRole('heading', { level: 1, name 
 const inMain = () => within(screen.getByRole('main'))
 const progressBar = () => screen.queryByRole('progressbar', { name: 'Loading page' })
 
-const HOME = 'We are changing the way people shop'
+const HOME = 'Find a piece for your room'
 
 let api: ReturnType<typeof installFakeAdapter>
 

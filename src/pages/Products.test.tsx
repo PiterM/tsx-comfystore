@@ -214,8 +214,10 @@ describe('Products page', () => {
 })
 
 const layoutButton = (name: string) => screen.getByRole('button', { name })
-// W widoku listy pod tytułem jest nazwa firmy
-const isList = () => screen.queryByText('Modenza', { selector: 'p' }) !== null
+// Firmę pokazują oba widoki, ale liczbę kolorów tylko metka w siatce
+const isList = () =>
+  screen.queryByText('Modenza', { selector: 'p' }) !== null &&
+  screen.queryAllByText(/^\d+ colors?$/).length === 0
 
 describe('Products layout', () => {
   it('shows a grid at first and a list after switching', async () => {

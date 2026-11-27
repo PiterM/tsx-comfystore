@@ -22,6 +22,16 @@ describe('ProductGrid', () => {
     expect(screen.getByText('$129.99')).toBeInTheDocument()
   })
 
+  it('puts the company and the number of colors on the tag', () => {
+    renderWithProviders(<ProductGrid products={[sofa, barStool]} />)
+    const [first, second] = screen.getAllByRole('link')
+
+    expect(first).toHaveTextContent('Artifex')
+    expect(first).toHaveTextContent('2 colors')
+    expect(second).toHaveTextContent('1 color')
+    expect(second).not.toHaveTextContent('1 colors')
+  })
+
   it('links every card to the product page', () => {
     renderWithProviders(<ProductGrid products={[sofa, barStool]} />)
 
@@ -56,5 +66,14 @@ describe('ProductGrid layout', () => {
     renderWithProviders(<ProductGrid products={[sofa]} />)
 
     expect(screen.getByRole('heading', { level: 3 })).toHaveClass('wrap-break-word')
+    expect(screen.getByText('Artifex')).toHaveClass('wrap-break-word')
+  })
+
+  it('turns the tag yellow on hover and keyboard focus', () => {
+    renderWithProviders(<ProductGrid products={[sofa]} />)
+    const tag = screen.getByRole('heading', { level: 3 }).parentElement
+
+    expect(screen.getByRole('link')).toHaveClass('group')
+    expect(tag).toHaveClass('group-hover:bg-secondary', 'group-focus-visible:bg-secondary')
   })
 })

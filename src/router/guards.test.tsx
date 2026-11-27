@@ -142,7 +142,7 @@ describe('guestOnly', () => {
       })
       const { location } = setup(path, { loggedIn: true })
 
-      await heading('We are changing the way people shop')
+      await heading('Find a piece for your room')
       expect(location()).toBe('/')
     }
   )
@@ -157,7 +157,7 @@ describe('guestOnly', () => {
 
     logIn()
 
-    await heading('We are changing the way people shop')
+    await heading('Find a piece for your room')
     expect(location()).toBe('/')
   })
 })
