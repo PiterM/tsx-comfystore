@@ -1037,6 +1037,11 @@ loaded. `overflow-x-auto` also makes the box scroll vertically, and rows animate
 lower. Fixed with `overflow-y-hidden` in `OrdersTable`. The mockup has the same flaw. Measured in
 Chromium with visible scrollbars and 10 mocked orders: before, about 1.1 s; after, no frame.
 
+## Deprecated `FormEvent` (pre-deployment review, point N2)
+
+`useKeepSubmitterFocus` takes React's `SubmitEvent` instead of the deprecated `FormEvent`, so the
+cast of `nativeEvent` is gone. No behaviour change: the production build is byte for byte the same.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

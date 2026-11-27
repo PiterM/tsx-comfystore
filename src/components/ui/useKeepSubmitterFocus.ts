@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 
 // Przycisk wyłączony na czas wysyłania traci fokus. Jeśli zostajemy na stronie (np. po błędzie),
 // fokus do niego wraca. Zwraca obsługę "onSubmit" formularza.
@@ -18,7 +18,7 @@ export const useKeepSubmitterFocus = (isSubmitting: boolean) => {
     if (document.activeElement === document.body) submitter.current?.focus()
   }, [isSubmitting])
 
-  return (event: FormEvent) => {
-    submitter.current = (event.nativeEvent as SubmitEvent).submitter
+  return (event: SubmitEvent) => {
+    submitter.current = event.nativeEvent.submitter
   }
 }
