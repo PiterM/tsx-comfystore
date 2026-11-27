@@ -31,7 +31,7 @@ const ProductCard = ({ product: { id, attributes } }: ProductCardProps) => (
         {attributes.company}
       </p>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <p className={`font-sans font-bold text-tertiary dark:text-primary ${TAG_PANEL_TEXT}`}>
+        <p className={`font-sans font-bold text-secondary ${TAG_PANEL_TEXT}`}>
           {formatPrice(attributes.price)}
         </p>
         {/* Kropki tylko pokazują próbki; czytnik ekranu dostaje ich liczbę */}

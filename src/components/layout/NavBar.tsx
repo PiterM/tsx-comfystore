@@ -43,7 +43,7 @@ const NavBar = () => {
     <div
       // Obejmuje przycisk i menu, więc "Escape" działa, gdy fokus jest w nagłówku
       onKeyDown={handleKeyDown}
-      className="border-b border-surface/20 bg-neutral dark:border-surface/10 dark:bg-accent"
+      className="border-b border-surface/20 bg-primary dark:border-surface/10 dark:bg-accent"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex h-16 items-center justify-between">

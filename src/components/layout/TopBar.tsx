@@ -5,7 +5,7 @@ import { TAG_HOVER } from '../ui/tagMark'
 import { useFocusAfterLogout } from './useFocusAfterLogout'
 
 // Przycisk Logout i linki Login i Register wyglądają tak samo (SPEC.md 9.1)
-const ACTION_CLASSES = `border border-primary/60 px-3 py-1 font-sans text-xs font-semibold text-primary ${TAG_HOVER}`
+const ACTION_CLASSES = `border border-secondary px-3 py-1 font-sans text-xs font-semibold text-secondary ${TAG_HOVER}`
 
 const TopBar = () => {
   const user = useAppSelector(selectUser)
@@ -14,7 +14,7 @@ const TopBar = () => {
   const { loginLink, rememberLogout } = useFocusAfterLogout(user !== null)
 
   return (
-    <div className="bg-rack text-sm text-primary">
+    <div className="bg-rack text-sm text-primary/80">
       <div className="mx-auto flex max-w-7xl items-center justify-end gap-4 px-4 py-2 sm:px-6">
         {user ? (
           <>

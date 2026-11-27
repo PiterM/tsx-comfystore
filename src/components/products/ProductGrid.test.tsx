@@ -69,7 +69,13 @@ describe('ProductGrid layout', () => {
     expect(screen.getByText('Artifex')).toHaveClass('wrap-break-word')
   })
 
-  it('turns the tag yellow on hover and keyboard focus', () => {
+  it('shows the price in gold, which turns dark on the tag', () => {
+    renderWithProviders(<ProductGrid products={[sofa]} />)
+
+    expect(screen.getByText('$129.99')).toHaveClass('text-secondary', 'group-hover:text-accent')
+  })
+
+  it('turns the tag gold on hover and keyboard focus', () => {
     renderWithProviders(<ProductGrid products={[sofa]} />)
     const tag = screen.getByRole('heading', { level: 3 }).parentElement
 

@@ -14,8 +14,8 @@ const CartBadge = () => {
       className={`relative ${TAG_ICON}`}
     >
       <CartIcon className="h-6 w-6" />
-      {/* Kobalt: licznik widać także na żółtym tle po najechaniu */}
-      <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rack font-sans text-[10px] leading-none font-semibold text-neutral">
+      {/* Obrys w ciemnym motywie: złoty licznik widać także na złotym tle po najechaniu */}
+      <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent font-sans text-[10px] leading-none font-semibold text-primary dark:bg-secondary dark:text-accent dark:ring-1 dark:ring-accent">
         {numItemsInCart}
       </span>
     </Link>

@@ -8,8 +8,8 @@ const MIN_MARK_CONTRAST = 3
 
 // Tła, na których leży tekst: karta, strona i ciemniejszy pasek tabeli
 const BACKGROUNDS = {
-  light: ['#ffffff', '#eef0ee', '#e9ebea'],
-  dark: ['#1b1e26', '#101217', '#1c1f24'],
+  light: ['#ffffff', '#f5f0e8', '#efebe3'],
+  dark: ['#1a1a1a', '#333333', '#3c3c3b'],
 }
 
 const channels = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16))
@@ -43,12 +43,27 @@ const cssColor = (selector: string, variable: string) => {
 }
 
 const THEMES = [
-  ['light', "[data-theme='winter']", '@theme'],
-  ['dark', "[data-theme='dracula']", "[data-theme='dracula']"],
+  ['light', "[data-theme='winter']"],
+  ['dark', "[data-theme='dracula']"],
 ] as const
 
 // Kolor, który nie zależy od motywu
 const token = (name: string) => cssColor('@theme', `--color-${name}`)
+
+// Użytkownik chce palety z DESIGN.md. "rack" to jej grafit: duże ciemne pola.
+describe('palette', () => {
+  it.each([
+    ['primary', '#f5f0e8'],
+    ['secondary', '#c9a84c'],
+    ['tertiary', '#333333'],
+    ['neutral', '#ffffff'],
+    ['surface', '#8b8680'],
+    ['accent', '#1a1a1a'],
+    ['rack', '#1a1a1a'],
+  ])('keeps "%s" as in DESIGN.md', (name, color) => {
+    expect(token(name)).toBe(color)
+  })
+})
 
 describe('text colors', () => {
   it.each(THEMES)('are readable in the %s theme', (theme, selector) => {
@@ -65,27 +80,42 @@ describe('text colors', () => {
   it('keep gray readable on the hover background of the light theme', () => {
     const surface = cssColor("[data-theme='winter']", '--text-surface')
 
-    expect(contrast(surface, '#e4e6e6')).toBeGreaterThanOrEqual(MIN_CONTRAST)
+    expect(contrast(surface, '#eae5dd')).toBeGreaterThanOrEqual(MIN_CONTRAST)
   })
 
   it('keep the 90% labels of the dark theme readable', () => {
     const surface = cssColor("[data-theme='dracula']", '--text-surface')
 
-    for (const background of ['#1b1e26', '#101217']) {
+    for (const background of ['#1a1a1a', '#333333']) {
       expect(contrast(surface, background, 0.9)).toBeGreaterThanOrEqual(MIN_CONTRAST)
     }
   })
 
-  // Metka: ciemny napis na żółtym, w obu motywach
+  // Metka: ciemny napis na złotym, w obu motywach
   it('keep the text of a tag readable', () => {
     expect(contrast(token('accent'), token('secondary'))).toBeGreaterThanOrEqual(MIN_CONTRAST)
   })
 
-  // Górny pasek nagłówka i licznik koszyka
-  it.each(THEMES)('keep the text on the rack readable in the %s theme', (_theme, _text, block) => {
-    for (const text of [token('primary'), token('neutral')]) {
-      expect(contrast(text, cssColor(block, '--color-rack'))).toBeGreaterThanOrEqual(MIN_CONTRAST)
-    }
+  // Górny pasek (jasny tekst przygaszony do 80% i złote przyciski) i regał strony głównej
+  it('keep the text on the rack readable', () => {
+    expect(contrast(token('primary'), token('rack'), 0.8)).toBeGreaterThanOrEqual(MIN_CONTRAST)
+    expect(
+      contrast(cssColor('.bg-rack', '--text-secondary'), token('rack'))
+    ).toBeGreaterThanOrEqual(MIN_CONTRAST)
+  })
+})
+
+// Nagłówek strony głównej ma być ciepły, ale stonowany: ledwo odcina się od tła strony
+describe('hero', () => {
+  it.each([
+    ['light', "[data-theme='winter']", '@theme', 'primary', 'tertiary'],
+    ['dark', "[data-theme='dracula']", "[data-theme='dracula']", 'tertiary', 'primary'],
+  ])('stays quiet and readable in the %s theme', (_theme, ring, block, page, text) => {
+    const hero = cssColor(block, '--color-hero')
+
+    expect(contrast(hero, token(page))).toBeLessThan(1.4)
+    expect(contrast(token(text), hero)).toBeGreaterThanOrEqual(MIN_CONTRAST)
+    expect(contrast(cssColor(ring, '--focus-ring'), hero)).toBeGreaterThanOrEqual(MIN_MARK_CONTRAST)
   })
 })
 
@@ -98,10 +128,8 @@ describe('focus ring', () => {
     }
   })
 
-  it.each(THEMES)('stands out from the rack in the %s theme', (_theme, _selector, block) => {
-    const ring = cssColor('.bg-rack', '--focus-ring')
-
-    expect(contrast(ring, cssColor(block, '--color-rack'))).toBeGreaterThanOrEqual(
+  it('stands out from the rack', () => {
+    expect(contrast(cssColor('.bg-rack', '--focus-ring'), token('rack'))).toBeGreaterThanOrEqual(
       MIN_MARK_CONTRAST
     )
   })

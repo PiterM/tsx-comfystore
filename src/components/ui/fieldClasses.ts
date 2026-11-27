@@ -9,4 +9,4 @@ export const CONTROL =
   'w-full rounded-lg border border-surface/40 dark:border-surface/30 dark:bg-accent dark:text-primary px-3 py-2 font-sans text-sm focus:outline-hidden focus:ring-2 focus:ring-accent dark:focus:ring-secondary focus:ring-offset-2 dark:focus:ring-offset-accent transition-shadow'
 
 // Kolor zaznaczenia suwaka i pola wyboru
-export const CHOICE_ACCENT = 'accent-[#1B1E26] dark:accent-[#F2C531]'
+export const CHOICE_ACCENT = 'accent-[#1A1A1A] dark:accent-[#C9A84C]'

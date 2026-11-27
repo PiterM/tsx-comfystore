@@ -399,12 +399,13 @@ A new look for the whole application, home page first. The brief was confirmed b
 
 **Direction** (design seed `seed:e2233f4054446429`): a furniture store as an open museum storage.
 
-- Cool light wall, cobalt blue racking, black ink, yellow inventory tags. The dark theme is the
-  storage after hours: dark walls, dimmed racking.
-- Cobalt takes a large part of the home page and stays sparing on cart, checkout and orders.
+- Colors are the palette of `DESIGN.md` (user): beige wall, gold inventory tags, a charcoal top
+  bar and a quiet sand ground for the racking on the home page. The dark theme is the storage after hours.
+- The racking ground takes a large part of the home page and stays sparing on cart, checkout and
+  orders.
 - One plain grotesque from Google Fonts with tabular figures replaces Playfair Display and Inter.
 - The signature element is the tag: title, company, price, colors. Hover and keyboard focus turn
-  it yellow, and the same mark is used across the application.
+  it gold, and the same mark is used across the application.
 - The structure frames photos and never covers them. The strong accent is only for the active item
   and the primary action. Every page has one obvious next step.
 - Avoid: a generic store template; animation or decoration that delays finding a product.
@@ -472,7 +473,7 @@ tasks the application looks mixed.
 
 - **Description:** The cart as the list of chosen pieces with totals; the checkout form.
 - **Result:** Cart and checkout components.
-- **Done when:** `SPEC.md` 9.6 and 9.7 still hold, with a sparing use of cobalt.
+- **Done when:** `SPEC.md` 9.6 and 9.7 still hold, with a sparing use of the racking ground.
 - **Verification:** Base checks; running app with a mocked API.
 - **Depends on:** 10.3
 - **Risks:** Focus handling after removing a line must survive the new markup.
@@ -498,13 +499,13 @@ tasks the application looks mixed.
 
 #### 10.7 Design document and acceptance of design
 
-- **Description:** Record the built design in `DESIGN.md`, replacing the unrelated template, and
-  walk through `SPEC.md` 15 again.
+- **Description:** Record the built design in `DESIGN.md`, keeping its palette and replacing the
+  unrelated real estate text, and walk through `SPEC.md` 15 again.
 - **Result:** `DESIGN.md`, a checklist of the criteria.
 - **Done when:** All criteria pass or the user accepts the exception.
 - **Verification:** `npm run build`, `npm run preview`, mocked API; live writes only with consent.
 - **Depends on:** 10.2-10.6
-- **Risks:** Replacing `DESIGN.md` needs the user's approval.
+- **Risks:** Changing `DESIGN.md` needs the user's approval.
 
 ## Decisions
 
@@ -512,6 +513,8 @@ tasks the application looks mixed.
   whole list, without the stagger (user).
 - The redesign keeps the token names of version 1 and changes their values. Renaming them was
   rejected: it would touch every page before its turn.
+- The palette is the one of `DESIGN.md` (user). It replaces the cobalt and yellow palette that came
+  with the redesign brief; the layout stays.
 - The redesign direction is "Open Storage" (user). It was chosen over a department directory and a
   conventional store layout.
 - The demo store is shown as fictional through its texts alone, without a separate notice (user).
@@ -1264,6 +1267,19 @@ ends in another way leaves the focus where it is.
   catalogue was viewed with read-only requests.
 - Known: the first-load skeleton still has the old shape (task 10.6). On a 320x568 screen the last
   bay and a half are below the fold.
+
+## Redesign: back to the palette of DESIGN.md (user request)
+
+- The colors of version 1, which are those of `DESIGN.md`, replace the cobalt and yellow palette.
+  Layout, font, tag mark and focus handling stay.
+- The home page rack, which version 1 did not have, has a quiet sand ground (`--color-hero`): gold
+  mixed into the beige of the page, with dark text. The top bar is charcoal again; its buttons and
+  the card prices are gold.
+- The user rejected charcoal there as grey, and then dark gold as too loud.
+- `themeContrast.test.ts` now also holds the palette values.
+- Task 10.3 was built and then discarded by the user; it is not done.
+- Checked in headless Chromium: contrast of 1698 texts on 15 page states in both themes, no
+  horizontal scrolling, hover and focus colors.
 
 ## TypeScript 6
 

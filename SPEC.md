@@ -47,23 +47,24 @@ The UI language is English. Code comments are in Polish (`STACK.md`).
 
 ### 3.2 Design tokens
 
-Colors, fonts and `shadow-card` are defined in `src/index.css`. The look is the "Open Storage"
-direction (`PLAN.md`, stage 10), applied task by task.
+Colors, fonts and `shadow-card` are defined in `src/index.css`. The layout follows the "Open
+Storage" direction (`PLAN.md`, stage 10), applied task by task. The colors are the palette of
+`DESIGN.md`.
 
-| Token       | Role                                                  | Color                     |
-| ----------- | ----------------------------------------------------- | ------------------------- |
-| `primary`   | wall: light page background, light text               | `#eef0ee`                 |
-| `secondary` | tag: the yellow mark                                  | `#f2c531`                 |
-| `tertiary`  | ink; dark page background                             | `#101217`                 |
-| `neutral`   | white                                                 | `#ffffff`                 |
-| `surface`   | gray of borders and tints                             | `#8a9099`                 |
-| `accent`    | dark cards, dark text on a tag, dark buttons in light | `#1b1e26`                 |
-| `rack`      | cobalt racking                                        | `#1f3fb5`, dark `#263a86` |
+| Token       | Role                                                            | Color                     |
+| ----------- | --------------------------------------------------------------- | ------------------------- |
+| `primary`   | beige: light page background, light text                        | `#f5f0e8`                 |
+| `secondary` | gold, also the tag mark                                         | `#c9a84c`                 |
+| `tertiary`  | dark gray: text; dark page background                           | `#333333`                 |
+| `neutral`   | white                                                           | `#ffffff`                 |
+| `surface`   | warm gray of borders and tints                                  | `#8b8680`                 |
+| `accent`    | charcoal: dark cards, dark text on a tag, dark buttons in light | `#1a1a1a`                 |
+| `rack`      | charcoal of the top bar                                         | `#1a1a1a`                 |
+| `hero`      | quiet sand ground of the home page rack                         | `#ece2c9`, dark `#454136` |
 
-The token names come from the first version and were kept, so pages that are not redesigned yet get
-the new colors without changes. Headings and text use one font, Archivo (Google Fonts), with tabular
-figures. Text selection is yellow, and the keyboard focus ring is cobalt in the light theme, yellow
-in the dark one and on the rack.
+Headings and text use one font, Archivo (Google Fonts), with tabular figures; the fonts named by
+`DESIGN.md` are not used. Text selection is gold, and the keyboard focus ring is charcoal in the
+light theme, gold in the dark one and on the rack.
 
 ### 3.3 Tailwind and daisyUI
 
@@ -94,20 +95,20 @@ it depends on.
 
 Easy to lose in a restyle, so they are listed here.
 
-| Where                          | Choice                                                                                       |
-| ------------------------------ | -------------------------------------------------------------------------------------------- |
-| `/login`, `/register`          | dark page background in the dark theme (section 3.4, Q5)                                     |
-| gray and accent text           | own text shades, for a contrast of at least 4.5:1 (section 12)                               |
-| checkout button                | reads "Place your order"                                                                     |
-| orders table                   | text wraps and cells are narrower below `md` (section 9.8)                                   |
-| order cards, cart lines        | a very long word wraps instead of leaving its box                                            |
-| product titles                 | the same, on cards, list rows and the detail page                                            |
-| company names                  | the same, on cards, list rows, the detail page and cart lines                                |
-| header                         | a very long username is cut off with an ellipsis                                             |
-| color swatches                 | own dashed keyboard focus outline                                                            |
-| header                         | hover, keyboard focus and the current page are marked as a yellow tag                        |
-| header cart badge              | cobalt, so it stays visible on the yellow tag                                                |
-| department bays, product cards | the label under the photo is a tag: yellow on hover and keyboard focus, never over the photo |
+| Where                          | Choice                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------ |
+| `/login`, `/register`          | dark page background in the dark theme (section 3.4, Q5)                                   |
+| gray and accent text           | own text shades, for a contrast of at least 4.5:1 (section 12)                             |
+| checkout button                | reads "Place your order"                                                                   |
+| orders table                   | text wraps and cells are narrower below `md` (section 9.8)                                 |
+| order cards, cart lines        | a very long word wraps instead of leaving its box                                          |
+| product titles                 | the same, on cards, list rows and the detail page                                          |
+| company names                  | the same, on cards, list rows, the detail page and cart lines                              |
+| header                         | a very long username is cut off with an ellipsis                                           |
+| color swatches                 | own dashed keyboard focus outline                                                          |
+| header                         | hover, keyboard focus and the current page are marked as a gold tag                        |
+| header cart badge              | charcoal in the light theme; gold with a dark ring in the dark one                         |
+| department bays, product cards | the label under the photo is a tag: gold on hover and keyboard focus, never over the photo |
 
 ## 4. Architecture
 
@@ -360,7 +361,7 @@ Storing the JWT in `localStorage` is acceptable because the app runs only locall
 
 ### 9.1 Header (Main layout)
 
-- The top bar is cobalt. The logo is the name **ComfyStore** and leads home.
+- The top bar is charcoal with gold buttons. The logo is the name **ComfyStore** and leads home.
 - Top bar when logged in: `Hello, <username>` and **Logout**.
 - Top bar when logged out: links **Login** and **Register**, styled like
   the Logout button.
@@ -376,7 +377,7 @@ Storing the JWT in `localStorage` is acceptable because the app runs only locall
 
 ### 9.2 Home
 
-- A cobalt rack with the heading "Find a piece for your room", the line "Browse by department or
+- A rack on a quiet sand ground with the heading "Find a piece for your room", the line "Browse by department or
   start with the featured pieces." and the departments.
 - One bay per category listed by `meta` (without `all`): a photo, the name and the number of
   products, leading to `/products?category=<name>`. Bays stand side by side from `md` and are low
@@ -537,12 +538,12 @@ a document title per page (`<Page> · ComfyStore`, product title on detail; erro
 heading). The focus is not lost when the focused element is disabled during submitting or removed.
 Decorative separators are hidden from screen readers.
 
-Text has a contrast of at least 4.5:1 (WCAG AA). The base gray (`surface`) and yellow (`secondary`)
+Text has a contrast of at least 4.5:1 (WCAG AA). The base gray (`surface`) and gold (`secondary`)
 are too faint for that as text, so text uses other shades (`--text-surface` and `--text-secondary` in
-`src/index.css`): `text-secondary` is cobalt in the light theme and yellow in the dark one.
-Backgrounds and borders keep the base colors. The contrast of text, of tags, of text on the rack and
-of the focus ring is checked by `src/themeContrast.test.ts`. The decorative separators ("/" in the
-breadcrumb, "..." in pagination) stay faded.
+`src/index.css`): darker ones on the light background. Backgrounds and borders keep the base colors,
+as does gold text on the rack. The palette and the contrast of text, of tags, of text on the rack
+and of the focus ring are checked by `src/themeContrast.test.ts`. The decorative separators ("/" in
+the breadcrumb, "..." in pagination) stay faded.
 
 ## 13. Testing (TDD)
 

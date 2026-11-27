@@ -9,20 +9,21 @@
 @custom-variant dark (&:where([data-theme='dracula'], [data-theme='dracula'] *));
 
 /*
-  Paleta "otwartego magazynu" (PLAN.md, zadanie 10.1). Nazwy zostały z pierwszej wersji, więc
-  strony czekające na przebudowę dostają nowe kolory bez zmian w kodzie:
-  primary - ściana (tło strony, jasny tekst), secondary - żółta metka, tertiary - tusz i ciemna
-  ściana, neutral - biel, surface - szarość (ramki, tła), accent - ciemna karta i ciemne
-  przyciski, rack - kobaltowy regał.
+  Paleta z DESIGN.md (beż, złoto, grafit):
+  primary - beż (tło strony, jasny tekst), secondary - złoto (także metka), tertiary - ciemna
+  szarość (tekst i ciemne tło), neutral - biel, surface - ciepła szarość (ramki, tła), accent -
+  grafit (ciemne karty i przyciski), rack - grafitowy górny pasek, hero - piaskowe tło regału na
+  stronie głównej.
 */
 @theme {
-  --color-primary: #eef0ee;
-  --color-secondary: #f2c531;
-  --color-tertiary: #101217;
+  --color-primary: #f5f0e8;
+  --color-secondary: #c9a84c;
+  --color-tertiary: #333333;
   --color-neutral: #ffffff;
-  --color-surface: #8a9099;
-  --color-accent: #1b1e26;
-  --color-rack: #1f3fb5;
+  --color-surface: #8b8680;
+  --color-accent: #1a1a1a;
+  --color-rack: #1a1a1a;
+  --color-hero: #ece2c9;
 
   --font-display: 'Archivo', sans-serif;
   --font-sans: 'Archivo', sans-serif;
@@ -36,18 +37,17 @@
 */
 :root,
 [data-theme] {
-  --color-primary: #eef0ee;
-  --color-secondary: #f2c531;
+  --color-primary: #f5f0e8;
+  --color-secondary: #c9a84c;
   --color-neutral: #ffffff;
-  --color-accent: #1b1e26;
+  --color-accent: #1a1a1a;
 }
 
 /*
-  Szarość "surface" i żółć "secondary" są jako tekst za słabo widoczne (WCAG AA wymaga 4,5:1),
-  więc tekst ma własne odcienie: ciemniejszą szarość i kobalt na jasnym tle, jaśniejszą szarość
-  i żółć na ciemnym (SPEC.md 3.6). "--text-color-*" zmienia tylko klasy "text-*": tła i ramki
-  zostają przy kolorach bazowych. "inline" sprawia, że kolor wybiera się przy elemencie, a nie
-  raz dla całej strony.
+  Szarość "surface" i złoto "secondary" są jako tekst za słabo widoczne (WCAG AA wymaga 4,5:1),
+  więc tekst ma ich ciemniejsze odcienie na jasnym tle i jaśniejszą szarość na ciemnym
+  (SPEC.md 3.6). "--text-color-*" zmienia tylko klasy "text-*": tła i ramki zostają przy kolorach
+  bazowych. "inline" sprawia, że kolor wybiera się przy elemencie, a nie raz dla całej strony.
 */
 @theme inline {
   --text-color-surface: var(--text-surface);
@@ -56,22 +56,22 @@
 
 :root,
 [data-theme='winter'] {
-  --text-surface: #4a5057;
-  --text-secondary: #1f3fb5;
-  --focus-ring: #1f3fb5;
+  --text-surface: #6a6661;
+  --text-secondary: #7d682f;
+  --focus-ring: #1a1a1a;
 }
 
-/* "Magazyn po godzinach": regał przygasa */
 [data-theme='dracula'] {
-  --text-surface: #a9afba;
-  --text-secondary: #f2c531;
-  --focus-ring: #f2c531;
-  --color-rack: #263a86;
+  --text-surface: #aaa6a2;
+  --text-secondary: #c9a84c;
+  --focus-ring: #c9a84c;
+  --color-hero: #454136;
 }
 
-/* Na kobalcie kobaltowy obrys byłby niewidoczny */
+/* Ciemne pasy także w jasnym motywie: tam czytelne są jasne złoto i złoty obrys */
 .bg-rack {
-  --focus-ring: #f2c531;
+  --text-secondary: #c9a84c;
+  --focus-ring: #c9a84c;
 }
 
 /* Motyw dracula włącza ciemny color-scheme, który zmienia wygląd kontrolek (SPEC.md 3.3) */

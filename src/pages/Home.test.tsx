@@ -60,10 +60,12 @@ afterEach(() => {
 })
 
 describe('Home page departments', () => {
-  it('shows the heading of the rack', async () => {
+  it('shows the heading of the rack on its quiet sand ground', async () => {
     renderApp()
 
-    await title()
+    const heading = await title()
+    expect(heading).toHaveClass('text-tertiary', 'dark:text-primary')
+    expect(heading.closest('section')).toHaveClass('bg-hero')
     expect(
       screen.getByText('Browse by department or start with the featured pieces.')
     ).toBeInTheDocument()
