@@ -5,15 +5,14 @@ AI agent working in this repository.
 
 ## 1. Documents and precedence
 
-| File                    | Contains                                                          |
-| ----------------------- | ----------------------------------------------------------------- |
-| `AGENTS.md`             | how we work                                                       |
-| `SPEC.md`               | what we build; section 2 ranks the sources for behaviour and look |
-| `STACK.md`              | tools, versions, code conventions, TDD, Definition of Done        |
-| `PLAN.md`               | delivery steps, their status, change log, decisions               |
-| `.docs/ui/html_mockup/` | exact look of the pages                                           |
-| `.docs/api.md`          | backend API notes                                                 |
-| `DESIGN.md`             | design guidance, only where the mockups say nothing               |
+| File           | Contains                                                          |
+| -------------- | ----------------------------------------------------------------- |
+| `AGENTS.md`    | how we work                                                       |
+| `SPEC.md`      | what we build; section 2 ranks the sources for behaviour and look |
+| `STACK.md`     | tools, versions, code conventions, TDD, Definition of Done        |
+| `PLAN.md`      | delivery steps, their status, change log, decisions               |
+| `.docs/api.md` | backend API notes                                                 |
+| `DESIGN.md`    | design guidance for new elements                                  |
 
 - An explicit instruction from the user overrides every document.
 - On **how to work**, this file wins over the others. In particular, it replaces the
@@ -41,8 +40,8 @@ AI agent working in this repository.
 | TanStack Query 5                   | owns server data; stable query keys; invalidate after mutations                                                           |
 | Redux Toolkit                      | owns user and cart state; use typed hooks and selectors; do not copy server data into it                                  |
 | axios                              | one shared client; components never call it directly                                                                      |
-| Tailwind 4, daisyUI 5              | copy mockup classes; see `SPEC.md` section 3 for v3/v4 differences                                                        |
-| react-toastify, dayjs, react-icons | notifications, dates, icons missing from the mockups                                                                      |
+| Tailwind 4, daisyUI 5              | follow the classes already used; see `SPEC.md` section 3                                                                  |
+| react-toastify, dayjs, react-icons | notifications, dates, icons of the error views                                                                            |
 | Vitest, Testing Library            | test behaviour, not implementation; never call the real API                                                               |
 | ESLint 8, Prettier, Husky          | do not disable rules or skip hooks (`--no-verify`)                                                                        |
 
@@ -85,7 +84,7 @@ Before reporting code as finished:
 3. `npm run lint`
 4. `npx prettier --check .`
 5. `npm run build`
-6. For UI changes, compare the running app with the mockup (`SPEC.md` section 3.5).
+6. For UI changes, check the running app (`SPEC.md` section 3.5).
 7. Read your own diff.
 
 For documentation-only changes, steps 4 and 7 are enough.

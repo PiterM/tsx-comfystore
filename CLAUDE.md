@@ -6,13 +6,13 @@ Working rules, document precedence and commands are in `AGENTS.md`:
 
 @AGENTS.md
 
-## Porting the mockups
+## Styling notes
 
-The mockups use the Tailwind **v3** CDN; this project uses Tailwind **v4**.
+The project uses Tailwind **v4**. The HTML mockups in `.docs/ui/html_mockup/` no longer matter.
 
-- Colors, fonts and `shadow-card` are defined in `src/index.css` under the same names.
-- `dark:` applies under `data-theme="dracula"` (the mockups toggle a `.dark` class).
-- v4 differences to check while porting: `focus:outline-none` -> `focus:outline-hidden`,
-  bare `rounded`/`shadow`/`blur` scales were renamed, default border color is `currentColor`,
+- Colors, fonts and `shadow-card` are defined in `src/index.css`.
+- `dark:` applies under `data-theme="dracula"`.
+- v4 differences from v3: `focus:outline-none` -> `focus:outline-hidden`, bare
+  `rounded`/`shadow`/`blur` scales were renamed, default border color is `currentColor`,
   buttons no longer get `cursor: pointer`, `hover:` only applies on hover-capable devices.
-- daisyUI also ships component classes; check that none collides with a mockup class.
+- daisyUI also ships component classes; check that no own class name collides with one.

@@ -713,7 +713,7 @@ the initial scaffold.
 - **`npm run build` succeeds.**
 - **Visually verified**, for any UI-facing change: run the dev server
   and check the actual rendered result (e.g. a headless-browser
-  screenshot) against the mockup or expected behaviour — passing tests
+  screenshot) against the expected behaviour — passing tests
   alone do not confirm the feature looks or behaves right.
 - **`PLAN.md` updated** with a short entry for the feature (what it is
   and which files implement it), so the implemented-features log stays

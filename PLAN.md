@@ -379,11 +379,10 @@ the commit.
 
 ### Risks for the whole project
 
-| Risk                                                 | Response                                                 |
-| ---------------------------------------------------- | -------------------------------------------------------- |
-| The public API is slow, down or its data changes     | long timeout, error views, tests on fixtures only        |
-| System packages vanish when the container is rebuilt | repeat the setup in `SPEC.md` 3.5                        |
-| Node is an alpha version (27)                        | use an LTS release, for example 24, if odd errors appear |
+| Risk                                             | Response                                                 |
+| ------------------------------------------------ | -------------------------------------------------------- |
+| The public API is slow, down or its data changes | long timeout, error views, tests on fixtures only        |
+| Node is an alpha version (27)                    | use an LTS release, for example 24, if odd errors appear |
 
 Checked with temporary tests: `localStorage`, router actions and router middleware work in the
 test environment.
@@ -396,14 +395,14 @@ consent before it is sent (next: 9.3).
 ## Decisions
 
 - Commits only after the user approves; push only on request.
-- `AGENTS.md` holds the working rules; `CLAUDE.md` imports it and keeps mockup porting notes.
+- `AGENTS.md` holds the working rules; `CLAUDE.md` imports it and keeps styling notes.
 - `AGENTS.md` is in English, as `STACK.md` requires for documentation.
 - `PLAN.md` holds step status, change log and decisions.
 - Products and orders live only in React Query; Redux holds user and cart (`SPEC.md` Q1).
 - Switching theme or products layout shows no toast (Q4).
 - Login and register have a dark page background in dark mode, unlike the mockups (Q5).
-- Visual checks use `scripts/screenshots.mjs`. Playwright is installed outside the project and
-  is used only for screenshots, not for end-to-end tests, which `STACK.md` excludes.
+- Visual checks are made in the running app (`SPEC.md` 3.5). The mockup comparison scripts were
+  removed (user). A headless browser is not used for end-to-end tests, which `STACK.md` excludes.
 - Loaders read through `queryClient.query()`, not the deprecated `ensureQueryData`, which
   returns invalidated data.
 - Invalid money input never becomes a made-up value: `formatPrice` and `formatDate` return an
@@ -494,6 +493,8 @@ consent before it is sent (next: 9.3).
   router (in tests) got routes without components.
 
 # Change log
+
+Entries about the mockups and `scripts/` describe how version 1 was built. Both are no longer used.
 
 ## Boilerplate
 
@@ -1058,6 +1059,13 @@ scrollbar, narrow cells, which columns stay on one line), wrapping of long words
 outlines of swatches and slides, and the height of the cart image link. jsdom has no layout, so
 they assert the classes the layout depends on. Checked by breaking each behaviour in a copy of the
 project: every one makes a test fail. The cut off long username never had a test.
+
+## Mockup scripts removed, documents updated (user request)
+
+Removed `scripts/screenshots.mjs` and `scripts/mockup-states.mjs`. The mockups are no longer a
+source of truth: `SPEC.md` (2, 3, 10, 12, 13, 15), `AGENTS.md` (1, 3, 6), `CLAUDE.md` and
+`STACK.md` (Definition of Done) now take the application as built as the reference for its look.
+The mockup folder itself stays.
 
 ## TypeScript 6
 

@@ -19,133 +19,76 @@ internationalisation, SSR, SEO, end-to-end tests.
 
 How we work is defined in `AGENTS.md`. The order below ranks sources for what we build.
 
-| Priority | Source                        | Decides                                                                 |
-| -------- | ----------------------------- | ----------------------------------------------------------------------- |
-| 1        | This file                     | behaviour, architecture                                                 |
-| 2        | `.docs/ui/html_mockup/*.html` | exact look: markup, classes, spacing, icons, UI texts                   |
-| 3        | `STACK.md`                    | stack, conventions, TDD, Definition of Done                             |
-| 4        | `.docs/api.md` + the live API | data contract                                                           |
-| 5        | `DESIGN.md`                   | only what the mockups do not cover (error pages, skeletons, new states) |
+| Priority | Source                        | Decides                                               |
+| -------- | ----------------------------- | ----------------------------------------------------- |
+| 1        | This file                     | behaviour, architecture                               |
+| 2        | The application as built      | look: classes, spacing, icons, UI texts               |
+| 3        | `STACK.md`                    | stack, conventions, TDD, Definition of Done           |
+| 4        | `.docs/api.md` + the live API | data contract                                         |
+| 5        | `DESIGN.md`                   | guidance for new elements that have no existing model |
 
-Where a mockup and the live API disagree about **data** (names, prices, images, options,
-counts), the API wins. Where they disagree about **appearance**, the mockup wins.
+The HTML mockups in `.docs/ui/html_mockup/` were the model for version 1. They no longer matter:
+the application is not compared with them (user decision).
 
-The UI language is English, as in the mockups. Code comments are in Polish (`STACK.md`).
+The UI language is English. Code comments are in Polish (`STACK.md`).
 
-## 3. Visual fidelity
+## 3. Visual design
 
 ### 3.1 Rules
 
-- Copy the Tailwind class strings from the mockups. Do not restyle with daisyUI components.
-- Copy the inline SVG icons from the mockups into icon components. Use `react-icons` only for
-  states the mockups do not contain.
-- Replace every `picsum.photos` placeholder with `attributes.image` from the API.
-- Keep the mockup copy, including the placeholder paragraphs on Home and About.
+- Follow the Tailwind classes already used. Do not restyle with daisyUI components.
+- Icons are own components in `src/components/icons/`; `react-icons` is used for the error views.
+- Product images come from `attributes.image`.
+- Home and About keep their placeholder paragraphs (Q6).
 - Keep the `animate-entry` animation (420 ms, ease-out, 80 ms stagger) and disable it under
-  `prefers-reduced-motion`. Move it to `src/index.css`.
+  `prefers-reduced-motion`.
 - There is no footer.
-- Responsive behaviour follows the mockup breakpoints (`sm`, `lg`).
+- Responsive layout uses the `sm`, `md` and `lg` breakpoints.
 
-### 3.2 Page to mockup map
+### 3.2 Design tokens
 
-| Route                            | Mockup files                                                                             |
-| -------------------------------- | ---------------------------------------------------------------------------------------- |
-| `/`                              | `index.html`                                                                             |
-| `/about`                         | `about.html`                                                                             |
-| `/products`                      | `products.html`, `products-list.html`, `products-filtered-*.html`, `products-empty.html` |
-| `/products/:productId/:colorId?` | `product-detail.html`, `product-detail-2.html`                                           |
-| `/cart`                          | `cart.html`, `cart-empty.html`                                                           |
-| `/checkout`                      | `checkout.html`, `checkout-empty.html`                                                   |
-| `/orders`                        | `orders.html`, `orders-all-page1.html`, `orders-all-page3.html`                          |
-| `/login`                         | `login.html`                                                                             |
-| `/register`                      | `register.html`                                                                          |
+Colors, fonts and `shadow-card` are defined in `src/index.css`.
 
-### 3.3 Tailwind v3 (mockups) to v4 (project)
+### 3.3 Tailwind and daisyUI
 
-The visual result must match the v3 CDN rendering. Check at least:
-
-- `focus:outline-none` becomes `focus:outline-hidden`.
-- Default border color and placeholder color differ.
-- Buttons need `cursor: pointer` restored.
-- `space-y-*` uses a different selector.
-- Conflicting utilities (for example `py-2` with `py-1.5` on the cart amount select) must be
-  resolved to what the mockup actually renders.
+- Tailwind v4: buttons need `cursor: pointer` restored.
 - The daisyUI `dracula` theme sets `color-scheme: dark`, which changes native select, range and
-  checkbox rendering. The mockups do not set it, so force `color-scheme: light`.
-- daisyUI base styles (root background, text color, scrollbar) must not alter the mockup look.
+  checkbox rendering, so `color-scheme: light` is forced.
+- daisyUI base styles (root background, text color, scrollbar) are overridden in `src/index.css`.
+- daisyUI also ships component classes; own class names must not collide with them.
 
 ### 3.4 Theme
 
 - Light is `data-theme="winter"`, dark is `data-theme="dracula"` on `<html>`. `dark:` classes
-  are already bound to `dracula` in `src/index.css`.
+  are bound to `dracula` in `src/index.css`.
 - The header button toggles the theme and shows the moon icon in light mode, sun in dark mode.
 - Without a stored preference, follow `prefers-color-scheme`.
 - A small inline script in `index.html` applies the theme before first paint.
 - `/login` and `/register` have no theme button. In dark mode their page background is dark
-  (`dark:bg-tertiary`), as on other pages. This is an agreed departure from the mockups, which
-  keep `bg-primary` there (Q5).
+  (`dark:bg-tertiary`), as on other pages (Q5).
 
 ### 3.5 Verification
 
-Every page is compared with its mockup by screenshot, in light and dark, at 390, 768 and
-1280 px, using `scripts/screenshots.mjs`. Playwright is used only for screenshots, is installed
-outside the project and is not a dependency or a test tool.
+UI changes are checked in the running app, in light and dark, at 390, 768 and 1280 px, with no
+horizontal scrolling from 320 px. A headless browser installed outside the project may be used; it
+is not a dependency or a test tool. Unit tests cannot measure layout, so they assert the classes
+it depends on.
 
-One-time setup. The system packages are for Ubuntu 24.04 and disappear when the container is
-rebuilt:
+### 3.6 Deliberate styling choices
 
-```bash
-sudo apt-get update
-sudo apt-get install -y --no-install-recommends libnspr4 libnss3 libatk1.0-0t64 \
-  libatk-bridge2.0-0t64 libatspi2.0-0t64 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
-  libgbm1 libxkbcommon0 libasound2t64 fonts-liberation
-npm install --prefix ~/.cache/comfystore-screenshots playwright@1.65.1
-~/.cache/comfystore-screenshots/node_modules/.bin/playwright install chromium-headless-shell
-```
+Easy to lose in a restyle, so they are listed here.
 
-With the app running (`npm run dev` or `npm run preview`):
-
-```bash
-node scripts/screenshots.mjs                # every state
-node scripts/screenshots.mjs cart orders    # chosen states
-node scripts/screenshots.mjs --overflow     # horizontal scrolling
-```
-
-- The states are listed in `scripts/mockup-states.mjs`: every mockup of section 3.2 and the open
-  mobile menu.
-- The script reads the data from the mockup and answers the API with it, with the session, cart
-  and layout that the mockup shows. Nothing is sent to the real API.
-- For the comparison the app gets the text colors of the mockups, which it deliberately replaces
-  (section 3.6).
-- Whole pages are compared pixel by pixel. A difference listed there as accepted is reported as
-  such; any other one fails the run and saves both images.
-- Chromium sometimes smooths the same text slightly differently. Such small differences are
-  acceptable; running the state again shows whether a difference is stable.
-- `--overflow` looks for horizontal scrolling every 8 px from 320 to 1440 px, with the mockup data
-  and with very long words.
-- Images go to `comfystore-screenshots/` in the system temporary directory (`OUT_DIR`).
-  `BASE_URL` (default `http://localhost:5173`) and `PLAYWRIGHT_DIR` override the app address and
-  the Playwright location.
-- Mockups need internet access (Tailwind CDN, fonts, images).
-
-### 3.6 Departures from the mockups
-
-Visible differences that are intended. Everything else should match.
-
-| Where                    | Difference                                                          |
+| Where                    | Choice                                                              |
 | ------------------------ | ------------------------------------------------------------------- |
 | `/login`, `/register`    | dark page background in the dark theme (section 3.4, Q5)            |
-| gray and gold text       | other shades, for a contrast of at least 4.5:1 (section 12)         |
-| checkout button          | reads "Place your order", not "place your order"                    |
+| gray and gold text       | own text shades, for a contrast of at least 4.5:1 (section 12)      |
+| checkout button          | reads "Place your order"                                            |
 | orders table             | text wraps and cells are narrower below `md` (section 9.8)          |
 | order cards, cart lines  | a very long word wraps instead of leaving its box                   |
 | product titles           | the same, on cards, list rows and the detail page                   |
 | company names            | the same, on list rows, the detail page and cart lines              |
 | header                   | a very long username is cut off with an ellipsis                    |
 | color swatches, carousel | own keyboard focus outline: dashed on swatches, inset on the slides |
-
-States that the mockups do not contain (errors, loading, empty orders, field errors, the
-logged-out top bar) are not departures.
 
 ## 4. Architecture
 
@@ -297,8 +240,8 @@ Checked with public GET requests while writing this spec.
 - Page size is fixed at 10; `pageSize` is ignored. 21 products, 3 pages.
 - List responses include `meta.pagination`, `meta.categories`, `meta.companies`.
 - `price` filter is in **cents**: the $1,000 slider maximum is `price=100000`.
-- Sort values are `a-z`, `z-a`, `low`, `high`. The mockup option value `hight` is a typo and
-  does not sort by descending price. Use `high`.
+- Sort values are `a-z`, `z-a`, `low`, `high`. The value `hight` (a typo) does not sort by
+  descending price. Use `high`.
 - An unknown product id returns 404. A non-numeric one (`/products/abc`) returns 500.
 - `shipping` filters with any value, `off` included, so it is sent only when selected.
 - `GET /orders` without a token returns 403, with an invalid token 401.
@@ -339,7 +282,7 @@ State: `{ items: CartItem[] }`. Totals are derived with selectors, never stored.
 Actions: `itemAdded`, `amountChanged`, `itemRemoved`, `cartCleared`, `cartLoaded`.
 
 - Adding the same product in the same color increases the amount.
-- Amount per line is 1–12. The product page offers 1–10, the cart 1–12, as in the mockups.
+- Amount per line is 1–12. The product page offers 1–10, the cart 1–12.
   A merge that would exceed 12 is capped at 12 and the toast says so.
 - `numItemsInCart` = sum of amounts. It is the header badge.
 - Subtotal = sum of `price * amount`. Shipping = $0.00. Tax = 10% of subtotal, rounded to a
@@ -399,11 +342,11 @@ Storing the JWT in `localStorage` is acceptable because the app runs only locall
 ### 9.1 Header (Main layout)
 
 - Top bar when logged in: `Hello, <username>` and **Logout**.
-- Top bar when logged out (not in the mockups): links **Login** and **Register**, styled like
+- Top bar when logged out: links **Login** and **Register**, styled like
   the Logout button.
 - **Logout** shows a toast and goes to the home page.
 - Navigation: Home, About, Products, Cart, Checkout, Orders. **Checkout and Orders are shown
-  only to logged-in users.** The active item has the mockup indicator.
+  only to logged-in users.** The active item has an indicator.
 - Cart icon with the badge, shown also for 0.
 - Below `lg`: hamburger menu. It closes as soon as one of its links is tapped, without waiting
   for the next page to load, and after any other navigation. `Escape` closes it while the focus is
@@ -421,7 +364,7 @@ Storing the JWT in `localStorage` is acceptable because the app runs only locall
 
 ### 9.3 About
 
-Static content from the mockup.
+Static content: a heading and a paragraph of placeholder text.
 
 ### 9.4 Products
 
@@ -435,7 +378,7 @@ Static content from the mockup.
   list, and a page above the page count (page 1). The price is in whole dollars; cents in the
   address are rounded down.
 - **Reset** goes to `/products` with no parameters.
-- Count line: `21 products`; `product` for 0 and 1 (mockup: `0 product`).
+- Count line: `21 products`; `product` for 0 and 1.
 - Layout toggle: grid or list, stored per user, not part of the URL.
 - Pagination keeps the filters. A new search returns to page 1.
 - No results: "No products found" empty state with **Reset filters**.
@@ -486,7 +429,7 @@ Static content from the mockup.
 - Failure: keep the cart and the form values, show an error toast. Without a response (network
   or timeout) the order may exist, so the toast asks to check the orders before trying again.
 - Submitting again while the order is on its way sends nothing new.
-- Empty cart: the checkout empty state from the mockup.
+- Empty cart: the checkout empty state with **Browse Products**.
 
 ### 9.8 Orders (protected)
 
@@ -494,13 +437,13 @@ Static content from the mockup.
 - Columns: Name, Address, Products (`numItemsInCart`), Cost (`orderTotal`), Date.
 - Date format `hh:mm a - MMM Do, YYYY`, local time.
 - Striped rows in the table, cards below `sm`.
-- Unlike the mockups, the table has no horizontal scrollbar: names, addresses and the date
+- The table has no horizontal scrollbar: names, addresses and the date
   (after the time) wrap, and below `md` the cells are narrower. Product count and cost stay on one
   line. Only a word longer than 20 characters is cut.
 - No vertical scrollbar appears on the table while its rows animate in.
 - Newest first. This is the order of the API, which ignores a `sort` parameter.
 - `?page=N` pagination. A page past the last one shows the first.
-- No orders (not in the mockups): `EmptyState` with **Browse Products**.
+- No orders: `EmptyState` with **Browse Products**.
 
 ### 9.9 Login and register
 
@@ -510,7 +453,7 @@ Static content from the mockup.
   Field errors appear under the inputs; API errors appear as a toast.
 - Pressing Enter submits the form.
 - Login success: store the session, redirect to `redirectTo` or `/`.
-- Register success: toast and redirect to `/login`, as in the mockup flow.
+- Register success: toast and redirect to `/login`.
 - **Guest User** logs in with `GUEST_ACCOUNT` from `src/config.ts`, a test account created for
   this project (Q2). Anyone who has the code can log in to it and see its orders.
 
@@ -526,8 +469,8 @@ Static content from the mockup.
 
 ## 10. Errors and loading
 
-The mockups have no error pages. They are built from the empty-state composition (icon circle,
-heading, text, button) and support both themes.
+Error views are built from the empty-state composition (icon circle, heading, text, button) and
+support both themes.
 
 | Case                              | View                      | Action offered  |
 | --------------------------------- | ------------------------- | --------------- |
@@ -561,17 +504,17 @@ notification.
 
 ## 12. Accessibility
 
-Labels bound to inputs, `aria-label` on icon-only buttons (in English), visible focus rings as
-in the mockups, color swatches as keyboard-operable buttons with a pressed state, meaningful
-image `alt` texts, a document title per page (`<Page> · ComfyStore`, product title on detail;
-error views use their heading). The focus is not lost when the focused element is disabled during
-submitting or removed. Decorative separators are hidden from screen readers.
+Labels bound to inputs, `aria-label` on icon-only buttons (in English), visible focus rings,
+color swatches as keyboard-operable buttons with a pressed state, meaningful image `alt` texts,
+a document title per page (`<Page> · ComfyStore`, product title on detail; error views use their
+heading). The focus is not lost when the focused element is disabled during submitting or removed.
+Decorative separators are hidden from screen readers.
 
-Text has a contrast of at least 4.5:1 (WCAG AA). The mockup gray (`surface`) and gold
-(`secondary`) are too faint for that, so text uses other shades (`--text-surface` and
-`--text-secondary` in `src/index.css`, checked by `src/themeContrast.test.ts`). Backgrounds and
-borders keep the mockup colors, as does gold text on the dark top bar. The decorative separators
-("/" in the breadcrumb, "..." in pagination) stay faded.
+Text has a contrast of at least 4.5:1 (WCAG AA). The base gray (`surface`) and gold (`secondary`)
+are too faint for that, so text uses other shades (`--text-surface` and `--text-secondary` in
+`src/index.css`, checked by `src/themeContrast.test.ts`). Backgrounds and borders keep the base
+colors, as does gold text on the dark top bar. The decorative separators ("/" in the breadcrumb,
+"..." in pagination) stay faded.
 
 ## 13. Testing (TDD)
 
@@ -585,7 +528,7 @@ Tests never call the real API.
 | slices, persistence          | every action, per-user separation, cart merge, corrupted storage           |
 | API                          | request parameters, auth header, error normalisation                       |
 | loaders, actions, middleware | redirects, validation, cache use, error responses                          |
-| components                   | variants and interactions (carousel with fake timers)                      |
+| components                   | variants, interactions (carousel with fake timers), layout classes         |
 | integration                  | memory router: login, add to cart, checkout, orders, error pages           |
 
 ## 14. Delivery plan
@@ -601,12 +544,12 @@ The status of each step is tracked in `PLAN.md`. Verification, plan updates and 
 6. Product detail and cart.
 7. Register, login, guest, logout, guards.
 8. Checkout and orders.
-9. Fidelity, responsiveness and accessibility pass.
+9. Visual, responsiveness and accessibility pass.
 
 ## 15. Acceptance criteria
 
-- Every mockup state in section 3.2 can be reproduced and matches visually, apart from the
-  departures in section 3.6.
+- Every page of section 5.1 works in light and dark at 390, 768 and 1280 px, without horizontal
+  scrolling from 320 px, and keeps the choices of section 3.6.
 - A new user can register, log in, add products, place an order and see it in Orders.
 - Guest login works.
 - Checkout and Orders are unreachable and hidden when logged out.
