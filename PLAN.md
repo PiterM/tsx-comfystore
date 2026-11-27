@@ -392,8 +392,127 @@ test environment.
 All open questions of `SPEC.md` section 16 are decided. Every live write request still needs
 consent before it is sent.
 
+## Redesign: Open Storage
+
+A new look for the whole application, home page first. The brief was confirmed by the user on
+2026-11-27; `PRODUCT.md` holds the audience and the brand. No task is started.
+
+**Direction** (design seed `seed:e2233f4054446429`): a furniture store as an open museum storage.
+
+- Cool light wall, cobalt blue racking, black ink, yellow inventory tags. The dark theme is the
+  storage after hours: dark walls, dimmed racking.
+- Cobalt takes a large part of the home page and stays sparing on cart, checkout and orders.
+- One plain grotesque from Google Fonts with tabular figures replaces Playfair Display and Inter.
+- The signature element is the tag: title, company, price, colors. Hover and keyboard focus turn
+  it yellow, and the same mark is used across the application.
+- The structure frames photos and never covers them. The strong accent is only for the active item
+  and the primary action. Every page has one obvious next step.
+- Avoid: a generic store template; animation or decoration that delays finding a product.
+
+**Unchanged:** every function and route, filters in the address, toasts, focus handling,
+accessibility (`SPEC.md` 12), both themes, no horizontal scrolling from 320 px, no new
+dependencies.
+
+**Rules for every task:** the base definition of done above; `SPEC.md` changes in the same commit
+as the behaviour or look it describes; the running app is checked as in `SPEC.md` 3.5. Between
+tasks the application looks mixed.
+
+### Overview
+
+| Task | Name                                     | Depends on | Status |
+| ---- | ---------------------------------------- | ---------- | ------ |
+| 10.1 | Colors, fonts and header                 | -          | todo   |
+| 10.2 | Home page: department racks              | 10.1       | todo   |
+| 10.3 | Product list and product page            | 10.1       | todo   |
+| 10.4 | Cart and checkout                        | 10.3       | todo   |
+| 10.5 | Login, registration and orders           | 10.1       | todo   |
+| 10.6 | Errors, empty states and About           | 10.1       | todo   |
+| 10.7 | Design document and acceptance of design | 10.2-10.6  | todo   |
+
+#### 10.1 Colors, fonts and header
+
+- **Description:** New design tokens for both themes, the new font, the tag state mark, and the
+  header: top bar, logo, navigation, mobile menu, theme button, cart badge.
+- **Result:** `src/index.css`, `index.html`, layout components, `SPEC.md` section 3.
+- **Done when:** The header matches the direction in both themes, and text on every page, including
+  those not yet redesigned, keeps a contrast of at least 4.5:1.
+- **Verification:** Base checks; `src/themeContrast.test.ts` with the new colors; running app.
+- **Depends on:** -
+- **Risks:** Tokens are shared, so every page changes at once. The font is proposed to the user
+  before it is applied. `SPEC.md` 3.1 keeps the entry animation: ask whether it stays.
+
+#### 10.2 Home page: department racks
+
+- **Description:** A heading on the rack beam ("Find a piece for your room", "Browse by department
+  or start with the featured pieces."), one bay per department with a photo, name and product count,
+  leading to `/products?category=…`, and a **Featured** shelf with tags, four columns on desktop.
+  The carousel is removed. No **Add to bag** on this page.
+- **Result:** New home page; `SPEC.md` 3.6, 9.2, 13 and Q6 updated.
+- **Done when:** All departments are visible without scrolling on desktop (five low rows on a
+  phone); names show at once, photos and counts follow without moving the layout; a bay whose data
+  fails still leads to its list; an empty department shows 0; without featured products the shelf is
+  hidden.
+- **Verification:** Base checks; tests for the bays, their links, loading and failure; running app.
+- **Depends on:** 10.1
+- **Risks:** Five more requests to a slow server (accepted). They use the same query as the product
+  list, so the list can open from the cache. The number of bays follows the API. The carousel tests
+  go with the carousel. Stock photos differ in framing.
+
+#### 10.3 Product list and product page
+
+- **Description:** The list as shelves in grid and list layouts, filters and pagination; the product
+  page as the card of one piece, with colors as samples.
+- **Result:** Product components and pages.
+- **Done when:** Every behaviour of `SPEC.md` 9.4, 9.5 and 9.10 still works in the new look.
+- **Verification:** Base checks; running app.
+- **Depends on:** 10.1
+- **Risks:** The grid and the cards are shared with the home page.
+
+#### 10.4 Cart and checkout
+
+- **Description:** The cart as the list of chosen pieces with totals; the checkout form.
+- **Result:** Cart and checkout components.
+- **Done when:** `SPEC.md` 9.6 and 9.7 still hold, with a sparing use of cobalt.
+- **Verification:** Base checks; running app with a mocked API.
+- **Depends on:** 10.3
+- **Risks:** Focus handling after removing a line must survive the new markup.
+
+#### 10.5 Login, registration and orders
+
+- **Description:** The login and registration cards; the order history as a register.
+- **Result:** Auth and order components.
+- **Done when:** `SPEC.md` 9.8 and 9.9 still hold, including no horizontal scrollbar on the table.
+- **Verification:** Base checks; running app with a mocked API.
+- **Depends on:** 10.1
+- **Risks:** The table is the tightest layout on narrow screens.
+
+#### 10.6 Errors, empty states and About
+
+- **Description:** Error views, empty states, skeletons and toasts in the same language; About gets
+  a short demo store text instead of lorem ipsum, with no invented company history.
+- **Result:** UI components, About page, `SPEC.md` 9.3 and Q6.
+- **Done when:** No part of the application keeps the old look or lorem ipsum.
+- **Verification:** Base checks; every state of `SPEC.md` 10 viewed.
+- **Depends on:** 10.1
+- **Risks:** The About text is shown to the user before it is applied.
+
+#### 10.7 Design document and acceptance of design
+
+- **Description:** Record the built design in `DESIGN.md`, replacing the unrelated template, and
+  walk through `SPEC.md` 15 again.
+- **Result:** `DESIGN.md`, a checklist of the criteria.
+- **Done when:** All criteria pass or the user accepts the exception.
+- **Verification:** `npm run build`, `npm run preview`, mocked API; live writes only with consent.
+- **Depends on:** 10.2-10.6
+- **Risks:** Replacing `DESIGN.md` needs the user's approval.
+
 ## Decisions
 
+- The redesign direction is "Open Storage" (user). It was chosen over a department directory and a
+  conventional store layout.
+- The demo store is shown as fictional through its texts alone, without a separate notice (user).
+- The home page is an entry to the catalogue: departments first, the carousel removed (user allows
+  it), and color and amount are still chosen only on the product page.
 - Commits only after the user approves; push only on request.
 - `AGENTS.md` holds the working rules; `CLAUDE.md` imports it and keeps styling notes.
 - `AGENTS.md` is in English, as `STACK.md` requires for documentation.
