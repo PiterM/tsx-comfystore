@@ -95,20 +95,21 @@ it depends on.
 
 Easy to lose in a restyle, so they are listed here.
 
-| Where                          | Choice                                                                                     |
-| ------------------------------ | ------------------------------------------------------------------------------------------ |
-| `/login`, `/register`          | dark page background in the dark theme (section 3.4, Q5)                                   |
-| gray and accent text           | own text shades, for a contrast of at least 4.5:1 (section 12)                             |
-| checkout button                | reads "Place your order"                                                                   |
-| orders table                   | text wraps and cells are narrower below `md` (section 9.8)                                 |
-| order cards, cart lines        | a very long word wraps instead of leaving its box                                          |
-| product titles                 | the same, on cards, list rows and the detail page                                          |
-| company names                  | the same, on cards, list rows, the detail page and cart lines                              |
-| header                         | a very long username is cut off with an ellipsis                                           |
-| color swatches                 | own dashed keyboard focus outline                                                          |
-| header                         | hover, keyboard focus and the current page are marked as a gold tag                        |
-| header cart badge              | charcoal in the light theme; gold with a dark ring in the dark one                         |
-| department bays, product cards | the label under the photo is a tag: gold on hover and keyboard focus, never over the photo |
+| Where                          | Choice                                                                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/login`, `/register`          | dark page background in the dark theme (section 3.4, Q5)                                                                                               |
+| gray and accent text           | own text shades, for a contrast of at least 4.5:1 (section 12)                                                                                         |
+| checkout button                | reads "Place your order"                                                                                                                               |
+| orders table                   | text wraps and cells are narrower below `md` (section 9.8)                                                                                             |
+| order cards, cart lines        | a very long word wraps instead of leaving its box                                                                                                      |
+| product titles                 | the same, on cards, list rows and the detail page                                                                                                      |
+| company names                  | the same, on cards, list rows, the detail page and cart lines                                                                                          |
+| header                         | a very long username is cut off with an ellipsis                                                                                                       |
+| color swatches                 | own dashed keyboard focus outline                                                                                                                      |
+| main menu                      | quiet highlight: a light gold tint for the current page (also bold), a lighter one for hover and keyboard focus, with a thin darker gold focus outline |
+| header logo, top bar, icons    | hover and keyboard focus are marked as a gold tag                                                                                                      |
+| header cart badge              | charcoal in the light theme; gold with a dark ring in the dark one                                                                                     |
+| department bays, product cards | the label under the photo is a tag: gold on hover and keyboard focus, never over the photo                                                             |
 
 ## 4. Architecture
 

@@ -1255,6 +1255,13 @@ Tasks 10.3-10.7 are dropped; documents only. What stays as it is:
 - `DESIGN.md` supplies the palette, but its text still describes a real estate site.
 - The acceptance criteria of `SPEC.md` 15 were not run again as a whole after the redesign.
 
+## Quieter main menu (user request)
+
+The current page, hover and keyboard focus in the main menu, desktop and mobile, use a light gold
+tint instead of the solid gold tag (`tagMark.ts`, `SPEC.md` 3.6). The current page is also bold. The
+focus outline stays, 1 px in the darker gold, so the keyboard position remains visible. The logo,
+the top bar, the header icons and the product tags keep the solid mark.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

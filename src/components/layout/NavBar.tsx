@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import MenuIcon from '../icons/MenuIcon'
-import { TAG_ACTIVE, TAG_HOVER, TAG_ICON } from '../ui/tagMark'
+import { MENU_ACTIVE, MENU_HOVER, TAG_ICON } from '../ui/tagMark'
 import CartBadge from './CartBadge'
 import Logo from './Logo'
 import MobileMenu from './MobileMenu'
@@ -12,8 +12,7 @@ import { useNavItems } from './useNavItems'
 const MOBILE_MENU_ID = 'mobile-menu'
 
 const LINK_CLASSES = 'px-3 py-1.5 text-sm font-sans'
-const IDLE_CLASSES = `font-medium text-tertiary dark:text-primary/80 ${TAG_HOVER}`
-const ACTIVE_CLASSES = `font-bold ${TAG_ACTIVE}`
+const IDLE_CLASSES = `font-medium text-tertiary dark:text-primary/80 ${MENU_HOVER}`
 
 const NavBar = () => {
   const items = useNavItems()
@@ -55,7 +54,7 @@ const NavBar = () => {
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                  `${LINK_CLASSES} ${isActive ? ACTIVE_CLASSES : IDLE_CLASSES}`
+                  `${LINK_CLASSES} ${isActive ? MENU_ACTIVE : IDLE_CLASSES}`
                 }
               >
                 {label}

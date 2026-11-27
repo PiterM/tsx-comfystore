@@ -1,10 +1,9 @@
 import { NavLink } from 'react-router'
-import { TAG_ACTIVE, TAG_HOVER } from '../ui/tagMark'
+import { MENU_ACTIVE, MENU_HOVER } from '../ui/tagMark'
 import { useNavItems } from './useNavItems'
 
 const LINK_CLASSES = 'block px-4 py-3 text-base font-sans'
-const IDLE_CLASSES = `font-medium text-tertiary dark:text-primary/80 ${TAG_HOVER}`
-const ACTIVE_CLASSES = `font-bold ${TAG_ACTIVE}`
+const IDLE_CLASSES = `font-medium text-tertiary dark:text-primary/80 ${MENU_HOVER}`
 
 type MobileMenuProps = {
   id: string
@@ -26,9 +25,7 @@ const MobileMenu = ({ id, onNavigate }: MobileMenuProps) => {
           key={to}
           to={to}
           onClick={onNavigate}
-          className={({ isActive }) =>
-            `${LINK_CLASSES} ${isActive ? ACTIVE_CLASSES : IDLE_CLASSES}`
-          }
+          className={({ isActive }) => `${LINK_CLASSES} ${isActive ? MENU_ACTIVE : IDLE_CLASSES}`}
         >
           {label}
         </NavLink>

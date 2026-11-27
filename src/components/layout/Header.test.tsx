@@ -150,20 +150,29 @@ describe('Header navigation', () => {
     expect(screen.getByRole('link', { name: 'ComfyStore home' })).toHaveTextContent('ComfyStore')
   })
 
-  // jsdom nie liczy stylów, więc sprawdzamy klasy znaku metki (SPEC.md 3.6)
+  // jsdom nie liczy stylów, więc sprawdzamy klasy stonowanego podświetlenia (SPEC.md 3.6)
   it.each([
     ['the desktop menu', () => mainNav()],
     ['the mobile menu', () => mobileNav() as HTMLElement],
-  ])('marks the current page and hover with the tag in %s', (_menu, nav) => {
+  ])('marks the current page, hover and focus quietly in %s', (_menu, nav) => {
     renderWithProviders(<Header />, { path: '/about' })
     fireEvent.click(menuButton())
 
     const current = within(nav()).getByRole('link', { name: 'About' })
     const other = within(nav()).getByRole('link', { name: 'Home' })
 
-    expect(current).toHaveClass('bg-secondary', 'text-accent')
-    expect(other).not.toHaveClass('bg-secondary')
-    expect(other).toHaveClass('hover:bg-secondary', 'focus-visible:bg-secondary')
+    // Sam jasny podkład byłby słabym znakiem, więc bieżąca strona jest też pogrubiona
+    expect(current).toHaveClass('bg-secondary/25', 'font-bold')
+    expect(current).not.toHaveClass('bg-secondary')
+    expect(other).toHaveClass('hover:bg-secondary/15', 'focus-visible:bg-secondary/15')
+    expect(other).not.toHaveClass('hover:bg-secondary', 'font-bold')
+    // Obrys fokusu zostaje, tylko cieńszy i w ciemniejszym złocie
+    for (const link of [current, other]) {
+      expect(link).toHaveClass(
+        'focus-visible:outline-1',
+        'focus-visible:outline-(--text-secondary)'
+      )
+    }
   })
 
   it('hides Checkout and Orders from a logged-out user', () => {
