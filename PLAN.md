@@ -12,7 +12,7 @@ Version 1 means: all acceptance criteria in `SPEC.md` section 15 are met. Stages
 | M3        | 6      | build a cart                         |
 | M4        | 7-9    | sign in, order, see order history    |
 
-Status: `todo`, `in progress`, `awaiting verification`, `done`.
+Status: `todo`, `in progress`, `awaiting verification`, `done`, `dropped`.
 
 **Base definition of done**, for every task in addition to its own criteria: the test was written
 first, all checks in `AGENTS.md` section 6 pass, this plan is updated, and the user has approved
@@ -394,15 +394,16 @@ consent before it is sent.
 
 ## Redesign: Open Storage
 
-A new look for the whole application, home page first. The brief was confirmed by the user on
-2026-11-27; `PRODUCT.md` holds the audience and the brand. Tasks 10.1 and 10.2 are done (next: 10.3).
+A new look, planned for the whole application and built for the header and the home page. The brief
+was confirmed by the user on 2026-11-27; `PRODUCT.md` holds the audience and the brand. Tasks 10.1
+and 10.2 are done. The user dropped 10.3-10.7 on 2026-11-27: the layout is fine as it is.
 
 **Direction** (design seed `seed:e2233f4054446429`): a furniture store as an open museum storage.
 
 - Colors are the palette of `DESIGN.md` (user): beige wall, gold inventory tags, a charcoal top
-  bar and a quiet sand ground for the racking on the home page. The dark theme is the storage after hours.
-- The racking ground takes a large part of the home page and stays sparing on cart, checkout and
-  orders.
+  bar and a quiet sand ground for the racking on the home page. The dark theme is the storage after
+  hours.
+- The racking ground takes a large part of the home page.
 - One plain grotesque from Google Fonts with tabular figures replaces Playfair Display and Inter.
 - The signature element is the tag: title, company, price, colors. Hover and keyboard focus turn
   it gold, and the same mark is used across the application.
@@ -414,21 +415,22 @@ A new look for the whole application, home page first. The brief was confirmed b
 accessibility (`SPEC.md` 12), both themes, no horizontal scrolling from 320 px, no new
 dependencies.
 
-**Rules for every task:** the base definition of done above; `SPEC.md` changes in the same commit
-as the behaviour or look it describes; the running app is checked as in `SPEC.md` 3.5. Between
-tasks the application looks mixed.
+**Rules the tasks followed:** the base definition of done above; `SPEC.md` changed in the same
+commit as the behaviour or look it describes; the running app was checked as in `SPEC.md` 3.5.
+Product list, product page, cart, checkout, login, registration, orders and About keep the layout
+of version 1 and take only the new colors, font and header.
 
 ### Overview
 
-| Task | Name                                     | Depends on | Status |
-| ---- | ---------------------------------------- | ---------- | ------ |
-| 10.1 | Colors, fonts and header                 | -          | done   |
-| 10.2 | Home page: department racks              | 10.1       | done   |
-| 10.3 | Product list and product page            | 10.1       | todo   |
-| 10.4 | Cart and checkout                        | 10.3       | todo   |
-| 10.5 | Login, registration and orders           | 10.1       | todo   |
-| 10.6 | Errors, empty states and About           | 10.1       | todo   |
-| 10.7 | Design document and acceptance of design | 10.2-10.6  | todo   |
+| Task | Name                                     | Depends on | Status  |
+| ---- | ---------------------------------------- | ---------- | ------- |
+| 10.1 | Colors, fonts and header                 | -          | done    |
+| 10.2 | Home page: department racks              | 10.1       | done    |
+| 10.3 | Product list and product page            | 10.1       | dropped |
+| 10.4 | Cart and checkout                        | 10.3       | dropped |
+| 10.5 | Login, registration and orders           | 10.1       | dropped |
+| 10.6 | Errors, empty states and About           | 10.1       | dropped |
+| 10.7 | Design document and acceptance of design | 10.2-10.6  | dropped |
 
 #### 10.1 Colors, fonts and header
 
@@ -459,53 +461,14 @@ tasks the application looks mixed.
   list, so the list can open from the cache. The number of bays follows the API. The carousel tests
   go with the carousel. Stock photos differ in framing.
 
-#### 10.3 Product list and product page
+#### Dropped tasks 10.3-10.7
 
-- **Description:** The list as shelves in grid and list layouts, filters and pagination; the product
-  page as the card of one piece, with colors as samples.
-- **Result:** Product components and pages.
-- **Done when:** Every behaviour of `SPEC.md` 9.4, 9.5 and 9.10 still works in the new look.
-- **Verification:** Base checks; running app.
-- **Depends on:** 10.1
-- **Risks:** The grid and the cards are shared with the home page.
+Their full descriptions are in the history of this file. They would have brought:
 
-#### 10.4 Cart and checkout
-
-- **Description:** The cart as the list of chosen pieces with totals; the checkout form.
-- **Result:** Cart and checkout components.
-- **Done when:** `SPEC.md` 9.6 and 9.7 still hold, with a sparing use of the racking ground.
-- **Verification:** Base checks; running app with a mocked API.
-- **Depends on:** 10.3
-- **Risks:** Focus handling after removing a line must survive the new markup.
-
-#### 10.5 Login, registration and orders
-
-- **Description:** The login and registration cards; the order history as a register.
-- **Result:** Auth and order components.
-- **Done when:** `SPEC.md` 9.8 and 9.9 still hold, including no horizontal scrollbar on the table.
-- **Verification:** Base checks; running app with a mocked API.
-- **Depends on:** 10.1
-- **Risks:** The table is the tightest layout on narrow screens.
-
-#### 10.6 Errors, empty states and About
-
-- **Description:** Error views, empty states, skeletons and toasts in the same language; About gets
-  a short demo store text instead of lorem ipsum, with no invented company history.
-- **Result:** UI components, About page, `SPEC.md` 9.3 and Q6.
-- **Done when:** No part of the application keeps the old look or lorem ipsum.
-- **Verification:** Base checks; every state of `SPEC.md` 10 viewed.
-- **Depends on:** 10.1
-- **Risks:** The About text is shown to the user before it is applied.
-
-#### 10.7 Design document and acceptance of design
-
-- **Description:** Record the built design in `DESIGN.md`, keeping its palette and replacing the
-  unrelated real estate text, and walk through `SPEC.md` 15 again.
-- **Result:** `DESIGN.md`, a checklist of the criteria.
-- **Done when:** All criteria pass or the user accepts the exception.
-- **Verification:** `npm run build`, `npm run preview`, mocked API; live writes only with consent.
-- **Depends on:** 10.2-10.6
-- **Risks:** Changing `DESIGN.md` needs the user's approval.
+- the new look to the product list and page (10.3), cart and checkout (10.4), login, registration
+  and orders (10.5), errors, empty states and skeletons (10.6);
+- a demo store text on About instead of the lorem ipsum (10.6);
+- `DESIGN.md` describing this application, and a new run of the acceptance criteria (10.7).
 
 ## Decisions
 
@@ -515,6 +478,7 @@ tasks the application looks mixed.
   rejected: it would touch every page before its turn.
 - The palette is the one of `DESIGN.md` (user). It replaces the cobalt and yellow palette that came
   with the redesign brief; the layout stays.
+- The redesign ends after the header and the home page: tasks 10.3-10.7 are dropped (user).
 - The redesign direction is "Open Storage" (user). It was chosen over a department directory and a
   conventional store layout.
 - The demo store is shown as fictional through its texts alone, without a separate notice (user).
@@ -1280,6 +1244,16 @@ ends in another way leaves the focus where it is.
 - Task 10.3 was built and then discarded by the user; it is not done.
 - Checked in headless Chromium: contrast of 1698 texts on 15 page states in both themes, no
   horizontal scrolling, hover and focus colors.
+
+## Redesign closed after task 10.2 (user)
+
+Tasks 10.3-10.7 are dropped; documents only. What stays as it is:
+
+- About keeps the lorem ipsum (`SPEC.md` Q6).
+- The first-load skeleton has the shape of the old pages, so the home page changes shape when it
+  replaces the skeleton.
+- `DESIGN.md` supplies the palette, but its text still describes a real estate site.
+- The acceptance criteria of `SPEC.md` 15 were not run again as a whole after the redesign.
 
 ## TypeScript 6
 

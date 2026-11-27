@@ -39,7 +39,7 @@ The UI language is English. Code comments are in Polish (`STACK.md`).
 - Follow the Tailwind classes already used. Do not restyle with daisyUI components.
 - Icons are own components in `src/components/icons/`; `react-icons` is used for the error views.
 - Product images come from `attributes.image`.
-- About keeps its placeholder paragraph until its redesign (Q6).
+- About keeps its placeholder paragraph (Q6).
 - Lists fade in with `animate-entry`: 200 ms, ease-out, the whole list at once, so that browsing is
   not delayed. It is disabled under `prefers-reduced-motion`.
 - There is no footer.
@@ -47,9 +47,9 @@ The UI language is English. Code comments are in Polish (`STACK.md`).
 
 ### 3.2 Design tokens
 
-Colors, fonts and `shadow-card` are defined in `src/index.css`. The layout follows the "Open
-Storage" direction (`PLAN.md`, stage 10), applied task by task. The colors are the palette of
-`DESIGN.md`.
+Colors, fonts and `shadow-card` are defined in `src/index.css`. The header and the home page follow
+the "Open Storage" direction (`PLAN.md`, stage 10); the other pages keep their layout. The colors
+are the palette of `DESIGN.md`.
 
 | Token       | Role                                                            | Color                     |
 | ----------- | --------------------------------------------------------------- | ------------------------- |
@@ -598,4 +598,4 @@ Each has a proposed default, to be confirmed before the first step that depends 
 | Q3  | After **Add to bag**, stay or go to the cart (the mockup link goes to the cart)? | **Decided:** stay and show a toast.                                                                                              |
 | Q4  | Should theme and layout switches show a toast?                                   | **Decided:** no.                                                                                                                 |
 | Q5  | Keep the light background behind the login/register card in dark mode?           | **Decided:** no. The background is dark, unlike the mockup.                                                                      |
-| Q6  | Keep the lorem ipsum on Home and About?                                          | **Changed in the redesign:** Home has its own text. About keeps the lorem ipsum until its redesign (`PLAN.md`, task 10.6).       |
+| Q6  | Keep the lorem ipsum on Home and About?                                          | **Changed in the redesign:** Home has its own text. About keeps the lorem ipsum.                                                 |
