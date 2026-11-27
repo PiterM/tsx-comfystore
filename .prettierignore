@@ -7,3 +7,4 @@ package-lock.json
 STACK.md
 DESIGN.md
 .impeccable/questions
+.impeccable/hook.cache.json
