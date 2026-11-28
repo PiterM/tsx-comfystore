@@ -11,7 +11,7 @@ colors:
   accent: "#1A1A1A"
   rack: "#1A1A1A"
   hero: "#ECE2C9"
-  hero-dark: "#474747"
+  hero-dark: "#3B3B3A"
   text-muted: "#6A6661"
   text-muted-dark: "#AAA6A2"
   text-gold: "#7D682F"
@@ -128,9 +128,10 @@ theme decides their roles.
 | Name | Token  | Light   | Dark    | Where                        |
 | ---- | ------ | ------- | ------- | ---------------------------- |
 | Rack | `rack` | #1A1A1A | #1A1A1A | top bar                      |
-| Hero | `hero` | #ECE2C9 | #474747 | ground of the home page hero |
+| Hero | `hero` | #ECE2C9 | #3B3B3A | ground of the home page hero |
 
-The hero ground is quiet: sand in the light theme, a neutral grey in the dark one.
+The hero ground is quiet: sand in the light theme; in the dark one the grey of the striped rows of
+the orders table.
 
 ### Text and focus
 

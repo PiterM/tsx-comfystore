@@ -1281,6 +1281,12 @@ of both themes, Archivo, layout, depth and motion, shapes, components and rules.
 template it replaced is only credited as the origin of the palette. This does the document part of
 the dropped task 10.7.
 
+## Home page ground like the striped order rows, dark theme (user request)
+
+`--color-hero` of the dark theme is `#3b3b3a`, the color seen in every other row of the orders table
+(`surface` at 10% over the page), measured in the browser. It replaces `#474747`. Documents:
+`SPEC.md` 3.2, `DESIGN.md`.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

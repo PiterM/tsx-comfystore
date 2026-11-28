@@ -106,7 +106,7 @@ describe('text colors', () => {
 })
 
 // Nagłówek strony głównej jest stonowany: ledwo odcina się od tła strony. W jasnym motywie to
-// piasek, w ciemnym jasnoszary.
+// piasek, w ciemnym szary.
 describe('hero', () => {
   it.each([
     ['light', "[data-theme='winter']", '@theme', 'primary', 'tertiary'],
@@ -119,13 +119,9 @@ describe('hero', () => {
     expect(contrast(cssColor(ring, '--focus-ring'), hero)).toBeGreaterThanOrEqual(MIN_MARK_CONTRAST)
   })
 
-  it('is a neutral gray, clearly lighter than the page, in the dark theme', () => {
-    const hero = cssColor("[data-theme='dracula']", '--color-hero')
-    const [red, green, blue] = channels(hero)
-
-    expect([green, blue]).toEqual([red, red])
-    expect(luminance(channels(hero))).toBeGreaterThan(luminance(channels(token('tertiary'))))
-    expect(contrast(hero, token('tertiary'))).toBeGreaterThan(1.3)
+  // Kolor jaśniejszego wiersza tabeli zamówień (surface 10% na tle strony), zmierzony na ekranie
+  it('has the gray of the striped order rows in the dark theme', () => {
+    expect(cssColor("[data-theme='dracula']", '--color-hero')).toBe('#3b3b3a')
   })
 })
 
