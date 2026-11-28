@@ -1268,6 +1268,12 @@ the top bar, the header icons and the product tags keep the solid mark.
 (`#333333`). The light theme is unchanged. `themeContrast.test.ts` holds it to a smaller difference
 than in the light theme.
 
+## Lighter gray home page ground in the dark theme (user request)
+
+`--color-hero` of the dark theme is the neutral gray `#474747` instead of `#393733`, so the section
+stands out from the page a little more. The test that held it very close to the page now asks for a
+neutral gray lighter than the page.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,
