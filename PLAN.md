@@ -468,7 +468,7 @@ Their full descriptions are in the history of this file. They would have brought
 - the new look to the product list and page (10.3), cart and checkout (10.4), login, registration
   and orders (10.5), errors, empty states and skeletons (10.6);
 - a demo store text on About instead of the lorem ipsum (10.6);
-- `DESIGN.md` describing this application, and a new run of the acceptance criteria (10.7).
+- a new run of the acceptance criteria (10.7); its `DESIGN.md` part was done later.
 
 ## Decisions
 
@@ -1252,7 +1252,7 @@ Tasks 10.3-10.7 are dropped; documents only. What stays as it is:
 - About keeps the lorem ipsum (`SPEC.md` Q6).
 - The first-load skeleton has the shape of the old pages, so the home page changes shape when it
   replaces the skeleton.
-- `DESIGN.md` supplies the palette, but its text still describes a real estate site.
+- `DESIGN.md` still held the real estate template; it was rewritten later (see below).
 - The acceptance criteria of `SPEC.md` 15 were not run again as a whole after the redesign.
 
 ## Quieter main menu (user request)
@@ -1273,6 +1273,13 @@ than in the light theme.
 `--color-hero` of the dark theme is the neutral gray `#474747` instead of `#393733`, so the section
 stands out from the page a little more. The test that held it very close to the page now asks for a
 neutral gray lighter than the page.
+
+## DESIGN.md rewritten for ComfyStore (user request)
+
+`DESIGN.md` now describes the application as built, in the canonical sections of the format: colors
+of both themes, Archivo, layout, depth and motion, shapes, components and rules. The real estate
+template it replaced is only credited as the origin of the palette. This does the document part of
+the dropped task 10.7.
 
 ## TypeScript 6
 
