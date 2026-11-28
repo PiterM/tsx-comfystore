@@ -140,14 +140,15 @@ src/
 ├── api/          client.ts, auth.ts, products.ts, orders.ts, types.ts, isRejectedToken.ts
 ├── queries/      queryClient.ts, products.ts, orders.ts
 ├── store/        store.ts, hooks.ts, userSlice.ts, cartSlice.ts, storage.ts, persistence.ts
-├── router/       router.tsx, context.ts, endSession.ts, middleware/, loaders/, actions/
+├── router/       router.tsx, context.ts, endSession.ts, isProductAddress.ts, middleware/,
+│                 loaders/, actions/
 ├── layouts/      RootLayout.tsx, MainLayout.tsx, AuthLayout.tsx
 ├── pages/        one file per route
 ├── components/   ui/, layout/, products/, cart/, orders/, auth/, errors/, icons/
 ├── utils/        authValidation.ts, cartTotals.ts, formatDate.ts, formatPrice.ts,
 │                 formatProductCount.ts, forms.ts, isRecord.ts, isValidAmount.ts, pagination.ts,
-│                 parsePositiveInt.ts, productFilters.ts, range.ts, safeRedirect.ts,
-│                 toastsReady.ts
+│                 parsePositiveInt.ts, productFilters.ts, productsPath.ts, range.ts,
+│                 safeRedirect.ts, toastsReady.ts
 ├── config.ts     API base URL, tax rate, shipping fee, limits, guest account
 ├── test/         setup.ts, renderApp.tsx, renderWithProviders.tsx, fakeAdapter.ts,
 │                 fixtures/
@@ -173,7 +174,7 @@ Tests sit next to the code they cover (`*.test.ts(x)`). Tests of the whole appli
 | -------------------------------- | ------- | ------------------------ | -------------------------- | ------------- |
 | `/`                              | Main    | featured products        |                            |               |
 | `/about`                         | Main    |                          |                            |               |
-| `/products`                      | Main    | filtered, paged products |                            |               |
+| `/products/:category?`           | Main    | filtered, paged products |                            |               |
 | `/products/:productId/:colorId?` | Main    | one product              | add to cart                |               |
 | `/cart`                          | Main    |                          | update amount, remove item |               |
 | `/checkout`                      | Main    |                          | place order                | `requireAuth` |
@@ -183,6 +184,10 @@ Tests sit next to the code they cover (`*.test.ts(x)`). Tests of the whole appli
 | `/logout`                        | (no UI) |                          | logout (POST only)         |               |
 | `*`                              | Main    | throws 404               |                            |               |
 
+- Both kinds of `/products/…` address have the same shape, so one route serves them
+  (`products/:productOrCategory?/:colorId?`): a positive whole number is a product, any other word
+  is a category. One route also keeps the list mounted when the category changes, so the focus
+  stays after a search. Categories have no sub-pages.
 - `RootLayout`: scroll restoration, global pending indicator, root `ErrorBoundary`.
 - `MainLayout`: header + `<main>` + nested `ErrorBoundary`, so errors keep the navigation.
 - `AuthLayout`: centered card without header.
@@ -380,7 +385,7 @@ Storing the JWT in `localStorage` is acceptable because the app runs only locall
 - A rack on a quiet sand ground with the heading "Find a piece for your room", the line "Browse by department or
   start with the featured pieces." and the departments.
 - One bay per category listed by `meta` (without `all`): a photo, the name and the number of
-  products, leading to `/products?category=<name>`. Bays stand side by side from `md` and are low
+  products, leading to `/products/<name>`. Bays stand side by side from `md` and are low
   rows below it. All of them are visible without scrolling on a desktop.
 - The photo is of the first product of the department that is not featured, or of the first one if
   all are. It only decorates (`alt=""`): the name and the count are the link text.
@@ -398,17 +403,20 @@ Static content: a heading and a paragraph of placeholder text.
 
 - Filters: search, company, category, sort, price (0–1000, live value label, `Max: $1,000.00`),
   free shipping, **Search**, **Reset**. Company and category options come from `meta`.
-- Filters are applied on **Search**, not on every change, and are kept in the URL:
-  `?search=&company=&category=&order=&price=&shipping=on&page=`. `price` is in cents. Defaults:
-  `all`, `all`, `a-z`, `100000`, no shipping, page 1. The form reflects the URL after reload
-  and back/forward.
-- Invalid URL values fall back to defaults, also a company or category that `meta` does not
-  list, and a page above the page count (page 1). The price is in whole dollars; cents in the
-  address are rounded down.
+- Filters are applied on **Search**, not on every change, and are kept in the URL: the category in
+  the path, `/products/<category>` (`/products` for all), the rest as
+  `?search=&company=&order=&price=&shipping=on&page=`. `price` is in cents. Defaults: `all`, `a-z`,
+  `100000`, no shipping, page 1. The form reflects the URL after reload and back/forward.
+- A `category` parameter, which the filter form sends and old links have, is moved into the path by
+  a redirect that keeps the other parameters. `/products/all` redirects to `/products`.
+- The category is the name from `meta`, with the same capitals; any other one is a 404 "Page not
+  found". Other invalid URL values fall back to defaults, also a company that `meta` does not list,
+  and a page above the page count (page 1). The price is in whole dollars; cents in the address are
+  rounded down.
 - **Reset** goes to `/products` with no parameters.
 - Count line: `21 products`; `product` for 0 and 1.
 - Layout toggle: grid or list, stored per user, not part of the URL.
-- Pagination keeps the filters. A new search returns to page 1.
+- Pagination keeps the category and the filters. A new search returns to page 1.
 - No results: "No products found" empty state with **Reset filters**.
 
 ### 9.5 Product detail
@@ -500,13 +508,14 @@ Static content: a heading and a paragraph of placeholder text.
 Error views are built from the empty-state composition (icon circle, heading, text, button) and
 support both themes.
 
-| Case                              | View                      | Action offered  |
-| --------------------------------- | ------------------------- | --------------- |
-| Unknown URL                       | 404 "Page not found"      | Back home       |
-| Unknown or non-numeric product id | 404 "Product not found"   | Browse Products |
-| API 5xx                           | "Something went wrong"    | Try again       |
-| Network error or timeout          | "Cannot reach the server" | Try again       |
-| Unexpected render error           | generic error             | Back home       |
+| Case                          | View                      | Action offered  |
+| ----------------------------- | ------------------------- | --------------- |
+| Unknown URL                   | 404 "Page not found"      | Back home       |
+| Unknown product id (a number) | 404 "Product not found"   | Browse Products |
+| Unknown category              | 404 "Page not found"      | Back home       |
+| API 5xx                       | "Something went wrong"    | Try again       |
+| Network error or timeout      | "Cannot reach the server" | Try again       |
+| Unexpected render error       | generic error             | Back home       |
 
 - No stack traces or raw API payloads on screen.
 - First load: `HydrateFallback` with skeletons. Navigation: skeletons or a thin progress bar,

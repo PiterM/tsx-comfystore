@@ -16,7 +16,7 @@ export const addToCartAction = async ({ context, params, request }: ActionFuncti
     return null
   }
 
-  const id = parsePositiveInt(params.productId)
+  const id = parsePositiveInt(params.productOrCategory)
   if (id === null) return fail()
 
   // Błąd pobrania nie może zastąpić strony produktu widokiem błędu

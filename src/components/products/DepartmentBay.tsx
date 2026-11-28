@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { productsListQuery } from '../../queries/products'
 import { formatProductCount } from '../../utils/formatProductCount'
 import { parseProductFilters } from '../../utils/productFilters'
+import { productsPath } from '../../utils/productsPath'
 import Skeleton from '../ui/Skeleton'
 import TagHole from '../ui/TagHole'
 import { TAG_PANEL, TAG_PANEL_TEXT } from '../ui/tagMark'
@@ -16,10 +17,11 @@ type DepartmentBayProps = {
 
 // Przęsło regału: dział ze zdjęciem i liczbą produktów, prowadzący do swojej listy
 const DepartmentBay = ({ category }: DepartmentBayProps) => {
-  const params = new URLSearchParams({ category })
-  // To samo zapytanie, którym lista czyta ten adres, więc po kliknięciu dane są już w cache.
-  // Błąd nie psuje strony: przęsło zostaje bez zdjęcia i liczby, a link działa.
-  const { data, isPending } = useQuery(productsListQuery(parseProductFilters(params)))
+  // To samo zapytanie, którym lista czyta adres działu (domyślne filtry i kategoria), więc po
+  // kliknięciu dane są już w cache. Błąd nie psuje strony: przęsło zostaje bez zdjęcia i liczby,
+  // a link działa.
+  const filters = { ...parseProductFilters(new URLSearchParams()), category }
+  const { data, isPending } = useQuery(productsListQuery(filters))
   // Wyróżnione produkty są już na półce niżej, więc dział pokazuje raczej inny. Jeśli wszystkie
   // są wyróżnione, bierze pierwszy.
   const shown = data?.data.find((product) => !product.attributes.featured) ?? data?.data[0]
@@ -33,7 +35,7 @@ const DepartmentBay = ({ category }: DepartmentBayProps) => {
 
   return (
     <Link
-      to={`/products?${params}`}
+      to={productsPath(category)}
       className="group flex h-full overflow-hidden rounded-sm bg-neutral md:flex-col dark:bg-accent"
     >
       {renderPhoto()}

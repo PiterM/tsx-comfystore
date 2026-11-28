@@ -1287,6 +1287,25 @@ the dropped task 10.7.
 (`surface` at 10% over the page), measured in the browser. It replaces `#474747`. Documents:
 `SPEC.md` 3.2, `DESIGN.md`.
 
+## Category in the product list address (user request)
+
+`/products/Sofas` replaces `/products?category=Sofas`. The other filters stay in the parameters.
+
+- Product pages already used `/products/:productId`, so one route serves both
+  (`products/:productOrCategory?/:colorId?`): a number is a product, a word is a category (user's
+  choice over `/products/category/…` and over moving the product page).
+- `loaders/productsSection.ts` and `pages/ProductsSection.tsx` choose between the list and the
+  product; the pages themselves did not change. One route also keeps the list mounted when the
+  category changes, so the focus survives a search.
+- The filter form is still a plain GET form. The loader moves its `category` parameter, and that of
+  old links, into the path with a redirect (user: redirect old links).
+- An unknown category is a 404 "Page not found" (user). Names must match the capitals of the API,
+  although the API itself ignores them. So `/products/abc` no longer says "Product not found".
+- `addToCart` and the product loader read the renamed route parameter.
+- Checked in the browser with read-only requests to the real API: bays, search, Enter, back, paging,
+  old links, unknown category and product, and no new request when a bay is opened.
+- A deployment still needs the rewrite to `index.html`, or these addresses fail on a reload.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

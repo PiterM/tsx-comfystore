@@ -186,17 +186,23 @@ describe('Product detail page', () => {
     expect(amount().value).toBe('1')
   })
 
-  it.each([
-    ['/products/999', 1],
-    ['/products/abc', 0],
-  ])('says "Product not found" at %s', async (path, requests) => {
+  it('says "Product not found" for a number without a product', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     api.replyWith({ status: 404 })
-    renderDetail(path)
+    renderDetail('/products/999')
 
     await title('Product not found')
     expect(screen.getByRole('banner')).toBeInTheDocument()
-    expect(api.requests).toHaveLength(requests)
+    expect(api.requests).toHaveLength(1)
+  })
+
+  // Słowo w adresie to kategoria, a ta ma tylko listę: dalszy człon nie istnieje
+  it('says "Page not found" for a word followed by a color', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    renderDetail('/products/abc/2')
+
+    await title('Page not found')
+    expect(api.requests).toHaveLength(0)
   })
 })
 

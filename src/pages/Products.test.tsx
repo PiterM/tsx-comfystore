@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setupPersistentStore } from '../store/persistence'
 import { setupStore } from '../store/store'
 import { installFakeAdapter } from '../test/fakeAdapter'
@@ -130,13 +130,14 @@ describe('Products page', () => {
       expect(params(router.state.location.search)).toEqual({
         search: 'sofa',
         company: 'Artifex',
-        category: 'Sofas',
         order: 'low',
         price: '25000',
         shipping: 'on',
       })
     )
-    expect(api.lastRequest().params).toMatchObject({ price: 25000, page: 1 })
+    // Kategoria jest w ścieżce
+    expect(router.state.location.pathname).toBe('/products/Sofas')
+    expect(api.lastRequest().params).toMatchObject({ category: 'Sofas', price: 25000, page: 1 })
   })
 
   // Enter w polu wysyła formularz; jsdom tego nie robi sam, więc test wysyła go wprost
@@ -275,15 +276,14 @@ describe('Products pages', () => {
 
   it('moves between pages and keeps the filters', async () => {
     replyWithPages(3, 21)
-    const router = await renderProducts('/products?category=Chairs')
+    const router = await renderProducts('/products/Chairs')
 
     fireEvent.click(inPagination('2'))
 
     await waitFor(() => expect(api.requests).toHaveLength(2))
     expect(api.lastRequest().params).toMatchObject({ category: 'Chairs', page: 2 })
-    await waitFor(() =>
-      expect(params(router.state.location.search)).toEqual({ category: 'Chairs', page: '2' })
-    )
+    await waitFor(() => expect(params(router.state.location.search)).toEqual({ page: '2' }))
+    expect(router.state.location.pathname).toBe('/products/Chairs')
     expect(field('Select Category').value).toBe('Chairs')
   })
 })
@@ -304,5 +304,74 @@ describe('Products without results', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Reset filters' }))
 
     await waitFor(() => expect(router.state.location.search).toBe(''))
+  })
+})
+
+describe('Products category in the address', () => {
+  it('shows the category of the path in the form', async () => {
+    await renderProducts('/products/Chairs')
+
+    expect(field('Select Category').value).toBe('Chairs')
+    expect(api.lastRequest().params).toMatchObject({ category: 'Chairs' })
+  })
+
+  it('puts the chosen category into the path and keeps the focus', async () => {
+    const router = await renderProducts()
+    change('Select Category', 'Sofas')
+    change('Search Product', 'bed')
+    const select = field('Select Category')
+    act(() => select.focus())
+
+    fireEvent.submit(select.closest('form') as HTMLFormElement)
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/products/Sofas'))
+    expect(params(router.state.location.search)).not.toHaveProperty('category')
+    expect(params(router.state.location.search)).toMatchObject({ search: 'bed' })
+    await waitFor(() => expect(field('Select Category')).toHaveFocus())
+    expect(field('Select Category').value).toBe('Sofas')
+  })
+
+  it('leaves the category path when all categories are chosen', async () => {
+    const router = await renderProducts('/products/Sofas')
+    change('Select Category', 'all')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/products'))
+    expect(field('Select Category').value).toBe('all')
+  })
+
+  it('loads again when only the search changes on a category', async () => {
+    const router = await renderProducts('/products/Sofas')
+    change('Search Product', 'bed')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+
+    await waitFor(() => expect(api.lastRequest().params).toMatchObject({ search: 'bed' }))
+    expect(router.state.location.pathname).toBe('/products/Sofas')
+  })
+
+  it('resets to all products', async () => {
+    const router = await renderProducts('/products/Sofas?search=bed')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Reset' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/products'))
+    expect(router.state.location.search).toBe('')
+  })
+
+  it('opens an old address under the new one', async () => {
+    const router = await renderProducts('/products?category=Sofas&search=bed')
+
+    expect(router.state.location.pathname).toBe('/products/Sofas')
+    expect(router.state.location.search).toBe('?search=bed')
+  })
+
+  it('says "Page not found" for a category the API does not list', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    renderApp('/products/Nope')
+
+    await screen.findByRole('heading', { level: 1, name: 'Page not found' })
+    expect(screen.getByRole('banner')).toBeInTheDocument()
   })
 })

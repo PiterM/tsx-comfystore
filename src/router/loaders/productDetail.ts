@@ -5,7 +5,7 @@ import { parsePositiveInt } from '../../utils/parsePositiveInt'
 import { appContext } from '../context'
 
 export const productDetailLoader = async ({ context, params }: LoaderFunctionArgs) => {
-  const id = parsePositiveInt(params.productId)
+  const id = parsePositiveInt(params.productOrCategory)
   // Na nieliczbowe id API odpowiada błędem 500, a to po prostu nieistniejący produkt
   if (id === null) throw data(null, { status: 404, statusText: 'Not Found' })
 

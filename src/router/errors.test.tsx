@@ -30,7 +30,10 @@ const failing = (path: string, error: unknown) =>
 
 // Testy stanów routera podstawiają loader bez danych, więc prawdziwa strona produktów odpada
 const withProductsLoader = (loader: () => unknown) =>
-  withRoute(routes, 'products', { loader, Component: () => <h1>Products</h1> })
+  withRoute(routes, 'products/:productOrCategory?/:colorId?', {
+    loader,
+    Component: () => <h1>Products</h1>,
+  })
 
 const Broken = () => {
   throw new Error('secret render details')
@@ -84,7 +87,7 @@ describe('failed loading', () => {
     ['an API 5xx', new ApiError('secret server details', 500), 'Something went wrong'],
     ['no response', new ApiError('secret network details', null), 'Cannot reach the server'],
   ])('keeps the header and offers a retry after %s', async (_name, error, title) => {
-    renderApp('/products', { tree: failing('products', error) })
+    renderApp('/products', { tree: failing('products/:productOrCategory?/:colorId?', error) })
 
     await heading(title)
     expect(screen.getByRole('banner')).toBeInTheDocument()
@@ -117,7 +120,7 @@ describe('failed loading', () => {
 
   it('says that a missing product was not found and offers the catalogue', async () => {
     renderApp('/products/999', {
-      tree: failing('products/:productId/:colorId?', new ApiError('Not Found', 404)),
+      tree: failing('products/:productOrCategory?/:colorId?', new ApiError('Not Found', 404)),
     })
 
     await heading('Product not found')
@@ -130,7 +133,7 @@ describe('failed loading', () => {
 
   it('treats other product errors like those of any page', async () => {
     renderApp('/products/1', {
-      tree: failing('products/:productId/:colorId?', new ApiError('Oops', 500)),
+      tree: failing('products/:productOrCategory?/:colorId?', new ApiError('Oops', 500)),
     })
 
     await heading('Something went wrong')

@@ -10,7 +10,8 @@ describe('routes', () => {
     // "*" i "logout" nie mają strony
     const pages = leaves(routes).filter((route) => route.path !== '*' && route.path !== 'logout')
 
-    expect(pages).toHaveLength(9)
+    // Lista, kategoria i produkt to jedna trasa
+    expect(pages).toHaveLength(8)
     for (const page of pages) {
       expect(page.Component).toBeUndefined()
       expect(page.lazy).toBeTypeOf('function')

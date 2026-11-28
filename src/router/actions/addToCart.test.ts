@@ -31,13 +31,13 @@ const setup = () => {
     const body = new URLSearchParams({ color: '#FF6B6B', amount: '1', ...fields })
     const request = new Request(`http://localhost/products/${productId}`, { method: 'POST', body })
     const url = new URL(request.url)
-    const params = { productId }
+    const params = { productOrCategory: productId }
     return addToCartAction({
       context,
       request,
       params,
       url,
-      pattern: '/products/:productId/:colorId?',
+      pattern: '/products/:productOrCategory?/:colorId?',
     })
   }
 

@@ -25,13 +25,13 @@ const setup = () => {
   return async (productId: string) => {
     const request = new Request(`http://localhost/products/${productId}`)
     const url = new URL(request.url)
-    const params = { productId }
+    const params = { productOrCategory: productId }
     return productDetailLoader({
       context,
       request,
       params,
       url,
-      pattern: '/products/:productId/:colorId?',
+      pattern: '/products/:productOrCategory?/:colorId?',
     })
   }
 }

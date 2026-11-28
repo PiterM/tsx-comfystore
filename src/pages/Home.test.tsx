@@ -77,9 +77,9 @@ describe('Home page departments', () => {
 
     const links = within(departments()).getAllByRole('link')
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/products?category=Beds',
-      '/products?category=Sofas',
-      '/products?category=Kids',
+      '/products/Beds',
+      '/products/Sofas',
+      '/products/Kids',
     ])
   })
 
@@ -135,7 +135,7 @@ describe('Home page departments', () => {
     await waitFor(() => expect(bay(/^Sofas/)).toHaveAccessibleName('Sofas 1 product'))
     await waitFor(() => expect(bay(/^Beds/).querySelector('.shimmer')).toBeNull())
     expect(bay(/^Beds/)).toHaveAccessibleName('Beds')
-    expect(bay(/^Beds/)).toHaveAttribute('href', '/products?category=Beds')
+    expect(bay(/^Beds/)).toHaveAttribute('href', '/products/Beds')
     expect(screen.queryByRole('heading', { name: 'Something went wrong' })).not.toBeInTheDocument()
   })
 
@@ -148,7 +148,7 @@ describe('Home page departments', () => {
     fireEvent.click(bay(/^Beds/))
 
     await screen.findByRole('heading', { level: 1, name: 'Products' })
-    expect(router.state.location.search).toBe('?category=Beds')
+    expect(router.state.location.pathname).toBe('/products/Beds')
     expect(api.requests).toHaveLength(sent)
   })
 })
