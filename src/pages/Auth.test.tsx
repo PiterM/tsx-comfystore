@@ -49,6 +49,16 @@ describe('Login page', () => {
     expect(button('Guest User')).toHaveAttribute('type', 'submit')
   })
 
+  it('has a link to the home page under the form', async () => {
+    await renderAt('/login')
+
+    const home = screen.getByRole('link', { name: 'Back home' })
+    expect(home).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Register' }).compareDocumentPosition(home)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    )
+  })
+
   it('shows errors under the fields and focuses the first invalid one', async () => {
     await renderAt('/login')
     type('Email', 'j@example.com')
@@ -175,6 +185,16 @@ describe('Register page', () => {
     expect(field('Password')).toHaveAttribute('autocomplete', 'new-password')
     expect(button('Register')).toHaveAttribute('type', 'submit')
     expect(screen.getByRole('link', { name: 'Login' })).toHaveAttribute('href', '/login')
+  })
+
+  it('has a link to the home page under the form', async () => {
+    await renderAt('/register')
+
+    const home = screen.getByRole('link', { name: 'Back home' })
+    expect(home).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Login' }).compareDocumentPosition(home)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    )
   })
 
   it('shows all errors and focuses the first field', async () => {

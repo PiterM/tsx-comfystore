@@ -57,6 +57,16 @@ describe('Pagination', () => {
 })
 
 // jsdom nie liczy wyglądu, więc sprawdzamy klasy, od których on zależy
+describe('Pagination position', () => {
+  it('is centered on a phone and stays at the right edge from "sm"', () => {
+    renderPagination(2, 3)
+    const row = nav().firstElementChild
+
+    expect(row).toHaveClass('justify-center', 'sm:justify-end')
+    expect(row).not.toHaveClass('justify-end')
+  })
+})
+
 describe('Pagination disabled look', () => {
   it.each([
     [1, 'Prev', 'Next'],

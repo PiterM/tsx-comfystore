@@ -49,7 +49,7 @@ const Pagination = ({ page, pageCount }: PaginationProps) => {
 
   return (
     <nav aria-label="Pagination">
-      <PageContainer className="flex justify-end py-8">
+      <PageContainer className="flex justify-center py-8 sm:justify-end">
         <div className="flex flex-wrap items-center gap-1">
           {step('Prev', previousPage)}
           {items.map((item, index) =>

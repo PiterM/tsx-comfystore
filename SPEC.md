@@ -488,6 +488,7 @@ Static content: a heading and a paragraph of placeholder text.
 
 - Login: email, password, **Login**, **Guest User**, link to register.
 - Register: username, email, password, **Register**, link to login.
+- Both pages end with a **Back home** link under the form, because they have no header.
 - Validation: all required, valid email, username at least 3 characters, password at least 6.
   Field errors appear under the inputs; API errors appear as a toast.
 - Pressing Enter submits the form.
@@ -500,6 +501,7 @@ Static content: a heading and a paragraph of placeholder text.
 ### 9.10 Pagination rules
 
 - Hidden when there is one page or none.
+- Centered below `sm` (640px), at the right edge from `sm`.
 - Up to 3 pages: show all (`Prev 1 2 3 Next`).
 - More: first, current and last, with `...` for gaps (`Prev 1 ... 3 ... 140 Next`).
 - **Prev** on the first page and **Next** on the last do nothing and are marked disabled for

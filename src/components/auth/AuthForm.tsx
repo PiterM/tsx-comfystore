@@ -56,6 +56,12 @@ const AuthForm = ({ title, children, result, footer, withGuest = false }: AuthFo
           {footer.label}
         </ButtonLink>
       </p>
+      {/* Te strony nie mają nagłówka, więc to jedyna droga na stronę główną */}
+      <p className="mt-2 text-center font-sans">
+        <ButtonLink variant="link" to="/">
+          Back home
+        </ButtonLink>
+      </p>
     </>
   )
 }

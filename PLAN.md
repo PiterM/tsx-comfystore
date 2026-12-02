@@ -1348,6 +1348,18 @@ is unchanged"; changed at the user's request.
 - Disabled controls are exempt from the contrast rule (WCAG 1.4.3), so the faded text is not covered
   by `themeContrast.test.ts`.
 
+## Home link on Login and Register, centered pagination on phones (user request)
+
+1. **Back home** link under the form of **Login** and **Register** (`AuthForm.tsx`), below the
+   existing link to the other page. These pages have no header (`AuthLayout`), so there was no way
+   to the home page except the browser's back button. The label is the one of the error views.
+2. The pagination row is centered below `sm` (640px) and stays at the right edge from `sm`
+   (`Pagination.tsx`). "Mobile version" is read as the layout below `sm`, the one the pages already
+   use for phones; the header menu changes at `lg`, which would also center it on tablets.
+   It applies to the products list and to the orders, which share the component.
+
+`SPEC.md` 9.9 and 9.10. Tests in `Auth.test.tsx` and `Pagination.test.tsx`.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,
