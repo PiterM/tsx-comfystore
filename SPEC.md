@@ -503,7 +503,8 @@ Static content: a heading and a paragraph of placeholder text.
 - Up to 3 pages: show all (`Prev 1 2 3 Next`).
 - More: first, current and last, with `...` for gaps (`Prev 1 ... 3 ... 140 Next`).
 - **Prev** on the first page and **Next** on the last do nothing and are marked disabled for
-  assistive technology; the look is unchanged.
+  assistive technology and look disabled: faded text (50%), no hover background and a
+  `not-allowed` cursor. They stay links, so the keyboard focus can still reach them.
 - After changing the page the focus moves to the start of the results (the product count or
   `Total Orders`).
 

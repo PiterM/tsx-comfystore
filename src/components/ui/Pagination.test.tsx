@@ -55,3 +55,26 @@ describe('Pagination', () => {
     expect(router.state.location.key).toBe(key)
   })
 })
+
+// jsdom nie liczy wyglądu, więc sprawdzamy klasy, od których on zależy
+describe('Pagination disabled look', () => {
+  it.each([
+    [1, 'Prev', 'Next'],
+    [3, 'Next', 'Prev'],
+  ])('on page %i fades "%s" and shows no hover or click cursor', (page, disabled, enabled) => {
+    renderPagination(page, 3, `/products?page=${page}`)
+
+    expect(link(disabled)).toHaveClass('text-surface/50', 'cursor-not-allowed')
+    expect(link(disabled)).not.toHaveClass('hover:bg-surface/10')
+    expect(link(enabled)).toHaveClass('text-surface', 'hover:bg-surface/10')
+    expect(link(enabled)).not.toHaveClass('text-surface/50', 'cursor-not-allowed')
+  })
+
+  it('does not fade "Prev" and "Next" in the middle', () => {
+    renderPagination(2, 3)
+
+    for (const name of ['Prev', 'Next']) {
+      expect(link(name)).not.toHaveClass('text-surface/50', 'cursor-not-allowed')
+    }
+  })
+})

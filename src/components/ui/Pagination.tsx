@@ -7,6 +7,9 @@ import { useFocusAfterPaging } from './useFocusAfterPaging'
 // Klasy z makiet
 const LINK = 'px-3 py-1.5 rounded-lg text-sm font-sans'
 const STEP = `${LINK} text-surface hover:bg-surface/10`
+// Wyłączony krok: wyblakły, bez tła pod kursorem. Elementy wyłączone nie podlegają wymaganiom
+// kontrastu (WCAG 1.4.3), więc 50% szarości wystarcza.
+const STEP_OFF = `${LINK} text-surface/50 cursor-not-allowed`
 const CURRENT = `${LINK} font-medium bg-accent dark:bg-secondary text-white dark:text-accent`
 const OTHER = `${LINK} font-medium text-tertiary dark:text-primary hover:bg-surface/10`
 
@@ -36,7 +39,7 @@ const Pagination = ({ page, pageCount }: PaginationProps) => {
   const step = (label: string, target: number | null) => (
     <Link
       to={toPage(target ?? currentPage)}
-      className={STEP}
+      className={target === null ? STEP_OFF : STEP}
       aria-disabled={target === null || undefined}
       onClick={target === null ? stay : rememberClick}
     >

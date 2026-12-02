@@ -1335,6 +1335,19 @@ This is the confirmation `AGENTS.md` section 8 asks for. No code changed.
 - A visitor can still type real data into the checkout form, which goes to the third-party API. The
   app says nothing about it. Open, not raised by the user.
 
+## Disabled look of Prev and Next (user request)
+
+**Prev** on the first page and **Next** on the last were already inert and `aria-disabled`, but
+looked like the active ones. They now look disabled too: text `surface` at 50%, no hover background,
+`not-allowed` cursor (`Pagination.tsx`, tests in `Pagination.test.tsx`). `SPEC.md` 9.10 said "the look
+is unchanged"; changed at the user's request.
+
+- They stay links with `aria-disabled`, not buttons with `disabled`, as already decided (section
+  "Decisions"): a disabled button cannot take the keyboard focus, so the focus would be lost. A real
+  `disabled` was rejected for that reason.
+- Disabled controls are exempt from the contrast rule (WCAG 1.4.3), so the faded text is not covered
+  by `themeContrast.test.ts`.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,
