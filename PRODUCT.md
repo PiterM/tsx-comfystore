@@ -34,7 +34,7 @@ success beyond learning has been set.
   internationalisation, SSR, SEO, end-to-end tests.
 - UI texts are English. Prices are in US dollars.
 - `SPEC.md` decides behaviour and `AGENTS.md` how we work. New dependencies need approval.
-- Open: what the shared guest account may do on a published site.
+- Decided: the guest account stays public on a published site too (see `PLAN.md`).
 
 ## Brand Commitments
 

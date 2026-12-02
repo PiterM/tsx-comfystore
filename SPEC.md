@@ -494,7 +494,8 @@ Static content: a heading and a paragraph of placeholder text.
 - Login success: store the session, redirect to `redirectTo` or `/`.
 - Register success: toast and redirect to `/login`.
 - **Guest User** logs in with `GUEST_ACCOUNT` from `src/config.ts`, a test account created for
-  this project (Q2). Anyone who has the code can log in to it and see its orders.
+  this project (Q2). Anyone who has the code, or opens the published site, can log in to it and see
+  its orders. The user confirmed that it stays public after publication.
 
 ### 9.10 Pagination rules
 

@@ -1320,8 +1320,20 @@ to `index.html`, no Node version, and the documents said "locally only".
   version fails to load a lazy page after a new deploy (known point H1 of the audit, not solved).
 - Documents: `SPEC.md` 1 and 6.3 (CORS answered for a Render origin), `AGENTS.md`, `CLAUDE.md`,
   `PRODUCT.md` (Render instead of Vercel).
-- Not checked: a real deployment, and whether Render accepts the file as written. Still open: the
-  public guest account, which every visitor of the published site can use.
+- Not checked: a real deployment, and whether Render accepts the file as written. The guest
+  account was decided in the next entry.
+
+## Public guest account on the published site (user decision)
+
+The user allows the guest account in `src/config.ts` to stay public after publication on Render.
+This is the confirmation `AGENTS.md` section 8 asks for. No code changed.
+
+- Every visitor can sign in with **Guest User** and sees the orders of every other visitor who did
+  the same. Orders placed with it stay in the third-party database.
+- The password is readable in the built JavaScript. It protects nothing, so it must never be reused
+  for any other account.
+- A visitor can still type real data into the checkout form, which goes to the third-party API. The
+  app says nothing about it. Open, not raised by the user.
 
 ## TypeScript 6
 
