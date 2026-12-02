@@ -20,8 +20,7 @@ success beyond learning has been set.
 
 ## Operating Context
 
-- Runs locally. Publication on Vercel is being prepared, while `SPEC.md` and `AGENTS.md` still say
-  that the project runs locally only.
+- Runs locally. Publication as a static site on Render is prepared (`render.yaml`).
 - Products, product images and orders come from a public third-party API on free hosting, so the
   first response can be very slow.
 - **Guest User** signs in to a shared public test account, so no real personal data belongs there.

@@ -1,0 +1,21 @@
+# Publikacja jako Static Site na Render (Blueprint). Opis: SPEC.md, sekcja 1
+services:
+  - type: web
+    runtime: static
+    name: comfystore
+    # "--include=dev": Vite i TypeScript są w devDependencies, a budowanie ich potrzebuje
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: dist
+    envVars:
+      # Projekt wymaga Node 22.22 lub nowszego (AGENTS.md, sekcja 4)
+      - key: NODE_VERSION
+        value: 22.22.3
+      # Hooki Git (Husky, skrypt "prepare") nie są potrzebne podczas budowania
+      - key: HUSKY
+        value: '0'
+    routes:
+      # Router działa w przeglądarce, więc każdy adres musi dostać index.html (odświeżenie
+      # strony pod /products/Sofas lub /cart)
+      - type: rewrite
+        source: /*
+        destination: /index.html

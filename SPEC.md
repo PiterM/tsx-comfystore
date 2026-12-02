@@ -5,8 +5,10 @@ tracked in `PLAN.md`.
 
 ## 1. Goal and scope
 
-An online furniture store front end that runs **locally only** (`npm run dev` / `npm run preview`).
-No deployment, no own backend. Product data and product images come from the public API.
+An online furniture store front end. It runs locally (`npm run dev` / `npm run preview`) and can be
+published as a static site on Render (`render.yaml`): build `npm ci --include=dev && npm run build`,
+publish `dist`, Node 22.22 or newer, and every address rewritten to `index.html`, because the router
+runs in the browser. No own backend. Product data and product images come from the public API.
 
 In scope: home, about, product catalogue with filters, product detail, cart, registration,
 login (including a guest user), checkout, order history, light/dark theme, grid/list layout,
@@ -270,7 +272,8 @@ Checked with public GET requests while writing this spec.
 - An unknown product id returns 404. A non-numeric one (`/products/abc`) returns 500.
 - `shipping` filters with any value, `off` included, so it is sent only when selected.
 - `GET /orders` without a token returns 403, with an invalid token 401.
-- CORS allows `http://localhost:5173`.
+- CORS allows `http://localhost:5173`, and for a request from `https://comfystore.onrender.com` the
+  API answered with that origin in `access-control-allow-origin`. Other origins were not checked.
 - Login and register return `{ jwt, user }`. A rejected request returns 400 with a readable
   `error.message`, e.g. `Email or Username are already taken`, `Invalid identifier or password`.
 - `POST /orders` returns 200 with a flat object (`id`, `name`, `address`, ...), without `data`.

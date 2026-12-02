@@ -1306,6 +1306,23 @@ the dropped task 10.7.
   old links, unknown category and product, and no new request when a bay is opened.
 - A deployment still needs the rewrite to `index.html`, or these addresses fail on a reload.
 
+## Deployment on Render (user request)
+
+`render.yaml` describes a static site (Blueprint). The project was not ready to publish: no rewrite
+to `index.html`, no Node version, and the documents said "locally only".
+
+- Build `npm ci --include=dev && npm run build`, publish `dist`. `--include=dev` because Vite and
+  TypeScript are development dependencies and the host may set `NODE_ENV=production`.
+- `NODE_VERSION=22.22.3` (the project needs 22.22+; `22.22.3` exists on nodejs.org). `HUSKY=0`
+  skips the Git hooks, which a build does not need.
+- Rewrite `/*` to `/index.html`, so a reload under `/products/Sofas` or `/cart` does not give 404.
+  Side effect: a missing file under `/assets/` also gets `index.html`, so a tab left open on an old
+  version fails to load a lazy page after a new deploy (known point H1 of the audit, not solved).
+- Documents: `SPEC.md` 1 and 6.3 (CORS answered for a Render origin), `AGENTS.md`, `CLAUDE.md`,
+  `PRODUCT.md` (Render instead of Vercel).
+- Not checked: a real deployment, and whether Render accepts the file as written. Still open: the
+  public guest account, which every visitor of the published site can use.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

@@ -1,7 +1,7 @@
 # AGENTS.md — how we work on ComfyStore
 
-ComfyStore is an online store front end that runs **locally only**. These rules apply to every
-AI agent working in this repository.
+ComfyStore is an online store front end. It runs locally and can be published as a static site on
+Render (`render.yaml`). These rules apply to every AI agent working in this repository.
 
 ## 1. Documents and precedence
 

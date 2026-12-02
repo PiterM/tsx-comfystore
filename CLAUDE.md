@@ -1,6 +1,7 @@
 # ComfyStore
 
-Online store front end. Runs locally only. Communicate with the user in Polish.
+Online store front end. Runs locally; publishing as a static site on Render is prepared
+(`render.yaml`). Communicate with the user in Polish.
 
 Working rules, document precedence and commands are in `AGENTS.md`:
 
