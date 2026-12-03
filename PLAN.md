@@ -1387,6 +1387,25 @@ The loader still throws 404 and the route's own boundary draws the view.
   client-side move to `/nope` show "Page not found" with the header and **Back home**, and the
   console is clean. A real Render deployment was not checked.
 
+## NotFound page (user request)
+
+`src/pages/NotFound.tsx` is a page that shows `ErrorView` with the kind `not-found`. The route
+`path: '*'` loads it with `lazy: page(() => import('../pages/NotFound'))`, like every other page,
+and replaces the `ErrorBoundary` of the previous entry (`router.tsx`). Tests: `NotFound.test.tsx`
+(replaces `notFoundRoute.test.tsx`) and `router.test.ts`, where the catch-all route now counts
+among the 9 lazy pages. `SPEC.md` 5.1.
+
+- The loader still throws 404, so the error boundary of the layout draws the view and the page
+  itself is not shown. The router starts loading the page code next to the loader anyway, so every
+  unknown address downloads one more file, `NotFound-*.js` (0.15 kB, as the build shows).
+- `NotFound` is written as `<ErrorView kind="not-found" />`, not as a call `ErrorView({...})`.
+  A call would run the hook of `ErrorView` in another component, which works but is not the usual
+  form, so a page component should not do it.
+- Checked on the build, served as Render serves it with the rewrite: `/abc`, `/some/deep/path`,
+  `/cart/x`, `/products/1/2/3`, `/login/x` and a client-side move to `/nope` show "Page not found"
+  with the header and **Back home**; the console is clean. A real Render deployment was not
+  checked.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

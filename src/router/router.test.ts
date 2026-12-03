@@ -7,11 +7,11 @@ const leaves = (tree: RouteObject[]): RouteObject[] =>
 
 describe('routes', () => {
   it('download the code of every page only when it is visited', () => {
-    // "*" i "logout" nie mają strony
-    const pages = leaves(routes).filter((route) => route.path !== '*' && route.path !== 'logout')
+    // "logout" nie ma strony
+    const pages = leaves(routes).filter((route) => route.path !== 'logout')
 
-    // Lista, kategoria i produkt to jedna trasa
-    expect(pages).toHaveLength(8)
+    // Lista, kategoria i produkt to jedna trasa; do stron należy też "*" (NotFound)
+    expect(pages).toHaveLength(9)
     for (const page of pages) {
       expect(page.Component).toBeUndefined()
       expect(page.lazy).toBeTypeOf('function')
