@@ -1451,6 +1451,19 @@ for a host that answers an address without a file with its own 404 page. Vite co
 - Still different on purpose: no header, and the font is the system one, because loading Archivo
   would need a request to Google Fonts from a page that is meant to work alone.
 
+## noindex in index.html (user request)
+
+`index.html` has `<meta name="robots" content="noindex" />`, so search engines that respect it do
+not index the published store (`SPEC.md` 1). Not added: `robots.txt`.
+
+- `noindex` is a request, like `robots.txt`: bots that ignore it still read the page, and a page
+  already in an index leaves it only after the next visit of the bot.
+- It needs no change on the host, because every address is served as `index.html`, so the tag is
+  present under every path of the app. `public/404.html` has no such tag; it answers only an
+  address that has no file, with status 404, which search engines do not index.
+- A `robots.txt` with `Disallow: /` would stop bots from reading the page and so from seeing
+  `noindex`; the two should not be combined.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

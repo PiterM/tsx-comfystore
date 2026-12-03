@@ -8,7 +8,8 @@ tracked in `PLAN.md`.
 An online furniture store front end. It runs locally (`npm run dev` / `npm run preview`) and can be
 published as a static site on Render (`render.yaml`): build `npm ci --include=dev && npm run build`,
 publish `dist`, Node 22.22 or newer, and every address rewritten to `index.html`, because the router
-runs in the browser. No own backend. Product data and product images come from the public API.
+runs in the browser. No own backend. Product data and product images come from the public API. `index.html` has
+`<meta name="robots" content="noindex">`, so search engines should not index the demo store.
 
 In scope: home, about, product catalogue with filters, product detail, cart, registration,
 login (including a guest user), checkout, order history, light/dark theme, grid/list layout,
