@@ -1373,6 +1373,20 @@ instead of `() => null` (`src/router/notFoundRoute.test.tsx`).
 - Checked in the browser: `/abc`, `/cart/x`, `/products/1/2/3` show the view with the header, the
   title "Page not found · ComfyStore" and a working **Back home**; no warnings in the console.
 
+## Error boundary of the catch-all route (user change)
+
+The user replaced the component of the route `path: '*'` with its own
+`ErrorBoundary: () => <ErrorView kind="not-found" />` (`router.tsx`). It supersedes the entry above.
+The loader still throws 404 and the route's own boundary draws the view.
+
+- Without a component the router did not warn in the console, in the production build or in the
+  tests, so the placeholder is not needed (the old comment said it was).
+- `notFoundRoute.test.tsx` now renders that boundary instead of a component.
+- Checked on the build, served as Render serves it with the rewrite (a missing file gets
+  `index.html`): `/abc`, `/some/deep/path`, `/cart/x`, `/products/1/2/3`, `/login/x` and a
+  client-side move to `/nope` show "Page not found" with the header and **Back home**, and the
+  console is clean. A real Render deployment was not checked.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

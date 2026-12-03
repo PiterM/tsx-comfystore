@@ -13,12 +13,12 @@ const find = (tree: RouteObject[], path: string): RouteObject | undefined => {
 }
 
 describe('catch-all route', () => {
-  // Loader rzuca 404, więc zwykle widok rysuje granica błędu. Komponent trasy ma pokazywać ten sam.
-  it('has a component that shows the "not found" view', () => {
-    const Component = find(routes, '*')?.Component
-    if (!Component) throw new Error('The catch-all route has no component')
+  // Loader rzuca 404, więc widok rysuje granica błędu tej trasy
+  it('has an error boundary that shows the "not found" view', () => {
+    const ErrorBoundary = find(routes, '*')?.ErrorBoundary
+    if (!ErrorBoundary) throw new Error('The catch-all route has no error boundary')
 
-    renderWithProviders(<Component />)
+    renderWithProviders(<ErrorBoundary />)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back home' })).toHaveAttribute('href', '/')

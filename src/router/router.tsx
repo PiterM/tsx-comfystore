@@ -90,8 +90,7 @@ export const routes: RouteObject[] = [
                 loader: () => {
                   throw data(null, { status: 404, statusText: 'Not Found' })
                 },
-                // Loader rzuca 404, więc zwykle widok rysuje granica błędu; komponent pokazuje ten sam
-                Component: () => ErrorView({ kind: 'not-found' }),
+                ErrorBoundary: () => <ErrorView kind="not-found" />,
               },
             ],
           },
