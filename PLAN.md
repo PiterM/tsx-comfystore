@@ -1422,6 +1422,23 @@ entry about the loader and the extra download.
 - Not the same: the page no longer reports a 404 in the router. That is not an HTTP status, and the
   host answers 200 with the rewrite anyway, so nothing outside the app can tell the difference.
 
+## Static 404.html (user request)
+
+`public/404.html`: a plain page with the heading "Page not found", one sentence and **Back home**,
+for a host that answers an address without a file with its own 404 page. Vite copies `public/` to
+`dist/` (checked: `dist/404.html` is identical).
+
+- It does not use the app: no JavaScript, no header, own small inline styles with the palette
+  (`#f5f0e8` and charcoal text, the dark scheme follows `prefers-color-scheme`, not the theme button).
+  So it is not the same view as the one inside the app, only the same message.
+- Checked in Chromium on a small server that answers a missing file with this page and status 404:
+  light and dark at 390 and 1280 px, no horizontal scrolling, **Back home** leads to `/`.
+- **On Render it is not reached while the rewrite `/*` to `/index.html` of `render.yaml` is on**:
+  every address without a file is rewritten to the app, which draws its own "Page not found". Not
+  checked: whether Render serves a `404.html` at all (its page about rewrites does not mention it).
+- Not changed: `render.yaml`. To make Render use this file, the rewrite would have to be limited to
+  the addresses of the app.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

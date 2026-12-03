@@ -525,6 +525,9 @@ support both themes.
 | Unexpected render error       | generic error             | Back home       |
 
 - No stack traces or raw API payloads on screen.
+- `public/404.html` is a separate static "Page not found" page without JavaScript, copied to `dist/`
+  by the build. A host serves it for an address without a file when it has no rewrite to
+  `index.html`; with the rewrite of `render.yaml` it is not reached.
 - First load: `HydrateFallback` with skeletons. Navigation: skeletons or a thin progress bar,
   without layout jumps.
 
