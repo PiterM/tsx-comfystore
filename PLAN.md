@@ -1459,10 +1459,16 @@ not index the published store (`SPEC.md` 1). Not added: `robots.txt`.
 - `noindex` is a request, like `robots.txt`: bots that ignore it still read the page, and a page
   already in an index leaves it only after the next visit of the bot.
 - It needs no change on the host, because every address is served as `index.html`, so the tag is
-  present under every path of the app. `public/404.html` has no such tag; it answers only an
-  address that has no file, with status 404, which search engines do not index.
+  present under every path of the app. `public/404.html` got the same tag later (see "noindex in
+  404.html").
 - A `robots.txt` with `Disallow: /` would stop bots from reading the page and so from seeing
   `noindex`; the two should not be combined.
+
+## noindex in 404.html (user request)
+
+`public/404.html` has the same `<meta name="robots" content="noindex" />` as `index.html`. A host
+answers an address without a file with this page and status 404, which search engines normally do
+not index; the tag also covers a host that answers it with 200. `SPEC.md` 10 and 1 are unchanged.
 
 ## TypeScript 6
 
