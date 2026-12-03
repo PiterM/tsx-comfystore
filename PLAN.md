@@ -1439,6 +1439,18 @@ for a host that answers an address without a file with its own 404 page. Vite co
 - Not changed: `render.yaml`. To make Render use this file, the rewrite would have to be limited to
   the addresses of the app.
 
+## Icon on the static 404.html (user request)
+
+`public/404.html` now has the same icon as the error views of the app: the magnifier with a cross
+(`LuSearchX` of `react-icons`, copied as inline SVG, since the page has no JavaScript) in a round
+64 px circle (`surface` at 10%), above the heading.
+
+- Compared with the "Page not found" view of the app in Chromium, light and dark, at 1280 px: the
+  circle (64 px), the gap to the heading (24 px), the heading (24 px, bold) and all colors match; the
+  button was 42 px high and is now 48 px, like in the app, after `line-height: 1.5rem`.
+- Still different on purpose: no header, and the font is the system one, because loading Archivo
+  would need a request to Google Fonts from a page that is meant to work alone.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,
