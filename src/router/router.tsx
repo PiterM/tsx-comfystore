@@ -86,11 +86,6 @@ export const routes: RouteObject[] = [
               },
               {
                 path: '*',
-                // Wyłączone: widok rysuje sama strona NotFound (po odkomentowaniu trzeba wrócić do
-                // importu "data" z react-router)
-                // loader: () => {
-                //   throw data(null, { status: 404, statusText: 'Not Found' })
-                // },
                 lazy: page(() => import('../pages/NotFound')),
               },
             ],
