@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { createBrowserRouter, data, redirect } from 'react-router'
+import { createBrowserRouter, redirect } from 'react-router'
 import type { RouteObject } from 'react-router'
 import ProductError from '../components/errors/ProductError'
 import RootError from '../components/errors/RootError'
@@ -86,9 +86,11 @@ export const routes: RouteObject[] = [
               },
               {
                 path: '*',
-                loader: () => {
-                  throw data(null, { status: 404, statusText: 'Not Found' })
-                },
+                // Wyłączone: widok rysuje sama strona NotFound (po odkomentowaniu trzeba wrócić do
+                // importu "data" z react-router)
+                // loader: () => {
+                //   throw data(null, { status: 404, statusText: 'Not Found' })
+                // },
                 lazy: page(() => import('../pages/NotFound')),
               },
             ],

@@ -1406,6 +1406,22 @@ among the 9 lazy pages. `SPEC.md` 5.1.
   with the header and **Back home**; the console is clean. A real Render deployment was not
   checked.
 
+## Catch-all route without a loader (user change)
+
+The user commented out the loader of the route `path: '*'`, which threw 404. The route now draws its
+own `NotFound` page directly, with no error in the router. It supersedes the notes of the previous
+entry about the loader and the extra download.
+
+- Because of it: the import `data` is gone from `router.tsx` (unused, so `tsc` and ESLint failed),
+  and the test of `App.test.tsx` that expected a 404 error in the router state now expects the
+  "Page not found" view and no router error. What the user sees is covered, as before, by
+  `errors.test.tsx`.
+- The view, the header, the title and **Back home** are the same. Checked on the build, served as
+  Render serves it with the rewrite: `/abc`, `/some/deep/path`, `/cart/x`, `/products/1/2/3`,
+  `/login/x` and a client-side move to `/nope`; the console is clean.
+- Not the same: the page no longer reports a 404 in the router. That is not an HTTP status, and the
+  host answers 200 with the rewrite anyway, so nothing outside the app can tell the difference.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

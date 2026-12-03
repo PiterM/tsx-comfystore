@@ -184,7 +184,7 @@ Tests sit next to the code they cover (`*.test.ts(x)`). Tests of the whole appli
 | `/login`                         | Auth    |                          | login, guest login         | `guestOnly`   |
 | `/register`                      | Auth    |                          | register                   | `guestOnly`   |
 | `/logout`                        | (no UI) |                          | logout (POST only)         |               |
-| `*`                              | Main    | `NotFound`               | throws 404                 |               |
+| `*`                              | Main    | `NotFound`               |                            |               |
 
 - Both kinds of `/products/…` address have the same shape, so one route serves them
   (`products/:productOrCategory?/:colorId?`): a positive whole number is a product, any other word

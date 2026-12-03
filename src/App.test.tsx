@@ -92,14 +92,12 @@ describe('App routes', () => {
     expect(router.state.location.pathname).toBe('/')
   })
 
-  it('throws a 404 for an unknown address', async () => {
+  // Trasa "*" nie rzuca już 404: widok rysuje jej strona NotFound, a router nie ma błędu
+  it('shows the NotFound page for an unknown address, without a router error', async () => {
     const { router } = renderApp('/no-such-page')
 
-    await waitFor(() =>
-      expect(Object.values(router.state.errors ?? {})).toEqual([
-        expect.objectContaining({ status: 404, statusText: 'Not Found' }),
-      ])
-    )
+    await heading('Page not found')
+    expect(router.state.errors).toBeNull()
   })
 })
 
