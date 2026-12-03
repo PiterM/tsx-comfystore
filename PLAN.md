@@ -1360,6 +1360,19 @@ is unchanged"; changed at the user's request.
 
 `SPEC.md` 9.9 and 9.10. Tests in `Auth.test.tsx` and `Pagination.test.tsx`.
 
+## Component of the catch-all route (user request)
+
+The route `path: '*'` in `router.tsx` has `Component: () => ErrorView({ kind: 'not-found' })`
+instead of `() => null` (`src/router/notFoundRoute.test.tsx`).
+
+- No change for the user: the loader of that route still throws 404, so the error boundary draws
+  the same "Page not found" view and the component is never reached. It is there so the route
+  shows the right view on its own, and the router no longer needs a placeholder.
+- `ErrorView` is called as a function, as requested. It calls a hook, which then runs inside the
+  anonymous component, so this works; `<ErrorView kind="not-found" />` is the usual form.
+- Checked in the browser: `/abc`, `/cart/x`, `/products/1/2/3` show the view with the header, the
+  title "Page not found · ComfyStore" and a working **Back home**; no warnings in the console.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

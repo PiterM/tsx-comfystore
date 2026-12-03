@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import { createBrowserRouter, data, redirect } from 'react-router'
 import type { RouteObject } from 'react-router'
+import ErrorView from '../components/errors/ErrorView'
 import ProductError from '../components/errors/ProductError'
 import RootError from '../components/errors/RootError'
 import RouteError from '../components/errors/RouteError'
@@ -89,8 +90,8 @@ export const routes: RouteObject[] = [
                 loader: () => {
                   throw data(null, { status: 404, statusText: 'Not Found' })
                 },
-                // Bez komponentu router ostrzega w konsoli
-                Component: () => null,
+                // Loader rzuca 404, więc zwykle widok rysuje granica błędu; komponent pokazuje ten sam
+                Component: () => ErrorView({ kind: 'not-found' }),
               },
             ],
           },
