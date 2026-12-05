@@ -1482,6 +1482,19 @@ Updated: `SPEC.md` 4.2 and 12, `STACK.md` (directory structure, TDD convention),
 - `STACK.md` sections 5 and 6 keep `src/test/`, as they describe the initial scaffold.
 - Older entries of this file keep the paths they had at the time.
 
+## Vulnerable development packages (user request)
+
+`npm install` reported 7 vulnerabilities (1 critical), all in development tools, none in the built
+app. Now `npm audit` reports 0.
+
+- `npm audit fix`: `cross-spawn` 7.0.6 to 7.1.2 (critical, affects Windows) and `minimatch` 11.0.9
+  to 11.0.10 (low). Only `package-lock.json` changed.
+- The 5 moderate ones came from ESLint 8 (`file-entry-cache` 6, `flat-cache` 3, `rimraf` 3,
+  `glob` 7). `package.json` overrides `file-entry-cache` to `^8.0.0` (`STACK.md`, ESLint note).
+- Rejected: `npm audit fix --force` (ESLint 10), because `eslint-plugin-react` 7.37.5 does not
+  declare support for it and the config would have to move to the flat format.
+- Open: ESLint 8 is no longer supported by its authors; ESLint 9 is marked the same way.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

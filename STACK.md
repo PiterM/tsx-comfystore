@@ -205,6 +205,11 @@ project-root/
 > `eslint:recommended` + `plugin:react` composition. Pinning to v8 avoids
 > flat-config migration friction entirely.
 
+> **Why `file-entry-cache` is overridden to `^8.0.0`:** ESLint 8 asks for
+> `file-entry-cache@6`, which pulls in `rimraf@3` and `glob@7`, reported by
+> `npm audit`. Version 8, used by ESLint 9, drops both. Remove the
+> `overrides` entry when ESLint is upgraded.
+
 > **Why `prettier-plugin-tailwindcss` is pinned to `^0.8.1`:** this
 > release line auto-detects Tailwind CSS v4 (no separate `tailwindConfig`
 > option needed, unlike the v3-era setup) and matches the `tailwindcss@^4.3.3`
