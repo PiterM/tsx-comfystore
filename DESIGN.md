@@ -145,8 +145,8 @@ Warm grey and gold are too faint as text, so text has its own shades, with a con
 | Keyboard focus ring                         | #1A1A1A | #C9A84C |
 
 On the top bar, gold text and the focus ring are #C9A84C in both themes. Form errors use Tailwind's
-`red-700`, and `red-300` in the dark theme. `src/themeContrast.test.ts` holds the palette and the
-contrast.
+`red-700`, and `red-300` in the dark theme. `src/tests/themeContrast.test.ts` holds the palette and
+the contrast.
 
 ## Typography
 

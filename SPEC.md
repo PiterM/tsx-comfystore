@@ -153,7 +153,7 @@ src/
 │                 parsePositiveInt.ts, productFilters.ts, productsPath.ts, range.ts,
 │                 safeRedirect.ts, toastsReady.ts
 ├── config.ts     API base URL, tax rate, shipping fee, limits, guest account
-├── test/         setup.ts, renderApp.tsx, renderWithProviders.tsx, fakeAdapter.ts,
+├── test-utils/   setup.ts, renderApp.tsx, renderWithProviders.tsx, fakeAdapter.ts,
 │                 fixtures/
 ├── App.tsx       providers + RouterProvider
 ├── setupApp.ts   creates and connects the store, the query client and the API token
@@ -161,8 +161,9 @@ src/
 └── index.css     design tokens and global styles
 ```
 
-Tests sit next to the code they cover (`*.test.ts(x)`). Tests of the whole application use
-`renderApp` and `setupAppTests` from `src/test/renderApp.tsx`.
+Tests (`*.test.ts(x)`) sit in a `tests/` folder inside the folder of the code they cover. Test
+helpers and fixtures are in `src/test-utils/`. Tests of the whole application use `renderApp` and
+`setupAppTests` from `src/test-utils/renderApp.tsx`.
 
 ### 4.3 Providers
 
@@ -562,8 +563,8 @@ Text has a contrast of at least 4.5:1 (WCAG AA). The base gray (`surface`) and g
 are too faint for that as text, so text uses other shades (`--text-surface` and `--text-secondary` in
 `src/index.css`): darker ones on the light background. Backgrounds and borders keep the base colors,
 as does gold text on the rack. The palette and the contrast of text, of tags, of text on the rack
-and of the focus ring are checked by `src/themeContrast.test.ts`. The decorative separators ("/" in
-the breadcrumb, "..." in pagination) stay faded.
+and of the focus ring are checked by `src/tests/themeContrast.test.ts`. The decorative separators
+("/" in the breadcrumb, "..." in pagination) stay faded.
 
 ## 13. Testing (TDD)
 

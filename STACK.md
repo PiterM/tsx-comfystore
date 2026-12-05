@@ -81,10 +81,11 @@ project-root/
 │   └── pre-commit
 ├── public/
 ├── src/
-│   ├── test/
+│   ├── test-utils/
 │   │   └── setup.ts
+│   ├── tests/
+│   │   └── App.test.tsx
 │   ├── App.tsx
-│   ├── App.test.tsx
 │   ├── main.tsx
 │   ├── index.css
 │   └── vite-env.d.ts
@@ -663,8 +664,9 @@ utility classes. Step 14 should show **1 passing test**.
 - **Commit messages in English**, using a conventional, imperative style
   (e.g. `chore: ...`, `feat: ...`, `fix: ...`, `test: ...`).
 - **TDD workflow**: for every new piece of behaviour, write a failing
-  test in a `*.test.tsx` file next to the component first (red), then
-  implement the minimum code to pass it (green), then refactor.
+  test in a `*.test.tsx` file in the `tests/` folder next to the component
+  first (red), then implement the minimum code to pass it (green), then
+  refactor.
 - Every commit is automatically linted and formatted via the
   `pre-commit` hook — commits are blocked if `eslint --fix` or
   `prettier --write` fail on staged files.

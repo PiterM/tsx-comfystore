@@ -1470,6 +1470,18 @@ not index the published store (`SPEC.md` 1). Not added: `robots.txt`.
 answers an address without a file with this page and status 404, which search engines normally do
 not index; the tag also covers a host that answers it with 200. `SPEC.md` 10 and 1 are unchanged.
 
+## Tests in tests/ folders (user request)
+
+All 59 test files (`*.test.ts` and `*.test.tsx`) moved into a `tests/` folder inside the folder
+they were in, on the branch `chore/tests-folders`. Only import paths changed in them.
+Updated: `SPEC.md` 4.2 and 12, `STACK.md` (directory structure, TDD convention), `DESIGN.md`.
+
+- `src/test/` (helpers, fixtures, setup) is renamed to `src/test-utils/` (user decision), so it is
+  not mistaken for `src/tests/` (tests of the files directly in `src/`). Imports and `setupFiles`
+  in `vite.config.ts` follow; the test of `renderWithProviders` is in `src/test-utils/tests/`.
+- `STACK.md` sections 5 and 6 keep `src/test/`, as they describe the initial scaffold.
+- Older entries of this file keep the paths they had at the time.
+
 ## TypeScript 6
 
 TypeScript 7 does not expose the compiler API that `@typescript-eslint/parser` needs,

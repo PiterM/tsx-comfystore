@@ -23,7 +23,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
-    setupFiles: './src/test/setup.ts',
+    setupFiles: './src/test-utils/setup.ts',
     // Domyślnie Vitest zastępuje CSS pustym tekstem; test kontrastu czyta kolory z tego pliku
     css: { include: [/src\/index\.css/] },
   },
